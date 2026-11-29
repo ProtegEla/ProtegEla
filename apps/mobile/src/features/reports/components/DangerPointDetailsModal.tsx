@@ -33,6 +33,11 @@ type Props = {
     text: string,
     parentId?: string,
   ) => void;
+  onDeleteComment?: (
+    reportId: string,
+    commentId: string,
+  ) => Promise<void> | void;
+  onDeleteReport?: (reportId: string) => Promise<void> | void;
 };
 
 const PERIOD_DESCRIPTIONS: Record<string, string> = {
@@ -48,6 +53,8 @@ export function DangerPointDetailsModal({
   onToggleConfirmation,
   onReportAbuse,
   onAddComment,
+  onDeleteComment,
+  onDeleteReport: _onDeleteReport,
 }: Props) {
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useAppTheme();
@@ -395,6 +402,18 @@ export function DangerPointDetailsModal({
                           comment.createdAt,
                         ).toLowerCase()}
                       </Text>
+
+                      {isMine && onDeleteComment && (
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel="Excluir comentário"
+                          onPress={() => onDeleteComment(report.id, comment.id)}
+                          hitSlop={8}
+                          style={{ marginLeft: "auto", padding: 2 }}
+                        >
+                          <Ionicons name="trash-outline" size={16} color="#DC2626" />
+                        </Pressable>
+                      )}
                     </View>
 
                     <Text style={[s.commentText, { color: theme.bodyText }]}>
@@ -428,6 +447,18 @@ export function DangerPointDetailsModal({
                                 reply.createdAt,
                               ).toLowerCase()}
                             </Text>
+
+                            {reply.isMine && onDeleteComment && (
+                              <Pressable
+                                accessibilityRole="button"
+                                accessibilityLabel="Excluir resposta"
+                                onPress={() => onDeleteComment(report.id, reply.id)}
+                                hitSlop={8}
+                                style={{ marginLeft: "auto", padding: 2 }}
+                              >
+                                <Ionicons name="trash-outline" size={15} color="#DC2626" />
+                              </Pressable>
+                            )}
                           </View>
 
                           <Text

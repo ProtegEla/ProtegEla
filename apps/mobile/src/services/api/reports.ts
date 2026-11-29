@@ -60,4 +60,12 @@ export const reportsService = {
     );
     return response.data.data;
   },
+
+  async deleteReport(reportId: string): Promise<void> {
+    await apiClient.delete(ENDPOINTS.REPORTS.BY_ID(reportId));
+  },
+
+  async deleteComment(reportId: string, commentId: string): Promise<void> {
+    await apiClient.delete(ENDPOINTS.REPORTS.COMMENT_BY_ID(reportId, commentId));
+  },
 };

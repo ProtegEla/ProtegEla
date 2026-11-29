@@ -7,6 +7,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Alert,
+  Modal,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -26,7 +27,7 @@ import { usersService } from "../src/services/api/users";
 export default function SettingsScreen() {
   const router = useRouter();
   const { colors, isDark } = useAppTheme();
-  const { user, updateNickname } = useAuth();
+  const { user, logout, updateNickname } = useAuth();
 
   // ── Dados Pessoais ──────────────────────────────────────────────────────────
   const [name, setName] = useState(user?.nickname || "");
@@ -74,8 +75,15 @@ export default function SettingsScreen() {
   const [newPassword, setNewPassword] = useState("");
   const [confirmNewPassword, setConfirmNewPassword] = useState("");
 
+  // ── Exclusão de Conta (RF15 / LGPD) ─────────────────────────────────────────
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteModalError, setDeleteModalError] = useState("");
+
   // ── Feedback ────────────────────────────────────────────────────────────────
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
 
   // ── Emergência (SOS persistente) ────────────────────────────────────────────
   const [isEmergencyModalOpen, setIsEmergencyModalOpen] = useState(false);
@@ -91,28 +99,49 @@ export default function SettingsScreen() {
   };
 
   const handleSaveContacts = async () => {
+    setErrorMsg("");
+    setSavedSuccess(false);
+
     const valid = contacts
       .map((c, idx) => ({
         name: c.name.trim() || `Contato ${idx + 1}`,
-        phone: c.phone.replace(/[\s()\-]/g, ""),
+        phone: c.phone.replace(/\D/g, ""),
         is_primary: idx === 0,
       }))
       .filter((c) => c.phone.length > 0);
 
-    if (valid.length > 0 && !valid.some((c) => c.is_primary)) {
-      valid[0].is_primary = true;
+    const invalid = valid.find((c) => c.phone.length < 10 || c.phone.length > 15);
+    if (invalid) {
+      const msg = `O número de "${invalid.name}" deve conter DDD + número (10 a 15 dígitos).`;
+      setErrorMsg(msg);
+      Alert.alert("Telefone inválido", msg);
+      return;
+    }
+
+    if (valid.length > 0) {
+      valid.forEach((c, idx) => {
+        c.is_primary = idx === 0;
+      });
     }
 
     setSavingContacts(true);
     try {
-      await usersService.updateEmergencyContacts(valid);
+      const saved = await usersService.updateEmergencyContacts(valid);
+      const padded = [0, 1, 2].map((idx) => ({
+        name: saved[idx]?.name ?? "",
+        phone: saved[idx]?.phone ?? "",
+      }));
+      setContacts(padded);
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 3000);
     } catch (error: any) {
+      console.warn("Erro ao salvar contatos:", error?.response?.data || error);
       const msg =
+        error?.message ||
         error?.response?.data?.error?.message ||
         error?.response?.data?.detail?.[0]?.msg ||
         "Não foi possível salvar os contatos de emergência.";
+      setErrorMsg(msg);
       Alert.alert("Erro ao salvar contatos", msg);
     } finally {
       setSavingContacts(false);
@@ -120,36 +149,73 @@ export default function SettingsScreen() {
   };
 
   const handleChangePassword = async () => {
+    setErrorMsg("");
+    setSavedSuccess(false);
+
     if (!currentPassword) {
-      Alert.alert(
-        "Senha atual obrigatória",
-        "Para alterar sua senha, confirme primeiro a senha atual."
-      );
+      const msg = "Para alterar sua senha, confirme primeiro a senha atual.";
+      setErrorMsg(msg);
+      Alert.alert("Senha atual obrigatória", msg);
       return;
     }
     if (newPassword.length < 8) {
-      Alert.alert("Senha inválida", "A nova senha deve ter pelo menos 8 caracteres.");
+      const msg = "A nova senha deve ter pelo menos 8 caracteres.";
+      setErrorMsg(msg);
+      Alert.alert("Senha inválida", msg);
       return;
     }
     if (newPassword !== confirmNewPassword) {
-      Alert.alert("Senhas não coincidem", "A nova senha e a confirmação não são iguais.");
+      const msg = "A nova senha e a confirmação não são iguais.";
+      setErrorMsg(msg);
+      Alert.alert("Senhas não coincidem", msg);
       return;
     }
     setChangingPassword(true);
     try {
       await authService.changePassword(currentPassword, newPassword);
+      setSavedSuccess(true);
+      setTimeout(() => setSavedSuccess(false), 3000);
       Alert.alert("Senha atualizada", "Sua senha foi alterada com sucesso.");
       setCurrentPassword("");
       setNewPassword("");
       setConfirmNewPassword("");
     } catch (error: any) {
       const msg =
+        error?.message ||
         error?.response?.data?.error?.message ||
         error?.response?.data?.detail?.[0]?.msg ||
         "Não foi possível alterar a senha. Verifique sua senha atual e os requisitos.";
+      setErrorMsg(msg);
       Alert.alert("Erro ao alterar senha", msg);
     } finally {
       setChangingPassword(false);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    setDeleteModalError("");
+    if (!deletePassword) {
+      const msg = "Informe sua senha atual para excluir a conta.";
+      setDeleteModalError(msg);
+      Alert.alert("Senha obrigatória", msg);
+      return;
+    }
+    setDeletingAccount(true);
+    try {
+      await usersService.deleteAccount(deletePassword);
+      setIsDeleteModalOpen(false);
+      setDeletePassword("");
+      logout();
+      router.replace("/login");
+    } catch (error: any) {
+      const msg =
+        error?.message ||
+        error?.response?.data?.error?.message ||
+        "Não foi possível excluir a conta. Verifique sua senha atual.";
+      setDeleteModalError(msg);
+      Alert.alert("Erro ao excluir conta", msg);
+    } finally {
+      setDeletingAccount(false);
     }
   };
 
@@ -180,6 +246,13 @@ export default function SettingsScreen() {
           <View style={styles.successBanner}>
             <Ionicons name="checkmark-circle" size={20} color="#10B981" />
             <Text style={styles.successBannerText}>Dados salvos com sucesso!</Text>
+          </View>
+        )}
+
+        {!!errorMsg && (
+          <View style={styles.errorBanner}>
+            <Ionicons name="alert-circle" size={20} color="#DC2626" />
+            <Text style={styles.errorBannerText}>{errorMsg}</Text>
           </View>
         )}
 
@@ -306,9 +379,125 @@ export default function SettingsScreen() {
           title={changingPassword ? "Alterando senha..." : "Alterar senha"}
           onPress={handleChangePassword}
           disabled={changingPassword}
-          style={{ marginTop: 8, marginBottom: 40 }}
+          style={{ marginTop: 8, marginBottom: 28 }}
         />
+
+        {/* ── Seção 4: Zona de Perigo (Exclusão de Conta) ─────────────────── */}
+        <SectionTitle
+          label="Exclusão de Conta"
+          color="#DC2626"
+          description="Ao excluir sua conta, seus dados pessoais, contatos e relatos serão removidos permanentemente (LGPD)."
+          descriptionColor={colors.textMuted}
+        />
+
+        <TouchableOpacity
+          style={styles.deleteAccountBtn}
+          onPress={() => {
+            setDeletePassword("");
+            setDeleteModalError("");
+            setIsDeleteModalOpen(true);
+          }}
+        >
+          <Ionicons name="trash-outline" size={18} color="#FFFFFF" />
+          <Text style={styles.deleteAccountBtnText}>Excluir minha conta</Text>
+        </TouchableOpacity>
       </ScrollView>
+
+      <Modal
+        visible={!!errorMsg}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setErrorMsg("")}
+      >
+        <View style={styles.modalBackdrop}>
+          <View
+            style={[
+              styles.modalCard,
+              {
+                backgroundColor: isDark ? colors.surface : "#FFFFFF",
+                borderColor: colors.border,
+              },
+            ]}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <Ionicons name="alert-circle" size={22} color="#DC2626" />
+              <Text style={[styles.modalTitle, { color: "#DC2626" }]}>
+                Não foi possível salvar
+              </Text>
+            </View>
+            <Text style={[styles.modalDesc, { color: colors.text }]}>
+              {errorMsg}
+            </Text>
+            <View style={styles.modalActions}>
+              <TouchableOpacity
+                style={[styles.modalDangerBtn, { backgroundColor: colors.primaryPurple }]}
+                onPress={() => setErrorMsg("")}
+              >
+                <Text style={styles.modalDangerText}>Entendi</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        visible={isDeleteModalOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setIsDeleteModalOpen(false)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View
+            style={[
+              styles.modalCard,
+              {
+                backgroundColor: isDark ? colors.surface : "#FFFFFF",
+                borderColor: colors.border,
+              },
+            ]}
+          >
+            <Text style={[styles.modalTitle, { color: "#DC2626" }]}>
+              Excluir conta permanentemente
+            </Text>
+            <Text style={[styles.modalDesc, { color: colors.textMuted }]}>
+              Digite sua senha atual para confirmar a exclusão definitiva da sua conta.
+            </Text>
+            <Input
+              label="Senha atual"
+              value={deletePassword}
+              onChangeText={(text) => {
+                setDeletePassword(text);
+                if (deleteModalError) setDeleteModalError("");
+              }}
+              secureTextEntry
+              placeholder="Digite sua senha"
+            />
+            {!!deleteModalError && (
+              <Text style={styles.modalErrorText}>{deleteModalError}</Text>
+            )}
+            <View style={styles.modalActions}>
+              <TouchableOpacity
+                style={[styles.modalSecondaryBtn, { borderColor: colors.border }]}
+                onPress={() => setIsDeleteModalOpen(false)}
+                disabled={deletingAccount}
+              >
+                <Text style={[styles.modalSecondaryText, { color: colors.textMuted }]}>
+                  Cancelar
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modalDangerBtn, { opacity: deletingAccount ? 0.6 : 1 }]}
+                onPress={handleDeleteAccount}
+                disabled={deletingAccount}
+              >
+                <Text style={styles.modalDangerText}>
+                  {deletingAccount ? "Excluindo..." : "Confirmar exclusão"}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
 
       {/* ── BottomNavigation PERSISTENTE (regra de ouro: SOS sempre visível) ── */}
       <BottomNavigation
@@ -385,6 +574,28 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: "600",
   },
+  errorBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#FEF2F2",
+    padding: 12,
+    borderRadius: 12,
+    marginBottom: 16,
+    gap: 8,
+    borderWidth: 1,
+    borderColor: "#FECACA",
+  },
+  errorBannerText: {
+    color: "#991B1B",
+    fontSize: 14,
+    fontWeight: "600",
+    flex: 1,
+  },
+  modalErrorText: {
+    color: "#DC2626",
+    fontSize: 13,
+    fontWeight: "600",
+  },
   sectionTitle: {
     fontSize: 16,
     fontWeight: "bold",
@@ -426,5 +637,71 @@ const styles = StyleSheet.create({
     fontSize: 11,
     marginTop: 4,
     lineHeight: 15,
+  },
+  deleteAccountBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: "#DC2626",
+    borderRadius: 12,
+    paddingVertical: 14,
+    marginTop: 8,
+    marginBottom: 40,
+  },
+  deleteAccountBtnText: {
+    color: "#FFFFFF",
+    fontSize: 15,
+    fontWeight: "700",
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 20,
+  },
+  modalCard: {
+    width: "100%",
+    maxWidth: 400,
+    borderRadius: 16,
+    borderWidth: 1,
+    padding: 20,
+    gap: 12,
+  },
+  modalTitle: {
+    fontSize: 17,
+    fontWeight: "700",
+  },
+  modalDesc: {
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  modalActions: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    gap: 10,
+    marginTop: 4,
+  },
+  modalSecondaryBtn: {
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+    borderWidth: 1,
+  },
+  modalSecondaryText: {
+    fontSize: 14,
+    fontWeight: "600",
+  },
+  modalDangerBtn: {
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 10,
+    backgroundColor: "#DC2626",
+  },
+  modalDangerText: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "700",
   },
 });

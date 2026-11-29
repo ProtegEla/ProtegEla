@@ -2,11 +2,15 @@
 
 from uuid import UUID
 
-from sqlalchemy import delete, func, literal, select, true, union_all
+from sqlalchemy import delete, func, literal, select, true, union_all, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.exceptions import UnauthorizedException
-from src.core.security import decrypt_sensitive_field, encrypt_sensitive_field
+from src.core.security import (
+    decrypt_sensitive_field,
+    encrypt_sensitive_field,
+    verify_password,
+)
 from src.modules.users.models import EmergencyContact, User
 
 
@@ -141,3 +145,36 @@ async def list_activity(
         for row in rows
         if row["id"] is not None
     ], rows[0]["total"]
+
+
+async def delete_user_account(
+    session: AsyncSession, user_id: UUID, password: str
+) -> None:
+    """Exclui a conta e limpa referências sem cascata mediante senha atual (LGPD/RF15)."""
+    from src.modules.comments.models import Comment
+    from src.modules.reports.models import Report, ReportInteraction
+
+    user = await session.scalar(select(User).where(User.id == user_id))
+    if user is None:
+        raise UnauthorizedException()
+    if not verify_password(password, user.password_hash):
+        raise UnauthorizedException("Senha atual incorreta.")
+
+    # Preserva árvore de respostas em relatos de terceiros atendendo ck_comments_content.
+    await session.execute(
+        update(Comment)
+        .where(Comment.author_id == user_id)
+        .values(is_deleted=True, text=None, author_id=None)
+    )
+    await session.execute(
+        delete(ReportInteraction).where(ReportInteraction.user_id == user_id)
+    )
+
+    # Anonimiza relatos da conta excluída (LGPD) preservando avisos e comentários da comunidade.
+    await session.execute(
+        update(Report)
+        .where(Report.author_id == user_id)
+        .values(author_id=None, is_anonymous=True)
+    )
+    await session.execute(delete(User).where(User.id == user_id))
+    await session.commit()

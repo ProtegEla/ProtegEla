@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import React, { useEffect, useRef, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -34,23 +34,25 @@ export default function CallingScreen({
       phone: phone || process.env.EXPO_PUBLIC_EMERGENCY_PHONE || '190',
     });
 
-    useEffect(() => {
-      if (name && phone) {
-        setResolvedContact({ name, phone });
-        return;
-      }
-      let active = true;
-      usersService.getPrimaryEmergencyContact().then((contact) => {
-        if (!active) return;
-        setResolvedContact({
-          name: name || contact.name,
-          phone: phone || contact.phone,
+    useFocusEffect(
+      useCallback(() => {
+        if (name && phone) {
+          setResolvedContact({ name, phone });
+          return;
+        }
+        let active = true;
+        usersService.getPrimaryEmergencyContact().then((contact) => {
+          if (!active) return;
+          setResolvedContact({
+            name: name || contact.name,
+            phone: (phone || contact.phone).replace(/\D/g, '') || '190',
+          });
         });
-      });
-      return () => {
-        active = false;
-      };
-    }, [name, phone]);
+        return () => {
+          active = false;
+        };
+      }, [name, phone])
+    );
 
     const shakeX = useRef(new Animated.Value(0)).current;
     useEffect(() => {

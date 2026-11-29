@@ -17,9 +17,11 @@ import {
   ScrollView,
   Platform,
   Alert,
+  Keyboard,
 } from "react-native";
 
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 
 import { theme, useAppTheme } from "../src/theme";
@@ -84,6 +86,7 @@ import {
 
 export default function HomeScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{
     focusLat?: string;
     focusLon?: string;
@@ -99,9 +102,80 @@ export default function HomeScreen() {
   const [isEditingNickname, setIsEditingNickname] = useState(false);
   const [tempNickname, setTempNickname] = useState(nickname);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const { focusReportId } = useLocalSearchParams<{ focusReportId?: string }>();
+
+  useEffect(() => {
+    if (!focusReportId) return;
+    let active = true;
+    (async () => {
+      try {
+        const [details, comments] = await Promise.all([
+          reportsService.getReportDetails(focusReportId),
+          reportsService.listComments(focusReportId).catch(() => []),
+        ]);
+        if (!active || !details) return;
+        const coords = {
+          latitude: details.location.latitude,
+          longitude: details.location.longitude,
+        };
+        setMapCenter(coords);
+        setMapZoom(17);
+        setCameraRevision((v) => v + 1);
+        setSelectedSspReport({
+          id: details.id,
+          source: "app",
+          category: details.category,
+          description: details.description ?? "",
+          location: coords,
+          address: details.location.address_reference || "Local do relato",
+          addressDetail: "",
+          period: details.incident_period,
+          incidentDate: details.incident_date,
+          isAnonymous: details.is_anonymous,
+          author: details.is_anonymous ? "Anônima" : "Usuária",
+          createdAt: details.created_at,
+          confirmations_count: details.confirmations_count ?? 0,
+          confirmedByMe: false,
+          comments: comments.map((c) => ({
+            id: c.id,
+            author: c.author || "Usuária",
+            text: c.text || "",
+            createdAt: c.created_at,
+            parentId: c.parent_id ?? undefined,
+            isMine: Boolean(
+              c.author &&
+                (c.author === (user?.nickname || "Você") ||
+                  c.author === "Você"),
+            ),
+          })),
+        });
+      } catch {
+        // Ignora caso o relato não exista mais
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [focusReportId, user?.nickname]);
+
   const [isApiModalOpen, setIsApiModalOpen] = useState(false);
   const [apiUrlInput, setApiUrlInput] = useState("");
   const [apiUrlFeedback, setApiUrlFeedback] = useState("");
+  const [showLoginPrompt, setShowLoginPrompt] = useState(false);
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener("keyboardDidShow", () => {
+      setIsKeyboardVisible(true);
+    });
+    const hideSub = Keyboard.addListener("keyboardDidHide", () => {
+      setIsKeyboardVisible(false);
+    });
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   const { location, loading: locationLoading, refreshLocation } = useCurrentLocation();
   const currentCoords = location || DEFAULT_SP_COORDINATES;
@@ -443,6 +517,11 @@ export default function HomeScreen() {
   };
 
   const handleOpenReport = () => {
+    if (!isLoggedIn) {
+      setShowLoginPrompt(true);
+      return;
+    }
+
     setReportAddressSnapshot(
       selectedAddressInfo?.label ||
         (location
@@ -716,6 +795,11 @@ export default function HomeScreen() {
                   text: c.text || "",
                   createdAt: c.created_at,
                   parentId: c.parent_id ?? undefined,
+                  isMine: Boolean(
+                    c.author &&
+                      (c.author === (user?.nickname || "Você") ||
+                        c.author === "Você"),
+                  ),
                 })),
               };
             });
@@ -808,7 +892,7 @@ export default function HomeScreen() {
             />
           )
         ) : (
-          <View style={styles.topBar}>
+          <View style={[styles.topBar, { top: Math.max(insets.top, theme.spacing.md) }]}>
             <TouchableOpacity
               style={styles.searchWrapper}
               activeOpacity={0.9}
@@ -1059,6 +1143,14 @@ export default function HomeScreen() {
                   />
 
                   <ProfileMenuItem
+                    label="Meu histórico"
+                    onPress={() => {
+                      setIsDrawerOpen(false);
+                      router.push("/history");
+                    }}
+                  />
+
+                  <ProfileMenuItem
                     label={isDark ? "Modo claro" : "Modo escuro"}
                     onPress={toggleTheme}
                   />
@@ -1102,6 +1194,10 @@ export default function HomeScreen() {
             reportFlow.closeDetails();
           }}
           onToggleConfirmation={async (id) => {
+            if (!isLoggedIn) {
+              setShowLoginPrompt(true);
+              return;
+            }
             if (selectedSspReport && selectedSspReport.id === id) {
               if (id.startsWith("ssp-") || id.startsWith("appzone-")) return;
               try {
@@ -1130,6 +1226,10 @@ export default function HomeScreen() {
             return await reportFlow.toggleConfirmation(id);
           }}
           onReportAbuse={async (id) => {
+            if (!isLoggedIn) {
+              setShowLoginPrompt(true);
+              return;
+            }
             if (selectedSspReport && selectedSspReport.id === id) {
               if (id.startsWith("ssp-") || id.startsWith("appzone-")) return;
               try {
@@ -1146,6 +1246,10 @@ export default function HomeScreen() {
             return await reportFlow.reportAbuse(id);
           }}
           onAddComment={async (reportId, text, parentId) => {
+            if (!isLoggedIn) {
+              setShowLoginPrompt(true);
+              return;
+            }
             if (selectedSspReport && selectedSspReport.id === reportId) {
               if (reportId.startsWith("ssp-") || reportId.startsWith("appzone-")) {
                 return;
@@ -1179,6 +1283,44 @@ export default function HomeScreen() {
               return;
             }
             await reportFlow.addComment(reportId, text, parentId);
+          }}
+          onDeleteComment={async (reportId, commentId) => {
+            if (selectedSspReport && selectedSspReport.id === reportId) {
+              if (reportId.startsWith("ssp-") || reportId.startsWith("appzone-")) {
+                return;
+              }
+              try {
+                await reportsService.deleteComment(reportId, commentId);
+                setSelectedSspReport((prev) =>
+                  prev && prev.id === reportId
+                    ? {
+                        ...prev,
+                        comments: prev.comments.filter(
+                          (item) => item.id !== commentId && item.parentId !== commentId,
+                        ),
+                      }
+                    : prev,
+                );
+              } catch {
+                // Ignora erro caso não tenha permissão ou falhe
+              }
+              return;
+            }
+            try {
+              await reportFlow.deleteComment(reportId, commentId);
+            } catch {
+              // Ignora erro caso não tenha permissão ou falhe
+            }
+          }}
+          onDeleteReport={async (reportId) => {
+            try {
+              await reportFlow.deleteReport(reportId);
+              if (selectedSspReport?.id === reportId) {
+                setSelectedSspReport(null);
+              }
+            } catch {
+              // Ignora erro caso não tenha permissão ou falhe
+            }
           }}
         />
 
@@ -1432,12 +1574,59 @@ export default function HomeScreen() {
             </View>
           </View>
         </Modal>
+
+        <Modal
+          visible={showLoginPrompt}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setShowLoginPrompt(false)}
+        >
+          <View style={styles.apiModalBackdrop}>
+            <View
+              style={[
+                styles.apiModalCard,
+                {
+                  backgroundColor: isDark ? colors.surface : "#FFFFFF",
+                  borderColor: colors.border,
+                },
+              ]}
+            >
+              <Text style={[styles.apiModalTitle, { color: colors.text }]}>
+                Login necessário
+              </Text>
+              <Text style={{ fontSize: 13, lineHeight: 19, color: colors.textMuted }}>
+                Faça login para publicar relatos, confirmar ocorrências ou comentar na comunidade.
+              </Text>
+              <View style={styles.apiModalActions}>
+                <TouchableOpacity
+                  style={[styles.apiModalSecondaryBtn, { borderColor: colors.border }]}
+                  onPress={() => setShowLoginPrompt(false)}
+                >
+                  <Text style={[styles.apiModalSecondaryText, { color: colors.textMuted }]}>
+                    Cancelar
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.apiModalPrimaryBtn, { backgroundColor: colors.primaryPurple }]}
+                  onPress={() => {
+                    setShowLoginPrompt(false);
+                    router.push("/login");
+                  }}
+                >
+                  <Text style={styles.apiModalPrimaryText}>Fazer login</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
       </View>
 
-      <BottomNavigation
-        onTabPress={(tab) => router.push(tab)}
-        onPanicPress={() => router.push("/emergency")}
-      />
+      {!isKeyboardVisible && (
+        <BottomNavigation
+          onTabPress={(tab) => router.push(tab)}
+          onPanicPress={() => router.push("/emergency")}
+        />
+      )}
     </SafeAreaView>
   );
 }

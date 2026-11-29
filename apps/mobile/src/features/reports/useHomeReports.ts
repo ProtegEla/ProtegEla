@@ -119,6 +119,10 @@ export function useHomeReports({
                       text: c.text || "",
                       createdAt: c.created_at,
                       parentId: c.parent_id ?? undefined,
+                      isMine: Boolean(
+                        c.author &&
+                          (c.author === authorName || c.author === "Você"),
+                      ),
                     })),
                   }
                 : r,
@@ -372,6 +376,32 @@ export function useHomeReports({
     );
   }
 
+  async function deleteComment(reportId: string, commentId: string) {
+    if (!reportId.startsWith("local-") && !reportId.startsWith("demo-")) {
+      await reportsService.deleteComment(reportId, commentId);
+    }
+    setReports((previous) =>
+      previous.map((report) => {
+        if (report.id !== reportId) return report;
+        return {
+          ...report,
+          comments: report.comments.filter(
+            (item) => item.id !== commentId && item.parentId !== commentId,
+          ),
+        };
+      }),
+    );
+  }
+
+  async function deleteReport(reportId: string) {
+    if (!reportId.startsWith("local-") && !reportId.startsWith("demo-")) {
+      await reportsService.deleteReport(reportId);
+    }
+    setReports((previous) => previous.filter((r) => r.id !== reportId));
+    setSelectedId((prev) => (prev === reportId ? null : prev));
+    setNotice("Relato excluído com sucesso.");
+  }
+
   function loadExamples() {
     const origin = selectedLocation ?? currentCoords;
 
@@ -440,6 +470,8 @@ export function useHomeReports({
     toggleConfirmation,
     reportAbuse,
     addComment,
+    deleteComment,
+    deleteReport,
     loadExamples,
 
     mapCenter,

@@ -24,9 +24,11 @@ export default function RegisterScreen() {
   const { login } = useAuth();
 
   const [nickname, setNickname] = useState("");
+  const [emergencyName, setEmergencyName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
   // Estados de erro
@@ -34,6 +36,7 @@ export default function RegisterScreen() {
   const [phoneError, setPhoneError] = useState("");
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
+  const [confirmPasswordError, setConfirmPasswordError] = useState("");
 
   const formatPhone = (text: string) => {
     const cleaned = text.replace(/\D/g, "");
@@ -48,6 +51,7 @@ export default function RegisterScreen() {
     setPhoneError("");
     setEmailError("");
     setPasswordError("");
+    setConfirmPasswordError("");
 
     if (!nickname.trim()) {
       setNicknameError("Informe um apelido");
@@ -94,6 +98,14 @@ export default function RegisterScreen() {
       }
     }
 
+    if (!confirmPassword) {
+      setConfirmPasswordError("Confirme sua senha");
+      isValid = false;
+    } else if (password && confirmPassword !== password) {
+      setConfirmPasswordError("As senhas não coincidem");
+      isValid = false;
+    }
+
     return isValid;
   };
 
@@ -112,7 +124,7 @@ export default function RegisterScreen() {
         emergency_contacts: rawPhone
           ? [
             {
-              name: normalizedName,
+              name: emergencyName.trim() || normalizedName,
               phone: rawPhone,
               is_primary: true,
             },
@@ -198,7 +210,14 @@ export default function RegisterScreen() {
             />
 
             <Input
-              placeholder="Contato de emergência (opcional)"
+              placeholder="Nome do contato de emergência (opcional)"
+              value={emergencyName}
+              onChangeText={setEmergencyName}
+              autoCapitalize="words"
+            />
+
+            <Input
+              placeholder="Telefone de emergência (opcional)"
               value={phone}
               onChangeText={(text) => {
                 setPhone(formatPhone(text));
@@ -232,6 +251,18 @@ export default function RegisterScreen() {
               secureTextEntry
               autoCapitalize="none"
               error={passwordError}
+            />
+
+            <Input
+              placeholder="Confirmar senha"
+              value={confirmPassword}
+              onChangeText={(text) => {
+                setConfirmPassword(text);
+                if (confirmPasswordError) setConfirmPasswordError("");
+              }}
+              secureTextEntry
+              autoCapitalize="none"
+              error={confirmPasswordError}
             />
 
             <View style={styles.actionButtonContainer}>

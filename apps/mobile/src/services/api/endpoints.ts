@@ -15,6 +15,7 @@ export const ENDPOINTS = {
   // Usuárias
   USERS: {
     ME: "/users/me",
+    ACTIVITY: "/users/me/activity",
     EMERGENCY_CONTACTS: "/users/me/emergency-contacts",
   },
   // Relatos
@@ -24,6 +25,8 @@ export const ENDPOINTS = {
     CONFIRM: (id: string) => `/reports/${id}/confirm`,
     REPORT_ABUSE: (id: string) => `/reports/${id}/report-abuse`,
     COMMENTS: (id: string) => `/reports/${id}/comments`,
+    COMMENT_BY_ID: (reportId: string, commentId: string) =>
+      `/reports/${reportId}/comments/${commentId}`,
   },
   // Zonas de Risco
   RISK_ZONES: {

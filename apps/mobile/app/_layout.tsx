@@ -62,6 +62,7 @@ function InnerLayout() {
         <Stack.Screen name="telefones" />
         <Stack.Screen name="orientacoes" />
         <Stack.Screen name="emergency" />
+        <Stack.Screen name="history" />
       </Stack>
     </View>
   );

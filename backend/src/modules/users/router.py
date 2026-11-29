@@ -1,7 +1,7 @@
 import re
 from typing import Annotated, List
 from uuid import UUID
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Body, Depends, Query, Response, status
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.core.database import get_db_session
@@ -9,6 +9,7 @@ from src.modules.auth.dependencies import get_current_author
 from src.modules.comments.schemas import PageMeta
 from src.modules.users.schemas import ActivityPage
 from src.modules.users.service import (
+    delete_user_account,
     list_activity,
     list_emergency_contacts,
     replace_emergency_contacts,
@@ -54,6 +55,10 @@ class EmergencyContactsRequest(BaseModel):
 class EmergencyContactsResponse(BaseModel):
     data: List[EmergencyContactOut]
 
+
+class DeleteAccountRequest(BaseModel):
+    password: str = Field(min_length=1, max_length=128)
+
 router = APIRouter(prefix="/users", tags=["Users"])
 
 
@@ -97,3 +102,19 @@ async def update_emergency_contacts(
         session, author_id, [c.model_dump() for c in payload.contacts]
     )
     return EmergencyContactsResponse(data=items)
+
+
+@router.delete(
+    "/me",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses={
+        401: {"description": "Credencial inválida ou senha atual incorreta."},
+    },
+)
+async def delete_me(
+    payload: Annotated[DeleteAccountRequest, Body()],
+    author_id: Annotated[UUID, Depends(get_current_author)],
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> Response:
+    await delete_user_account(session, author_id, payload.password)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

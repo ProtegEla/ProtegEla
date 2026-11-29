@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   TextInput,
@@ -7,7 +7,9 @@ import {
   TextInputProps,
   ViewStyle,
   Platform,
+  Pressable,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { theme, useAppTheme } from "../../theme";
 
 export interface InputProps extends TextInputProps {
@@ -25,9 +27,12 @@ export const Input: React.FC<InputProps> = ({
   containerStyle,
   style,
   placeholderTextColor,
+  secureTextEntry,
   ...rest
 }) => {
   const { colors } = useAppTheme();
+  const [hidden, setHidden] = useState(Boolean(secureTextEntry));
+  const showEye = Boolean(secureTextEntry);
 
   return (
     <View style={[styles.container, containerStyle]}>
@@ -42,10 +47,24 @@ export const Input: React.FC<InputProps> = ({
         ]}
       >
         <TextInput
-          style={[styles.input, { color: colors.text }, style]}
+          style={[styles.input, showEye && { paddingRight: 36 }, { color: colors.text }, style]}
           placeholderTextColor={placeholderTextColor || colors.textMuted}
+          secureTextEntry={showEye ? hidden : false}
           {...rest}
         />
+        {showEye && (
+          <Pressable
+            onPress={() => setHidden((prev) => !prev)}
+            style={styles.eyeBtn}
+            accessibilityLabel={hidden ? "Mostrar senha" : "Ocultar senha"}
+          >
+            <Ionicons
+              name={hidden ? "eye-outline" : "eye-off-outline"}
+              size={20}
+              color={colors.textMuted}
+            />
+          </Pressable>
+        )}
       </View>
       {!!error && <Text style={[styles.errorText, { color: colors.danger }]}>{error}</Text>}
     </View>
@@ -80,6 +99,14 @@ const styles = StyleSheet.create({
         boxShadow: "none",
       } as any,
     }),
+  },
+  eyeBtn: {
+    position: "absolute",
+    right: 12,
+    top: 0,
+    bottom: 0,
+    justifyContent: "center",
+    paddingHorizontal: 4,
   },
   errorText: {
     fontSize: theme.typography.sizes.xs,

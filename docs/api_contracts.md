@@ -178,7 +178,7 @@ Toda falha (códigos HTTP 4xx e 5xx) deve obrigatoriamente retornar uma estrutur
 | **auth** | `POST` | `/api/v1/auth/reset-password` | Redefinição de senha com token (RF16) | Implementado no backend |
 | **users** | `GET` | `/api/v1/users/me` | Dados do perfil da usuária logada | Proposta em discussão |
 | **users** | `PUT` | `/api/v1/users/me` | Atualização de perfil e preferências (RF17) | Proposta em discussão |
-| **users** | `DELETE` | `/api/v1/users/me` | Exclusão definitiva de conta e dados (LGPD) | Proposta em discussão |
+| **users** | `DELETE` | `/api/v1/users/me` | Exclusão definitiva de conta e dados (LGPD) — exige `{"password": "..."}` | Implementado no backend |
 | **reports** | `GET` | `/api/v1/reports` | Listagem de incidentes com filtro por bounding box | Proposta em discussão |
 | **reports** | `GET` | `/api/v1/reports/{id}` | Detalhes públicos de um relato visível (RF07) | Implementado |
 | **reports** | `POST` | `/api/v1/reports` | Registro de incidente (RF09) | Implementado com consulta de conta |

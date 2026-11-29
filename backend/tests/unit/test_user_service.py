@@ -1,5 +1,6 @@
 """Consulta de conta obrigatória após a validação do token."""
 
+from types import SimpleNamespace
 from unittest.mock import AsyncMock
 from uuid import uuid4
 
@@ -8,8 +9,12 @@ from cryptography.fernet import InvalidToken
 from sqlalchemy.dialects import postgresql
 
 from src.core.exceptions import UnauthorizedException
-from src.core.security import encrypt_sensitive_field
-from src.modules.users.service import get_primary_emergency_phone, require_user
+from src.core.security import encrypt_sensitive_field, hash_password
+from src.modules.users.service import (
+    delete_user_account,
+    get_primary_emergency_phone,
+    require_user,
+)
 
 
 @pytest.mark.anyio
@@ -58,3 +63,30 @@ async def test_invalid_encrypted_phone_is_not_treated_as_missing():
     session.scalar.return_value = "invalid-encrypted-phone"
     with pytest.raises(InvalidToken):
         await get_primary_emergency_phone(session, uuid4())
+
+
+@pytest.mark.anyio
+async def test_delete_user_account_rejects_wrong_password():
+    user_id = uuid4()
+    session = AsyncMock()
+    session.scalar.return_value = SimpleNamespace(
+        id=user_id,
+        password_hash=hash_password("Senha@123"),
+    )
+    with pytest.raises(UnauthorizedException):
+        await delete_user_account(session, user_id, "Errada@123")
+    session.execute.assert_not_awaited()
+    session.commit.assert_not_awaited()
+
+
+@pytest.mark.anyio
+async def test_delete_user_account_cleans_references_and_commits():
+    user_id = uuid4()
+    session = AsyncMock()
+    session.scalar.return_value = SimpleNamespace(
+        id=user_id,
+        password_hash=hash_password("Senha@123"),
+    )
+    await delete_user_account(session, user_id, "Senha@123")
+    assert session.execute.await_count == 4
+    session.commit.assert_awaited_once()

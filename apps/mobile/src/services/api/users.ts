@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { apiClient } from "./client";
 import { ENDPOINTS } from "./endpoints";
+import type { Schemas } from "./contracts";
 import { secureStore } from "../../storage/secureStore";
 
 export interface EmergencyContactItem {
@@ -30,9 +31,9 @@ export const usersService = {
   async updateEmergencyContacts(
     contacts: EmergencyContactItem[]
   ): Promise<EmergencyContactItem[]> {
-    await this.saveLocalEmergencyContacts(contacts);
     const token = await secureStore.getAccessToken();
     if (!token) {
+      await this.saveLocalEmergencyContacts(contacts);
       return contacts;
     }
 
@@ -105,5 +106,20 @@ export const usersService = {
     }
 
     return fallback;
+  },
+
+  async getActivity(page = 1, pageSize = 20): Promise<Schemas["ActivityPage"]> {
+    const response = await apiClient.get<Schemas["ActivityPage"]>(
+      ENDPOINTS.USERS.ACTIVITY,
+      { params: { page, page_size: pageSize } }
+    );
+    return response.data;
+  },
+
+  async deleteAccount(password: string): Promise<void> {
+    await apiClient.delete(ENDPOINTS.USERS.ME, {
+      data: { password },
+    });
+    await AsyncStorage.removeItem(LOCAL_CONTACTS_KEY);
   },
 };
