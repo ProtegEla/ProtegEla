@@ -32,6 +32,20 @@ async def get_user_profile(session: AsyncSession, user_id: UUID) -> dict:
     }
 
 
+async def update_username(session: AsyncSession, user_id: UUID, new_username: str) -> str:
+    """Atualiza o username da conta autenticada."""
+    new_username = new_username.strip()
+    if len(new_username) < 3 or len(new_username) > 50:
+        from src.core.exceptions import BusinessRuleException
+        raise BusinessRuleException("O apelido deve ter entre 3 e 50 caracteres.")
+    user = await session.scalar(select(User).where(User.id == user_id))
+    if user is None:
+        raise UnauthorizedException()
+    user.username = new_username
+    await session.commit()
+    return new_username
+
+
 async def get_primary_emergency_phone(
     session: AsyncSession, user_id: UUID
 ) -> str | None:

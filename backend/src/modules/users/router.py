@@ -14,6 +14,7 @@ from src.modules.users.service import (
     list_activity,
     list_emergency_contacts,
     replace_emergency_contacts,
+    update_username,
 )
 
 _PHONE_REGEX = re.compile(r"^\+?\d{10,15}$")
@@ -69,6 +70,10 @@ class UserProfileResponse(BaseModel):
     email: str
 
 
+class UpdateUsernameRequest(BaseModel):
+    username: str = Field(min_length=3, max_length=50)
+
+
 @router.get("/status", status_code=status.HTTP_200_OK)
 async def users_status():
     """Endpoint inicial de status do módulo de usuárias."""
@@ -81,6 +86,18 @@ async def get_me(
     session: Annotated[AsyncSession, Depends(get_db_session)],
 ) -> UserProfileResponse:
     """Retorna o perfil da usuária autenticada (username + e-mail descriptografado)."""
+    profile = await get_user_profile(session, author_id)
+    return UserProfileResponse(**profile)
+
+
+@router.patch("/me", response_model=UserProfileResponse, status_code=status.HTTP_200_OK)
+async def patch_me(
+    data: UpdateUsernameRequest,
+    author_id: Annotated[UUID, Depends(get_current_author)],
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> UserProfileResponse:
+    """Atualiza o username da usuária autenticada."""
+    await update_username(session, author_id, data.username)
     profile = await get_user_profile(session, author_id)
     return UserProfileResponse(**profile)
 

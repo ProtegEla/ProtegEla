@@ -34,7 +34,7 @@ export default function SettingsScreen() {
 
   // ── Dados Pessoais ──────────────────────────────────────────────────────────
   const [name, setName] = useState(user?.nickname || "");
-  const [email, setEmail] = useState(user?.email || "");
+  const email = user?.email || "";
 
   // ── 3 Contatos de Emergência ────────────────────────────────────────────────
   const [contacts, setContacts] = useState([
@@ -93,9 +93,27 @@ export default function SettingsScreen() {
   const primaryContact = contacts[0];
 
   // ── Handlers ────────────────────────────────────────────────────────────────
-  const handleSaveProfile = () => {
-    if (name.trim().length >= 3) {
-      updateNickname(name.trim());
+  const handleSaveProfile = async () => {
+    setErrorMsg("");
+    const trimmed = name.trim();
+    if (trimmed.length < 3) {
+      const msg = "O apelido deve ter pelo menos 3 caracteres.";
+      setErrorMsg(msg);
+      Alert.alert("Apelido inválido", msg);
+      return;
+    }
+    try {
+      await usersService.updateProfile(trimmed);
+      updateNickname(trimmed);
+    } catch (error: any) {
+      const msg =
+        error?.response?.data?.error?.message ||
+        error?.response?.data?.detail?.[0]?.msg ||
+        error?.message ||
+        "Não foi possível salvar o apelido.";
+      setErrorMsg(msg);
+      Alert.alert("Erro ao salvar apelido", msg);
+      return;
     }
     setSavedSuccess(true);
     setTimeout(() => setSavedSuccess(false), 3000);
@@ -271,9 +289,10 @@ export default function SettingsScreen() {
         <Input
           label="E-mail"
           value={email}
-          onChangeText={setEmail}
+          editable={false}
           keyboardType="email-address"
           placeholder="seu.email@exemplo.com"
+          style={{ opacity: 0.5 }}
         />
 
         <Button

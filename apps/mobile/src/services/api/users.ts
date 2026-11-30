@@ -21,6 +21,14 @@ export const usersService = {
     return response.data;
   },
 
+  async updateProfile(username: string): Promise<{ id: string; username: string; email: string }> {
+    const response = await apiClient.patch<{ id: string; username: string; email: string }>(
+      ENDPOINTS.USERS.ME,
+      { username }
+    );
+    return response.data;
+  },
+
   async getEmergencyContacts(): Promise<EmergencyContactItem[]> {
     const token = await secureStore.getAccessToken();
     if (!token) {
