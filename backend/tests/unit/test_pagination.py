@@ -11,7 +11,7 @@ from src.core.pagination import validate_pagination
 from src.modules.comments.service import CommentService
 from src.modules.history.service import HistoryService
 from src.modules.risk_zones.service import RiskZoneService
-from src.modules.users.service import list_activity
+from src.application.activity import list_activity
 
 
 @pytest.mark.anyio

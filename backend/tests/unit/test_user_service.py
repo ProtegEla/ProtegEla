@@ -1,3 +1,4 @@
+from src.application.accounts import delete_user_account
 """Consulta de conta obrigatória após a validação do token."""
 
 from types import SimpleNamespace
@@ -11,7 +12,6 @@ from sqlalchemy.dialects import postgresql
 from src.core.exceptions import UnauthorizedException
 from src.core.security import encrypt_sensitive_field, hash_password
 from src.modules.users.service import (
-    delete_user_account,
     get_primary_emergency_phone,
     require_user,
 )

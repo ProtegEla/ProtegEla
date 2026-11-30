@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.database import get_db_session
-from src.modules.auth.dependencies import get_current_author
+from src.api.dependencies import get_current_author
 from src.modules.emergency.service import list_useful_numbers, resolve_call_target
 
 

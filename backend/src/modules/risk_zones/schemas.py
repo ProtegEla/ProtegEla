@@ -6,7 +6,7 @@ from uuid import UUID
 
 from pydantic import UUID4, BaseModel
 from src.core.pagination import PageMeta
-from src.modules.risk_zones.service import RiskZone, ZoneIncident
+from src.modules.risk_zones.contracts import RiskZone, ZoneIncident
 
 
 class PointGeometry(BaseModel):

@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.core.database import get_db_session
 from src.core.exceptions import UnauthorizedException
 from src.modules.auth.service import validate_access_token_subject
-from src.modules.users.service import require_user
+from src.modules.users.public import require_user
 
 bearer = HTTPBearer(auto_error=False)
 

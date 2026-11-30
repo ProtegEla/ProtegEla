@@ -14,8 +14,8 @@ from src.core.exceptions import (
     ForbiddenException,
 )
 from src.modules.comments.models import Comment
-from src.modules.reports.service import ReportService
-from src.modules.users.models import User
+from src.modules.reports.public import ReportAccess
+from src.modules.users.public import author_directory
 
 
 def normalize_text(value: str) -> str:
@@ -43,19 +43,20 @@ class CommentDetails:
 class CommentService:
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
-        self.reports = ReportService(session)
+        self.reports = ReportAccess(session)
 
     def _projection(self) -> Select:
+        authors = author_directory()
         return select(
             Comment.id,
             Comment.report_id,
             Comment.parent_id,
-            User.username.label("author"),
+            authors.c.username.label("author"),
             Comment.text,
             Comment.is_deleted,
             Comment.created_at,
             Comment.updated_at,
-        ).outerjoin(User, User.id == Comment.author_id)
+        ).outerjoin(authors, authors.c.id == Comment.author_id)
 
     async def _details(self, comment_id: UUID) -> CommentDetails:
         result = await self.session.execute(

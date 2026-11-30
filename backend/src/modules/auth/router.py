@@ -2,7 +2,7 @@ import uuid
 from typing import Annotated
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.core.database import get_db_session
-from src.modules.auth.dependencies import get_current_author
+from src.api.dependencies import get_current_author
 from src.modules.auth.email import send_password_reset_email
 from src.modules.auth.schemas import (
     ChangePasswordRequest,

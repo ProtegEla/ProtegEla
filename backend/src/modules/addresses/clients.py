@@ -4,7 +4,7 @@ import httpx
 from pydantic import BaseModel, Field
 
 from src.core.exceptions import ExternalServiceException
-from src.modules.addresses.schemas import AddressSuggestion
+from src.modules.addresses.contracts import AddressSuggestion
 
 
 class Geometry(BaseModel):

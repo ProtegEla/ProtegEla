@@ -3,7 +3,7 @@ from time import monotonic
 
 from src.core.exceptions import AppException
 from src.modules.addresses.clients import OpenRouteServiceGeocodingClient
-from src.modules.addresses.schemas import AddressSuggestion
+from src.modules.addresses.contracts import AddressSuggestion
 
 
 class AddressService:

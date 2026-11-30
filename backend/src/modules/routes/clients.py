@@ -5,7 +5,7 @@ import httpx
 from pydantic import BaseModel, Field, model_validator
 
 from src.core.exceptions import BusinessRuleException, ExternalServiceException
-from src.modules.routes.schemas import (
+from src.modules.routes.contracts import (
     NonNegative,
     Positive,
     RouteGeometry,

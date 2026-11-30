@@ -18,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engin
 from src.core.database import get_db_session
 from src.core.exceptions import AppException, EntityNotFoundException
 from src.main import app
-from src.modules.auth.dependencies import get_current_author
+from src.api.dependencies import get_current_author
 from src.modules.reports.models import (
     IncidentPeriod,
     Report,

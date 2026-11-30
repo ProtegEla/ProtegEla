@@ -1,3 +1,5 @@
+from src.application.accounts import delete_user_account
+from src.application.activity import list_activity
 import re
 from typing import Annotated, List
 from uuid import UUID
@@ -5,13 +7,11 @@ from fastapi import APIRouter, Body, Depends, Query, Response, status
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.core.database import get_db_session
-from src.modules.auth.dependencies import get_current_author
+from src.api.dependencies import get_current_author
 from src.core.pagination import PageMeta
 from src.modules.users.schemas import ActivityPage
 from src.modules.users.service import (
-    delete_user_account,
     get_user_profile,
-    list_activity,
     list_emergency_contacts,
     replace_emergency_contacts,
     update_username,

@@ -15,7 +15,7 @@ from src.core.exceptions import (
 )
 from src.core.security import create_access_token, create_refresh_token
 from src.main import app
-from src.modules.auth.dependencies import get_current_author
+from src.api.dependencies import get_current_author
 from src.modules.reports.models import IncidentPeriod, Report, ReportCategory
 from src.modules.reports.router import get_report_service
 from src.modules.reports.service import ReportDetails, ReportService
@@ -231,7 +231,7 @@ async def test_valid_token_requires_existing_account(
     async_client: AsyncClient, payload: dict, route_service: AsyncMock, monkeypatch
 ) -> None:
     monkeypatch.setattr(
-        "src.modules.auth.dependencies.require_user",
+        "src.api.dependencies.require_user",
         AsyncMock(side_effect=UnauthorizedException()),
     )
     response = await async_client.post(
@@ -386,7 +386,7 @@ async def test_interactions_require_existing_account(
     async_client: AsyncClient, route_service: AsyncMock, suffix: str, monkeypatch
 ) -> None:
     monkeypatch.setattr(
-        "src.modules.auth.dependencies.require_user",
+        "src.api.dependencies.require_user",
         AsyncMock(side_effect=UnauthorizedException()),
     )
     response = await async_client.post(
