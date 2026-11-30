@@ -12,6 +12,7 @@ function InnerLayout() {
 
   useEffect(() => {
     if (Platform.OS === "web" && typeof document !== "undefined") {
+      document.title = "ProtegEla";
       document.body.style.overflowX = "hidden";
       document.body.style.margin = "0";
       document.body.style.padding = "0";
