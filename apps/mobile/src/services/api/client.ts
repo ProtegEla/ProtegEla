@@ -2,6 +2,13 @@ import axios, { AxiosError } from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { secureStore } from "../../storage/secureStore";
 
+// ── Auto-logout callback ───────────────────────────────────────────────────────
+// AuthContext registers a callback so the interceptor can force logout on 401.
+let _onUnauthorized: (() => void) | null = null;
+export function setOnUnauthorized(cb: () => void) {
+  _onUnauthorized = cb;
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -234,6 +241,15 @@ apiClient.interceptors.response.use(
   (error: AxiosError) => {
     if (axios.isCancel(error)) {
       return Promise.reject(error);
+    }
+
+    // Auto-logout quando há token salvo mas o servidor retorna 401
+    if (error.response?.status === 401) {
+      void secureStore.getAccessToken().then((token) => {
+        if (token && _onUnauthorized) {
+          _onUnauthorized();
+        }
+      });
     }
 
     return Promise.reject(normalizeApiError(error));

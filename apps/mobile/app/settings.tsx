@@ -3,12 +3,14 @@ import {
   StyleSheet,
   Text,
   View,
-  SafeAreaView,
   ScrollView,
   TouchableOpacity,
   Alert,
   Modal,
+  Platform,
+  StatusBar,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../src/theme";
@@ -28,6 +30,7 @@ export default function SettingsScreen() {
   const router = useRouter();
   const { colors, isDark } = useAppTheme();
   const { user, logout, updateNickname } = useAuth();
+  const insets = useSafeAreaInsets();
 
   // ── Dados Pessoais ──────────────────────────────────────────────────────────
   const [name, setName] = useState(user?.nickname || "");
@@ -221,9 +224,9 @@ export default function SettingsScreen() {
 
   // ── Render ──────────────────────────────────────────────────────────────────
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.screenBackground }]}>
+    <View style={[styles.safeArea, { backgroundColor: colors.screenBackground }]}>
       {/* Header */}
-      <View style={[styles.header, { borderBottomColor: colors.border }]}>
+      <View style={[styles.header, { borderBottomColor: colors.border, paddingTop: insets.top + 8 }]}>
         <TouchableOpacity
           onPress={() => router.back()}
           hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
@@ -501,9 +504,10 @@ export default function SettingsScreen() {
 
       {/* ── BottomNavigation PERSISTENTE (regra de ouro: SOS sempre visível) ── */}
       <BottomNavigation
+        onTabPress={(tab) => router.push(tab as any)}
         onPanicPress={() => router.push("/emergency")}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 

@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState, ReactNode } from
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { authService } from "../../services/api/auth";
 import { secureStore } from "../../storage/secureStore";
+import { setOnUnauthorized } from "../../services/api/client";
 
 const USER_PROFILE_KEY = "@protegela/user_profile";
 
@@ -61,6 +62,17 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     void authService.logout();
     void AsyncStorage.removeItem(USER_PROFILE_KEY);
   };
+
+  // Registra callback de auto-logout para 401 no interceptor da API
+  useEffect(() => {
+    setOnUnauthorized(() => {
+      setUser(null);
+      setIsLoggedIn(false);
+      void authService.logout();
+      void AsyncStorage.removeItem(USER_PROFILE_KEY);
+    });
+    return () => setOnUnauthorized(() => {});
+  }, []);
 
   const updateNickname = (newNickname: string) => {
     if (user) {

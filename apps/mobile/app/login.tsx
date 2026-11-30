@@ -286,14 +286,15 @@ export default function LoginScreen() {
                 textStyle={[styles.backToMapText, { color: colors.textMuted }]}
               />
 
-              {/* <TouchableOpacity
+              {/* Configurar API */}
+              <TouchableOpacity
                 onPress={openApiModal}
                 style={{ marginTop: 10, alignItems: "center" }}
               >
                 <Text style={{ fontSize: 11, color: colors.textMuted, opacity: 0.6 }}>
                   ⚙ Configurar servidor da API
                 </Text>
-              </TouchableOpacity> */}
+              </TouchableOpacity>
             </View>
           </View>
         </View>

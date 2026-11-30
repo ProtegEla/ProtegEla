@@ -1015,6 +1015,7 @@ export default function HomeScreen() {
           visible={isDrawerOpen}
           animationType="fade"
           transparent
+          statusBarTranslucent
           onRequestClose={() => {
             setIsEditingNickname(false);
             setIsDrawerOpen(false);
@@ -1159,7 +1160,10 @@ export default function HomeScreen() {
                     label="Endpoint da API"
                     onPress={handleOpenApiModal}
                   /> */}
-
+                  <ProfileMenuItem
+                    label="Endpoint da API"
+                    onPress={handleOpenApiModal}
+                  />
                   <ProfileMenuItem
                     label="Sair"
                     variant="danger"

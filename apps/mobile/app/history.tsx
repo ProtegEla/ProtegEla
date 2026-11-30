@@ -4,12 +4,12 @@ import {
   Alert,
   FlatList,
   Platform,
-  SafeAreaView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useAppTheme } from "../src/theme";
@@ -23,6 +23,7 @@ type ActivityItem = Schemas["ActivityRead"];
 export default function HistoryScreen() {
   const router = useRouter();
   const { colors, isDark } = useAppTheme();
+  const insets = useSafeAreaInsets();
 
   const [items, setItems] = useState<ActivityItem[]>([]);
   const [typeFilter, setTypeFilter] = useState<"all" | "report" | "comment">("all");
@@ -117,8 +118,8 @@ export default function HistoryScreen() {
   });
 
   return (
-    <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.screenBackground }]}>
-      <View style={[styles.header, { borderBottomColor: colors.border }]}>
+    <View style={[styles.safeArea, { backgroundColor: colors.screenBackground }]}>
+      <View style={[styles.header, { borderBottomColor: colors.border, paddingTop: insets.top + 8 }]}>
         <TouchableOpacity
           onPress={() => router.back()}
           hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
@@ -301,8 +302,11 @@ export default function HistoryScreen() {
         />
       )}
 
-      <BottomNavigation onPanicPress={() => router.push("/emergency")} />
-    </SafeAreaView>
+      <BottomNavigation
+        onTabPress={(tab) => router.push(tab as any)}
+        onPanicPress={() => router.push("/emergency")}
+      />
+    </View>
   );
 }
 
