@@ -16,6 +16,7 @@ import { Button, Input, Checkbox, LinkText } from "../src/components/ui";
 import { useAuth } from "../src/features/auth/AuthContext";
 import { authService } from "../src/services/api/auth";
 import { getEffectiveApiBaseUrl, setCustomApiBaseUrl } from "../src/services/api/client";
+import { usersService } from "../src/services/api/users";
 
 /**
  * Tela de Login ("Bem-vinda!") - RF02.
@@ -96,8 +97,15 @@ export default function LoginScreen() {
     try {
       const normalizedEmail = email.trim();
       await authService.login({ email: normalizedEmail, password });
-      const fallbackNickname = normalizedEmail.split("@")[0] || "Usuária";
-      login(fallbackNickname, normalizedEmail);
+      // Busca o username real do servidor em vez de usar o email como fallback
+      let nickname = normalizedEmail.split("@")[0] || "Usuária";
+      try {
+        const profile = await usersService.getProfile();
+        if (profile.username) nickname = profile.username;
+      } catch {
+        // Se falhar, usa o fallback do email — não bloqueia o login
+      }
+      login(nickname, normalizedEmail);
       router.replace("/");
     } catch (error: any) {
       const details = Array.isArray(error?.details) ? error.details : [];

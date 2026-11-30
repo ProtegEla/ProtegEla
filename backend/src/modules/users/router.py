@@ -10,6 +10,7 @@ from src.modules.comments.schemas import PageMeta
 from src.modules.users.schemas import ActivityPage
 from src.modules.users.service import (
     delete_user_account,
+    get_user_profile,
     list_activity,
     list_emergency_contacts,
     replace_emergency_contacts,
@@ -62,10 +63,26 @@ class DeleteAccountRequest(BaseModel):
 router = APIRouter(prefix="/users", tags=["Users"])
 
 
+class UserProfileResponse(BaseModel):
+    id: UUID
+    username: str
+    email: str
+
+
 @router.get("/status", status_code=status.HTTP_200_OK)
 async def users_status():
     """Endpoint inicial de status do módulo de usuárias."""
     return {"module": "users", "status": "initialized"}
+
+
+@router.get("/me", response_model=UserProfileResponse, status_code=status.HTTP_200_OK)
+async def get_me(
+    author_id: Annotated[UUID, Depends(get_current_author)],
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+) -> UserProfileResponse:
+    """Retorna o perfil da usuária autenticada (username + e-mail descriptografado)."""
+    profile = await get_user_profile(session, author_id)
+    return UserProfileResponse(**profile)
 
 
 @router.get("/me/activity", response_model=ActivityPage)

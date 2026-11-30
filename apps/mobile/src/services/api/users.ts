@@ -14,6 +14,13 @@ export interface EmergencyContactItem {
 const LOCAL_CONTACTS_KEY = "@protegela/emergency_contacts";
 
 export const usersService = {
+  async getProfile(): Promise<{ id: string; username: string; email: string }> {
+    const response = await apiClient.get<{ id: string; username: string; email: string }>(
+      ENDPOINTS.USERS.ME
+    );
+    return response.data;
+  },
+
   async getEmergencyContacts(): Promise<EmergencyContactItem[]> {
     const token = await secureStore.getAccessToken();
     if (!token) {

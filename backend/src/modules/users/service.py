@@ -20,6 +20,18 @@ async def require_user(session: AsyncSession, user_id: UUID) -> None:
         raise UnauthorizedException()
 
 
+async def get_user_profile(session: AsyncSession, user_id: UUID) -> dict:
+    """Retorna username e e-mail descriptografado da conta autenticada."""
+    user = await session.scalar(select(User).where(User.id == user_id))
+    if user is None:
+        raise UnauthorizedException()
+    return {
+        "id": user.id,
+        "username": user.username,
+        "email": decrypt_sensitive_field(user.email_encrypted),
+    }
+
+
 async def get_primary_emergency_phone(
     session: AsyncSession, user_id: UUID
 ) -> str | None:
