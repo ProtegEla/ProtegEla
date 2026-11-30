@@ -24,10 +24,14 @@ def session(monkeypatch):
 
 
 @pytest.mark.anyio
-async def test_forgot_password_keeps_response_generic_on_smtp_failure(
-    async_client, session, monkeypatch, caplog
+@pytest.mark.parametrize(
+    "failure",
+    [None, SMTPException("SMTP indisponível"), RuntimeError("configuração"), ValueError("URL")],
+)
+async def test_forgot_password_keeps_response_generic_for_delivery_outcomes(
+    async_client, session, monkeypatch, caplog, failure
 ):
-    send_email = AsyncMock(side_effect=SMTPException("SMTP indisponível"))
+    send_email = AsyncMock(side_effect=failure)
     monkeypatch.setattr(auth_router, "send_password_reset_email", send_email)
     email = "recuperacao@example.com"
     endpoint = "/api/v1/auth/forgot-password"
@@ -40,14 +44,19 @@ async def test_forgot_password_keeps_response_generic_on_smtp_failure(
 
     user = User(id=uuid4())
     session.scalar.return_value = user
-    failed_delivery = await async_client.post(endpoint, json={"email": email})
+    failed_delivery = await async_client.post(
+        endpoint, json={"email": "  " + email.upper() + "  "}
+    )
 
     assert failed_delivery.status_code == 200
     assert failed_delivery.json() == unknown.json()
     session.commit.assert_awaited_once()
     send_email.assert_awaited_once()
     assert send_email.await_args.kwargs["recipient"] == email
-    assert "Falha no envio do e-mail de recuperação de senha." in caplog.text
+    if failure is not None:
+        assert "Falha no envio do e-mail de recuperação de senha." in caplog.text
+    assert email not in caplog.text
+    assert send_email.await_args.kwargs["token"] not in caplog.text
 
 
 @pytest.mark.anyio

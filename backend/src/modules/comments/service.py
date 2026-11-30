@@ -7,6 +7,7 @@ from uuid import UUID
 from sqlalchemy import Select, func, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.core.pagination import validate_pagination
 from src.core.exceptions import (
     BusinessRuleException,
     EntityNotFoundException,
@@ -79,13 +80,7 @@ class CommentService:
     async def list(
         self, report_id: UUID, *, page: int = 1, page_size: int = 20
     ) -> tuple[list[CommentDetails], int]:
-        if (
-            type(page) is not int
-            or type(page_size) is not int
-            or page < 1
-            or not 1 <= page_size <= 100
-        ):
-            raise BusinessRuleException("Paginação inválida.", code="VALIDATION_ERROR")
+        validate_pagination(page, page_size)
         await self.reports.require_visible(report_id, lock=True)
         # Contagem e página usam o mesmo snapshot, inclusive em páginas vazias.
         page_query = (

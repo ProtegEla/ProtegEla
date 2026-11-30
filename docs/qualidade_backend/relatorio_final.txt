@@ -1,0 +1,303 @@
+RELATÓRIO FINAL — REFATORAÇÃO DO BACKEND PROTEGELA
+30 de novembro de 2026 | Branch refactor/backend
+
+O QUE FOI ENTREGUE
+
+O backend foi reorganizado em nove lotes pequenos, aprovados individualmente.
+As funções mais complexas foram divididas, regras repetidas foram centralizadas
+e um cliente externo sem uso pela aplicação foi removido. Foram ampliados
+os testes para proteger o comportamento durante essas mudanças.
+
+A execução complementar com PostgreSQL/PostGIS real terminou com 664 testes
+aprovados, nenhum ignorado e nenhuma falha. Os 140 casos anteriormente
+pendentes de banco foram identificados no JUnit e todos passaram.
+Essa validação usa banco isolado e dados de teste; entrega SMTP e provedores
+externos reais continuam fora da validação executada.
+
+Não houve mudança no frontend, nas rotas HTTP, nos payloads, nos códigos de
+resposta ou nas regras de negócio pretendidas. Tabelas e colunas permanecem
+iguais, sem migrações novas. O README principal não foi alterado.
+
+1. RESULTADOS EM NÚMEROS
+
+Indicador                                      Antes          Depois
+Alertas de análise estática                         6               0
+Funções com complexidade acima de 10                3               0
+Funções com mais de 50 linhas                      10               6
+Funções com mais de 100 linhas                      1               0
+Testes aprovados                                 407             524
+Testes ignorados                                 140             140
+Falhas/erros de testes                              0               0
+Cobertura de linhas                           88,42%          88,92%
+Cobertura de ramificações                      81,93%          84,57%
+Linhas físicas de produção                     5.009           5.019
+
+Como ler esses resultados:
+
+- Complexidade ciclomática estima a quantidade de caminhos de decisão em
+  uma função. O limite 10 foi usado como sinal para inspeção, não como prova
+  universal de qualidade. Agora nenhuma função ultrapassa esse limite segundo
+  o mesmo algoritmo e configuração do Ruff usados na medição inicial.
+- Cobertura de linhas informa quantas instruções executáveis foram percorridas
+  pelos testes. Ramificações indicam alternativas de decisão percorridas,
+  como os caminhos de sucesso e de rejeição de um if.
+- Cobertura maior ajuda a localizar lacunas, mas não demonstra que todas
+  as regras estejam corretas ou que todas as situações reais foram previstas.
+- O total de linhas cresceu apenas 10. A melhoria buscada foi tornar cada parte
+  mais clara e verificável, e não diminuir o código a qualquer custo.
+
+
+1.1. VALIDAÇÃO COMPLEMENTAR COM BANCO REAL
+
+Após a comparação acima, foi preparada uma instância temporária de PostgreSQL
+16.15 com PostGIS 3.6.4, na porta local 55432, com dados em /tmp e banco
+protegela_validation_test. O banco de desenvolvimento não foi utilizado.
+As migrações foram aplicadas até 0009_create_history antes dos testes.
+
+Resultado da suíte completa:
+- 664 aprovados, 0 ignorados, 0 falhas e 0 erros.
+- Os mesmos 140 casos ignorados na medição anterior agora passaram; conferência
+  por classname/name entre os dois arquivos JUnit, não apenas pela contagem.
+- Cobertura de linhas: 2.158 de 2.275 instruções executáveis, ou 94,86%.
+- Cobertura de ramificações: 289 de 324, ou 89,20%.
+- Cobertura combinada: 94,15%.
+- 212 avisos; duração com cobertura de 68,68 segundos.
+
+Essa execução valida os testes de persistência, migração, concorrência e
+geometria presentes na suíte, incluindo as asserções de integração ampliadas
+nos lotes. Nenhum código ou teste foi modificado para obter esse resultado.
+Os hashes dos fontes e testes coincidem com a medição final da etapa 5.
+
+A tabela antes/depois original foi preservada: ambos os estados foram medidos
+sem banco. Não se deve comparar diretamente 88,42% antes da refatoração com
+94,86% agora e atribuir a diferença à refatoração, porque os testes executados
+são diferentes. A cobertura adicional resulta da habilitação dos testes de
+banco. Não foi repetida a execução do commit original com banco nesta atualização.
+
+2. O QUE MUDOU, COM EXEMPLOS
+
+A. Cálculo de rotas: separar composição, comparação e seleção
+
+Antes, RouteService.calculate reunia validação, consulta ao provedor,
+combinação dos trechos, remoção de duplicatas, avaliação de risco e seleção.
+Tinha 104 linhas e complexidade 18.
+
+Depois, a lógica foi distribuída em funções privadas no mesmo módulo:
+
+  _compose_route       une trechos contínuos e ajusta índices de instruções
+  _compose_candidates  elimina duplicatas e ordena as candidatas
+  _compare_candidates  compara exposição e calcula os metadados da comparação
+  _select_candidates   escolhe até três opções, preservando as necessárias
+
+O orquestrador passou a ter 42 linhas e complexidade 7. Em um trecho real:
+
+  candidates = _compose_candidates(results)
+  ... aplicação da avaliação de risco ...
+  comparison, lowest = _compare_candidates(candidates)
+  selected = _select_candidates(candidates, lowest)
+
+Efeito prático: é possível localizar a regra de seleção sem percorrer o código
+que concatena geometrias. As extrações mantiveram a avaliação de todas as
+candidatas antes do recorte, os desempates por duração/geometria e o alerta
+somente quando o desvio ultrapassa estritamente 30%.
+
+Testes adicionais protegeram limites de 100 km, duplicatas com durações
+diferentes, offsets de instruções, respostas reutilizadas do provedor,
+desempates e ausência de recomendação quando a avaliação está incompleta.
+
+B. Relatos: preparar os dados uma única vez
+
+Antes, criação e edição repetiam validação e normalização dos textos:
+
+  validar dados
+  normalizar descrição
+  normalizar referência de endereço
+  ... persistir ...
+
+Depois, ambas usam:
+
+  data = self._prepare_data(data)
+
+Essa preparação devolve uma cópia do objeto de entrada, sem modificá-lo.
+Coordenadas e horário receberam validadores próprios. A função _validate
+passou de 45 para 17 linhas e de complexidade 11 para 6.
+
+Efeito prático: alterar a normalização de descrição/referência passa a ter um
+único ponto de manutenção. A ordem de validação permanece a mesma: se a entrada
+tem vários problemas, o primeiro erro apresentado não muda por causa da extração.
+Autoria, dispositivo, data de criação, SRID e transações foram preservados.
+
+C. Importação SSP: tornar as etapas explícitas
+
+Antes, parse_csv reunia validação do limite municipal, leitura, agrupamento
+por boletim, interpretação de localização e escolha da versão mais recente.
+
+Depois, essas etapas estão separadas em:
+
+  _validate_boundary
+  _read_csv_groups
+  _parse_location
+  _latest_candidate
+
+parse_csv passou de 77 para 12 linhas e de complexidade 18 para 2.
+As funções extraídas têm complexidade entre 3 e 8; a decisão não foi apenas
+transferida integralmente para outra função igualmente grande.
+
+Efeito prático: a regra de localização protegida pode ser inspecionada sem
+misturá-la ao agrupamento de versões. Os testes caracterizam a precedência
+das rejeições e verificam que candidatas rejeitadas não exponham localização
+ou data. Persistência, consultas espaciais e locks não foram modificados.
+
+D. Paginação: uma regra compartilhada e um lugar adequado para PageMeta
+
+Antes, comments, users, history e risk_zones repetiam a validação. Os demais
+módulos também importavam PageMeta de comments, embora esse contrato fosse comum.
+
+Depois, os quatro serviços chamam:
+
+  validate_pagination(page, page_size)
+
+O helper e PageMeta ficam em core/pagination.py. Permanecem page >= 1,
+page_size entre 1 e 100, rejeição de bool/strings/float e os mesmos erros.
+Não foi criado limite artificial para o número da página.
+
+Efeito prático: uma futura alteração da regra compartilhada tem um único ponto
+de manutenção. Cada módulo conserva suas consultas e regras de visibilidade.
+
+E. Autenticação: separar contratos HTTP e orquestração
+
+Os sete schemas de autenticação foram movidos do router para auth/schemas.py.
+Cadastro e recuperação compartilham a mesma normalização de e-mail, sem
+mudar a expressão regular ou o momento da validação do limite de tamanho.
+O login continua preservando a entrada original de e-mail e senha.
+
+O serviço passou a oferecer send_password_reset_instructions, que gera/persiste
+o token e depois chama um remetente recebido por parâmetro. O router apenas
+compõe esse colaborador, delega o fluxo e monta a resposta HTTP genérica.
+
+Efeito prático: os testes simulam envio bem-sucedido ou falhas sem SMTP real.
+A resposta permanece indistinguível para conta desconhecida, sucesso e falhas
+previstas de entrega. Falha de persistência impede envio e continua propagada.
+O token ainda é de uso único, com expiração em 15 minutos e hash no banco.
+O log genérico passou do logger do router para o logger do serviço.
+
+F. Locais de apoio e limpeza
+
+Foi removido OpenRouteServiceDirectionsClient de support_locations, junto de
+três modelos de resposta e dois testes exclusivos. A aplicação não usava esse
+caminho: já calculava distâncias Haversine após a consulta Overpass.
+O cliente ORS responsável por calcular rotas no módulo routes permanece.
+
+A consulta interna passou a ter o nome único find_nearby_police_stations,
+compatível com seu retorno de todas as delegacias no raio. Fórmula, raio,
+arredondamento, ordenação e fallback entre servidores foram preservados.
+Imports sem uso e a importação duplicada de Base também foram removidos.
+
+3. PRINCÍPIOS APLICADOS
+
+Extract Function/Method: dividir funções que reuniam etapas distintas.
+Move Class: colocar schemas HTTP em auth/schemas.py e PageMeta no núcleo comum.
+Rename: alinhar o nome da consulta de delegacias ao comportamento existente.
+Remoção de código sem uso: eliminar o cliente ORS legado e seus modelos.
+
+SOLID foi usado para orientar decisões concretas:
+- Responsabilidade única: separar composição, comparação, validação e envio.
+- Inversão de dependência: receber o remetente de e-mail como colaborador,
+  permitindo substituição no teste sem mudar o caso de uso.
+- Evitar dependências acidentais: paginação comum deixa de pertencer a comments.
+
+Não foram criadas hierarquias para demonstrar princípios artificialmente.
+A inspeção não apontou uma violação concreta de substituição que exigisse
+aplicar LSP, nem uma interface ampla que exigisse uma divisão por ISP.
+
+O Adapter de Overpass e a composição por injeção existentes foram mantidos.
+Não foi necessário adicionar Strategy, Builder, Repository genérico ou Unit
+of Work. A maioria das melhorias foi resolvida com funções e módulos pequenos.
+
+4. COMO OS RESULTADOS FORAM VERIFICADOS
+
+O estado inicial foi medido antes das mudanças. Após os nove lotes, as métricas
+foram repetidas com as mesmas versões, critérios e disponibilidade de banco.
+As dependências instaladas e o hash do coletor estrutural foram comparados
+e permaneceram iguais. As evidências iniciais não foram sobrescritas.
+
+Ferramentas: Python 3.12.12, Ruff 0.12.0, Pylint 3.3.8, coverage 7.18.0,
+pytest e coletor de estrutura baseado na biblioteca padrão ast.
+Ruff: regras E4/E7/E9/F e C901 com limite 10. Não equivale a todas as regras
+possíveis da ferramenta. Pylint: detecção de duplicação com mínimo configurado
+de seis linhas, ignorando comentários, docstrings, imports e assinaturas.
+
+O OpenAPI completo foi comparado antes/depois dos lotes que moveram schemas,
+orquestração e nomes internos. Permaneceu idêntico, inclusive referências,
+nomes, restrições e parâmetros. Os testes HTTP também exercitaram os envelopes.
+Hash SHA-256 do OpenAPI normalizado nessas comparações:
+61daf4f97d1b2a98f0cc1aed6ca7a8938d73f347e30ae95dba6be900aabe711c
+
+Saldo de testes: 119 casos novos, menos dois exclusivos do cliente legado,
+resultando em mais 117 aprovados. A contagem inclui testes parametrizados;
+não corresponde à quantidade de funções de teste nos arquivos.
+
+O detector de duplicação registrou zero antes e depois. Esse é um resultado
+neutro: a repetição conceitual da paginação e da validação de e-mail não era
+detectada por ele, embora tenha sido identificada e tratada na inspeção.
+
+5. O QUE AINDA PRECISA DE VALIDAÇÃO
+
+- Pendência de banco resolvida: os 140 casos foram executados e aprovados em
+  PostgreSQL/PostGIS isolado. Isso cobre os cenários presentes na suíte, sem
+  representar uma garantia sobre toda condição possível em produção.
+- Confirmar entrega SMTP e comportamento dos provedores ORS/Overpass reais.
+  Os testes usam colaboradores simulados e não verificam cotas/disponibilidade.
+- Atualizar o diagrama de classes, que ainda contém o cliente legado removido.
+  docs/diagrama_de_classes.drawio foi preservado e continua não rastreado.
+- Corrigir, em trabalho separado, as depreciações e a configuração de ambiente
+  registradas nos avisos da suíte. Os avisos passaram de 124 para 179, em
+  particular pelo aumento de casos que exercitam a constante HTTP 422 antiga.
+  Na execução complementar com banco, foram registrados 212 avisos.
+- Rever a declaração do suporte assíncrono do SQLAlchemy no ambiente de
+  desenvolvimento: greenlet precisou ser instalado temporariamente, com
+  autorização, sem alterar as dependências declaradas no repositório.
+
+A cobertura de linhas cresceu 0,50 ponto percentual e a de ramificações,
+2,64 pontos percentuais. Essas variações combinam testes novos, extrações
+e remoção do código legado. Não provam ganho de desempenho ou segurança.
+O tempo da suíte com cobertura foi de 5,36 para 5,68 segundos, com mais testes;
+não foi realizado benchmark de latência, memória ou throughput da API.
+
+6. ONDE ENCONTRAR AS EVIDÊNCIAS
+
+Plano e achados: docs/qualidade_backend/inspecao_e_plano.txt
+Linha de base: docs/qualidade_backend/antes/relatorio.txt
+Medição final: docs/qualidade_backend/depois/relatorio.txt
+Comparação numérica: docs/qualidade_backend/comparacao_metricas.json
+Registros individuais: docs/qualidade_backend/lote_4_1.txt até lote_4_9.txt
+Comandos e hashes: antes/protocolo.json e depois/protocolo.json
+Validação com banco: docs/qualidade_backend/validacao_banco/resultado.json
+Protocolo do banco: docs/qualidade_backend/validacao_banco/protocolo.json
+Versões do banco: docs/qualidade_backend/validacao_banco/ambiente.txt
+Resultados completos: validacao_banco/testes.txt e testes.xml
+Cobertura com banco: validacao_banco/cobertura.txt e cobertura.json
+Saídas brutas da comparação original: estrutura.json, ruff.json, complexidade.json, duplicacao.txt,
+testes.txt, testes.xml, cobertura.txt e cobertura.json em antes/ e depois/.
+
+Referência inicial: commit d58f3dcd919928791796d0bdd711219dfdf8c20d.
+Referência final: working tree medido em depois/protocolo.json, após os nove
+lotes, ainda sem commit das alterações. Os hashes identificam os arquivos
+medidos. Este relatório não realizou commit, merge ou publicação.
+
+7. ARQUIVOS E DECISÕES DA ETAPA FINAL E DA ATUALIZAÇÃO
+
+A etapa 6 criou docs/qualidade_backend/relatorio_final.txt. A atualização
+complementar modificou esse relatório e criou em validacao_banco/:
+ambiente.txt, protocolo.json, resultado.json, testes.txt, testes.xml,
+cobertura.txt e cobertura.json. Nenhum arquivo foi excluído.
+As evidências históricas de antes/ e depois/ foram preservadas.
+
+Nenhuma implementação ou abstração adicional foi introduzida na redação ou
+na validação complementar. O monólito modular permanece com as responsabilidades
+HTTP, de serviço e de persistência nas camadas previstas.
+A instância de banco temporária foi encerrada ao concluir a validação.
+
+As seis etapas planejadas foram executadas, e a pendência dos 140 testes de
+banco foi resolvida. Permanecem as validações externas e os itens documentais
+ou de ambiente descritos acima.

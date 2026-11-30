@@ -11,7 +11,7 @@ from pydantic import (
     field_serializer,
 )
 
-from src.modules.comments.schemas import PageMeta
+from src.core.pagination import PageMeta
 
 Label = Annotated[
     str,

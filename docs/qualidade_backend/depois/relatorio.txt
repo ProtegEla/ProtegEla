@@ -1,0 +1,113 @@
+REMEDIÇÃO E COMPARAÇÃO DE QUALIDADE — ETAPA 5
+Data: 30/11/2026
+Estado final medido: working tree após os lotes 4.1 a 4.9, sem commit das mudanças.
+Referência inicial: d58f3dcd919928791796d0bdd711219dfdf8c20d.
+
+1. COMPARABILIDADE
+
+Mesma versão Python 3.12.12, Ruff 0.12.0, Pylint 3.3.8 e coverage 7.18.0.
+O arquivo pip freeze final é idêntico ao inicial. O hash do coletor estrutural
+também é idêntico. Regras, escopo, limites e exclusões mantidos.
+Cobertura medida em backend/src, com ramificações; testes fora do sandbox,
+DEBUG=false e sem URLs de banco de testes, como na execução inicial válida.
+Os mesmos 140 casos ignorados foram confirmados por classname/name no JUnit.
+Nenhuma alteração de código foi realizada nesta etapa.
+
+2. MÉTRICAS GLOBAIS                     ANTES       DEPOIS
+
+Arquivos Python de produção                 75           77
+Linhas físicas de produção               5.009        5.019
+Classes de produção                       127          123
+Funções/métodos de produção                200          212
+Funções com mais de 50 linhas               10            6
+Funções com mais de 100 linhas               1            0
+Alertas Ruff E4/E7/E9/F                      6            0
+Funções com complexidade maior que 10        3            0
+Linhas duplicadas detectadas (Pylint)        0            0
+Testes aprovados                          407          524
+Testes ignorados                          140          140
+Falhas/erros de testes                      0/0          0/0
+Cobertura de linhas                     88,42%       88,92%
+Cobertura de ramificações               81,93%       84,57%
+Cobertura combinada                    87,59%       88,38%
+Avisos da suíte                           124          179
+
+Linhas executáveis cobertas: 2.008/2.271 -> 2.023/2.275.
+Ramificações cobertas: 272/332 -> 274/324.
+Linhas executáveis não cobertas: 263 -> 252.
+Ramificações não cobertas: 60 -> 50.
+Variação da cobertura de linhas: +0,50 ponto percentual.
+Variação da cobertura de ramificações: +2,64 pontos percentuais.
+Variação da cobertura combinada: +0,79 ponto percentual.
+
+3. FUNÇÕES PRIORIZADAS                 LINHAS             COMPLEXIDADE
+
+RouteService.calculate                 104 -> 42            18 -> 7
+ReportService._validate                  45 -> 17            11 -> 6
+parse_csv                                77 -> 12            18 -> 2
+
+As funções extraídas foram verificadas durante os lotes: nenhuma concentrou
+complexidade acima de 10. A redução das funções originais representa divisão
+de responsabilidades; não elimina a complexidade inerente às regras.
+Os valores estão também em ../comparacao_metricas.json, com caminhos e nomes.
+
+4. TESTES E ESCOPO ESTRUTURAL AUXILIAR
+
+Testes: 54 -> 56 arquivos, 7.447 -> 7.987 linhas, 347 -> 374 funções.
+Casos da suíte: 547 -> 664. Foram adicionados 119 casos e removidos os dois
+testes exclusivos do cliente ORS legado, resultando em saldo de 117.
+Quantidade de funções de teste não equivale à quantidade de casos executados,
+pois os testes parametrizados geram vários casos.
+Alembic: manteve 15 arquivos, 709 linhas e 30 funções; não houve migração nova.
+Tempo da execução com cobertura: 5,36 -> 5,68 segundos. Trata-se de uma execução
+por estado, com diferentes quantidades de testes; não é benchmark da API.
+
+5. INTERPRETAÇÃO E LIMITAÇÕES
+
+- Os alertas das regras selecionadas e as três violações C901 foram eliminados.
+  Isso não equivale a aprovação de todas as regras possíveis de lint.
+- A validação de paginação passou de quatro implementações para uma função
+  compartilhada. A normalização de e-mail também deixou de ser repetida.
+  Essa duplicação conceitual não era detectada pelo Pylint no protocolo.
+- Zero detecções de duplicação antes e depois é resultado neutro dessa métrica,
+  não demonstra ausência total de repetição no sistema.
+- Mais funções e arquivos refletem extrações e separação de responsabilidades.
+  O total de linhas de produção cresceu 10; não há alegação de redução global.
+- A redução de quatro classes decorre da remoção do cliente ORS legado e seus
+  três modelos de resposta. Não é objetivo geral reduzir classes.
+- A cobertura varia com testes novos, movimentação de código, mudanças de fluxo
+  equivalentes e remoção de código sem uso. Não atribuir todo aumento somente
+  à refatoração nem apresentar percentuais como prova de correção funcional.
+- Os 55 avisos adicionais são compatíveis com o aumento de casos inválidos
+  exercitando a constante 422 descontinuada no Starlette instalado. Avisos
+  preexistentes de ambiente/depreciação não foram eliminados nesta refatoração.
+- Os mesmos 140 testes de banco/migração permanecem ignorados. Cobertura e
+  validação de integração são parciais, embora comparáveis entre os estados.
+- Não houve validação de disponibilidade, quotas ou precisão de provedores
+  reais. O diagrama de classes não rastreado continua pendente de atualização.
+
+6. REPRODUÇÃO E ARQUIVOS CRIADOS NESTA ETAPA
+
+docs/qualidade_backend/depois/estrutura.json
+docs/qualidade_backend/depois/ruff.json
+docs/qualidade_backend/depois/complexidade.json
+docs/qualidade_backend/depois/duplicacao.txt
+docs/qualidade_backend/depois/dependencias.txt
+docs/qualidade_backend/depois/testes.txt
+docs/qualidade_backend/depois/testes.xml
+docs/qualidade_backend/depois/cobertura.json
+docs/qualidade_backend/depois/cobertura.txt
+docs/qualidade_backend/depois/protocolo.json
+docs/qualidade_backend/depois/relatorio.txt (este documento)
+docs/qualidade_backend/comparacao_metricas.json
+
+protocolo.json registra comandos, critérios e hashes dos fontes/testes medidos.
+comparacao_metricas.json agrega os resultados iniciais e finais sem substituir
+os arquivos brutos. A linha de base em antes/ não foi modificada.
+Nenhum arquivo existente foi alterado ou excluído nesta etapa.
+
+7. PRÓXIMO PONTO DE APROVAÇÃO
+
+Etapa 6: produzir o relatório final acessível, com exemplos antes/depois,
+justificativas, benefícios observados e limitações, a partir destas evidências.
+Aguardando confirmação antes de iniciar.

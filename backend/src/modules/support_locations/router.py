@@ -33,7 +33,7 @@ async def get_nearby_support_locations(
     longitude: float = Query(..., ge=-180, le=180, allow_inf_nan=False),
     service: SupportLocationService = Depends(get_support_location_service),
 ) -> NearbySupportLocationsResponse:
-    locations = await service.find_nearest_police_stations(
+    locations = await service.find_nearby_police_stations(
         latitude=latitude,
         longitude=longitude,
     )

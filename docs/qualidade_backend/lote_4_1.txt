@@ -1,0 +1,54 @@
+LOTE 4.1 — COMPOSIÇÃO DE CANDIDATAS DE ROTAS
+Data: 30/11/2026
+
+Alteração
+Extract Function em backend/src/modules/routes/service.py:
+- _compose_route: une uma combinação de trechos contínuos, ajusta índices
+  de instruções e descarta itinerários com mais de 100 km caminhados.
+- _compose_candidates: percorre combinações, mantém a menor duração por
+  geometria, ordena candidatas e preserva o erro para ausência de itinerário.
+Ambas são funções privadas no arquivo existente, sem classes ou dependências
+novas. calculate continua responsável por consultar o provedor, avaliar risco,
+comparar e selecionar. Nenhum contrato HTTP ou arquivo frontend foi alterado.
+
+Evidências locais de estrutura (não substituem a medição final da etapa 5)
+Mesma definição de linhas e mesma versão Ruff 0.12.0 da linha de base:
+- calculate: 104 -> 70 linhas físicas; complexidade ciclomática 18 -> 11.
+- _compose_route: 23 linhas; complexidade 5.
+- _compose_candidates: 18 linhas; complexidade 5.
+A complexidade remanescente de calculate ainda ultrapassa 10; a extração de
+comparação/seleção pertence ao lote 4.2 e depende de nova confirmação.
+
+Testes
+Os quatro novos casos unitários passaram antes da alteração de produção,
+caracterizando o comportamento existente. Eles verificam:
+- Mesma geometria com durações diferentes conserva a alternativa mais rápida.
+- Soma dos trechos aceita exatamente 100.000 m e rejeita 100.001 m (2 casos).
+- Combinações e cálculos repetidos mantêm offsets corretos sem mutar a
+  resposta ORS reutilizada entre alternativas/requisições.
+Dois casos novos de integração HTTP validam o limite de 100 km e preservação
+do sucesso/no-store ou do erro 503 EXTERNAL_SERVICE_UNAVAILABLE.
+
+Validação após a mudança
+Comando em backend, executado fora do sandbox devido ao bloqueio observado
+nos testes HTTP durante a coleta inicial:
+DEBUG=false /tmp/protegela-quality-venv/bin/python -m pytest -q -ra -o faulthandler_timeout=30
+Resultado: 413 aprovados, 140 ignorados, 0 falhas; 124 avisos, 4,37 segundos.
+Os ignorados continuam dependentes de PostgreSQL/PostGIS ou migrações.
+Não se afirma validação de banco ou de provedores reais.
+
+Ruff E4/E7/E9/F nos três arquivos Python alterados: nenhum alerta.
+git diff --check: passou.
+Ruff C901 com limite 10: calculate ainda emite alerta de complexidade 11.
+Não foram corrigidos alertas de outros módulos ou antecipados lotes futuros.
+
+Arquivos modificados
+- backend/src/modules/routes/service.py
+- backend/tests/unit/test_route_calculation.py
+- backend/tests/integration/test_route_endpoints.py
+Criado: docs/qualidade_backend/lote_4_1.txt (este registro).
+Nenhum arquivo excluído; linha de base preservada.
+
+Próximo lote proposto, aguardando confirmação
+4.2: separar comparação e seleção de alternativas, preservando a política
+de risco, os desempates e o limite estrito de 30%.

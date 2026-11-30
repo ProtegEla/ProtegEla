@@ -1,6 +1,6 @@
 import pytest
 from pydantic import ValidationError
-from src.modules.auth.router import RegisterRequest
+from src.modules.auth.schemas import RegisterRequest
 
 def _payload(**overrides):
     data = {

@@ -1,0 +1,156 @@
+{
+  "comparable_environment": true,
+  "same_skipped_cases": true,
+  "metrics": {
+    "before": {
+      "structure": {
+        "production": {
+          "files": 75,
+          "physical_lines": 5009,
+          "classes": 127,
+          "functions": 200,
+          "functions_over_50_lines": 10,
+          "functions_over_100_lines": 1
+        },
+        "tests": {
+          "files": 54,
+          "physical_lines": 7447,
+          "classes": 0,
+          "functions": 347,
+          "functions_over_50_lines": 13,
+          "functions_over_100_lines": 0
+        },
+        "migrations": {
+          "files": 15,
+          "physical_lines": 709,
+          "classes": 0,
+          "functions": 30,
+          "functions_over_50_lines": 1,
+          "functions_over_100_lines": 0
+        }
+      },
+      "coverage": {
+        "covered_lines": 2008,
+        "num_statements": 2271,
+        "percent_covered": 87.5912408759124,
+        "percent_covered_display": "88",
+        "missing_lines": 263,
+        "excluded_lines": 0,
+        "percent_statements_covered": 88.4191985909291,
+        "percent_statements_covered_display": "88",
+        "num_branches": 332,
+        "num_partial_branches": 28,
+        "covered_branches": 272,
+        "missing_branches": 60,
+        "percent_branches_covered": 81.92771084337349,
+        "percent_branches_covered_display": "82"
+      },
+      "ruff_alerts": 6,
+      "complexity_over_10": 3,
+      "tests": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "140",
+        "tests": "547",
+        "time": "5.351",
+        "timestamp": "2026-11-30T15:22:57.086396-03:00",
+        "hostname": "gui-asus-vivobook"
+      }
+    },
+    "after": {
+      "structure": {
+        "production": {
+          "files": 77,
+          "physical_lines": 5019,
+          "classes": 123,
+          "functions": 212,
+          "functions_over_50_lines": 6,
+          "functions_over_100_lines": 0
+        },
+        "tests": {
+          "files": 56,
+          "physical_lines": 7987,
+          "classes": 0,
+          "functions": 374,
+          "functions_over_50_lines": 13,
+          "functions_over_100_lines": 0
+        },
+        "migrations": {
+          "files": 15,
+          "physical_lines": 709,
+          "classes": 0,
+          "functions": 30,
+          "functions_over_50_lines": 1,
+          "functions_over_100_lines": 0
+        }
+      },
+      "coverage": {
+        "covered_lines": 2023,
+        "num_statements": 2275,
+        "percent_covered": 88.3801462100808,
+        "percent_covered_display": "88",
+        "missing_lines": 252,
+        "excluded_lines": 0,
+        "percent_statements_covered": 88.92307692307692,
+        "percent_statements_covered_display": "89",
+        "num_branches": 324,
+        "num_partial_branches": 18,
+        "covered_branches": 274,
+        "missing_branches": 50,
+        "percent_branches_covered": 84.5679012345679,
+        "percent_branches_covered_display": "85"
+      },
+      "ruff_alerts": 0,
+      "complexity_over_10": 0,
+      "tests": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "140",
+        "tests": "664",
+        "time": "5.666",
+        "timestamp": "2026-11-30T15:50:18.139065-03:00",
+        "hostname": "gui-asus-vivobook"
+      }
+    }
+  },
+  "functions": [
+    {
+      "path": "backend/src/modules/routes/service.py",
+      "name": "calculate",
+      "before": {
+        "physical_lines": 104,
+        "complexity": 18
+      },
+      "after": {
+        "physical_lines": 42,
+        "complexity": 7
+      }
+    },
+    {
+      "path": "backend/src/modules/reports/service.py",
+      "name": "_validate",
+      "before": {
+        "physical_lines": 45,
+        "complexity": 11
+      },
+      "after": {
+        "physical_lines": 17,
+        "complexity": 6
+      }
+    },
+    {
+      "path": "backend/src/modules/risk_zones/service.py",
+      "name": "parse_csv",
+      "before": {
+        "physical_lines": 77,
+        "complexity": 18
+      },
+      "after": {
+        "physical_lines": 12,
+        "complexity": 2
+      }
+    }
+  ]
+}

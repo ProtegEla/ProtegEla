@@ -77,13 +77,16 @@ async def test_activity_navigation_mutations_and_isolation(async_client, test_db
     original_created = body.pop("created_at")
     body.pop("id")
     body.pop("confirmations_count")
-    body["description"] = "Corrigido"
+    body["description"] = "  Corrigido  "
+    body["location"]["address_reference"] = "  perto da praça  "
     for method, kwargs in [("put", {"json": body}), ("delete", {})]:
         assert (
             await getattr(async_client, method)(base, headers=other_headers, **kwargs)
         ).status_code == 403
     edited = await async_client.put(base, headers=headers, json=body)
     assert edited.status_code == 200
+    assert edited.json()["data"]["description"] == "Corrigido"
+    assert edited.json()["data"]["location"]["address_reference"] == "perto da praça"
     assert edited.json()["data"]["created_at"] == original_created
     assert (await async_client.get(base)).json()["data"]["confirmations_count"] == 1
     assert (await async_client.delete(comment_url, headers=headers)).status_code == 204

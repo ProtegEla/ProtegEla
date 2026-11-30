@@ -1,0 +1,139 @@
+
+
+Report
+======
+2185 statements analysed.
+
+Statistics by type
+------------------
+
++---------+-------+-----------+-----------+------------+---------+
+|type     |number |old number |difference |%documented |%badname |
++=========+=======+===========+===========+============+=========+
+|module   |77     |NC         |NC         |100.00      |0.00     |
++---------+-------+-----------+-----------+------------+---------+
+|class    |123    |NC         |NC         |100.00      |0.00     |
++---------+-------+-----------+-----------+------------+---------+
+|method   |0      |NC         |NC         |0           |0        |
++---------+-------+-----------+-----------+------------+---------+
+|function |0      |NC         |NC         |0           |0        |
++---------+-------+-----------+-----------+------------+---------+
+
+
+
+External dependencies
+---------------------
+::
+
+    cryptography 
+      \-fernet (src.core.config,src.core.security)
+    httpx (src.modules.addresses.clients,src.modules.routes.clients,src.modules.support_locations.clients)
+    pydantic (src.core.config,src.core.pagination,src.modules.addresses.clients,src.modules.addresses.schemas,src.modules.auth.schemas,src.modules.comments.router,src.modules.comments.schemas,src.modules.emergency.router,src.modules.history.schemas,src.modules.reports.router,src.modules.reports.schemas,src.modules.risk_zones.router,src.modules.risk_zones.schemas,src.modules.routes.clients,src.modules.routes.schemas,src.modules.safety_guides.schemas,src.modules.support_locations.adapters,src.modules.support_locations.clients,src.modules.support_locations.schemas,src.modules.users.schemas)
+    pydantic_settings (src.core.config)
+    sqlalchemy (src.modules.auth.models,src.modules.auth.service,src.modules.comments.models,src.modules.comments.service,src.modules.history.models,src.modules.history.service,src.modules.reports.models,src.modules.reports.service,src.modules.risk_zones.models,src.modules.risk_zones.service,src.modules.safety_guides.models,src.modules.safety_guides.service,src.modules.users.models,src.modules.users.service)
+      \-dialects 
+      | \-postgresql (src.modules.auth.service)
+      \-exc (src.modules.auth.service)
+      \-ext 
+      | \-asyncio (src.core.database,src.modules.auth.dependencies,src.modules.auth.router,src.modules.auth.service,src.modules.comments.router,src.modules.comments.service,src.modules.emergency.router,src.modules.emergency.service,src.modules.history.router,src.modules.history.service,src.modules.reports.router,src.modules.reports.service,src.modules.risk_zones.router,src.modules.risk_zones.service,src.modules.routes.router,src.modules.safety_guides.router,src.modules.safety_guides.service,src.modules.users.router,src.modules.users.service)
+      \-orm (src.core.database,src.modules.auth.models,src.modules.comments.models,src.modules.history.models,src.modules.reports.models,src.modules.risk_zones.models,src.modules.safety_guides.models,src.modules.users.models)
+    src 
+      \-core 
+      | \-config (src.modules.addresses.router,src.modules.auth.email,src.modules.routes.router,src.modules.support_locations.router)
+      | \-database (src.modules.auth.dependencies,src.modules.auth.models,src.modules.auth.router,src.modules.comments.models,src.modules.comments.router,src.modules.emergency.router,src.modules.history.cleanup,src.modules.history.models,src.modules.history.router,src.modules.reports.models,src.modules.reports.router,src.modules.risk_zones.import_ssp,src.modules.risk_zones.models,src.modules.risk_zones.router,src.modules.routes.router,src.modules.safety_guides.models,src.modules.safety_guides.router,src.modules.users.models,src.modules.users.router)
+      | \-exceptions (src.modules.addresses.clients,src.modules.addresses.service,src.modules.auth.dependencies,src.modules.auth.service,src.modules.comments.service,src.modules.history.service,src.modules.reports.service,src.modules.risk_zones.service,src.modules.routes.clients,src.modules.routes.service,src.modules.safety_guides.service,src.modules.support_locations.clients,src.modules.users.service)
+      | \-pagination (src.modules.comments.router,src.modules.comments.schemas,src.modules.comments.service,src.modules.history.router,src.modules.history.schemas,src.modules.history.service,src.modules.risk_zones.router,src.modules.risk_zones.schemas,src.modules.risk_zones.service,src.modules.users.router,src.modules.users.schemas,src.modules.users.service)
+      | \-security (src.modules.auth.service,src.modules.history.service,src.modules.users.service)
+      \-modules 
+        \-addresses 
+        | \-router (src.api.v1.api_router)
+        \-auth 
+        | \-dependencies (src.modules.comments.router,src.modules.emergency.router,src.modules.history.router,src.modules.reports.router,src.modules.users.router)
+        | \-router (src.api.v1.api_router)
+        \-comments 
+        | \-models (src.modules.reports.service,src.modules.users.service)
+        | \-router (src.api.v1.api_router)
+        \-emergency 
+        | \-router (src.api.v1.api_router)
+        \-history 
+        | \-router (src.api.v1.api_router)
+        \-notifications 
+        | \-router (src.api.v1.api_router)
+        \-reports 
+        | \-models (src.modules.risk_zones.schemas,src.modules.users.service)
+        | \-router (src.api.v1.api_router)
+        | \-service (src.modules.comments.service)
+        \-risk_zones 
+        | \-router (src.api.v1.api_router)
+        | \-service (src.modules.routes.router)
+        \-routes 
+        | \-router (src.api.v1.api_router)
+        \-safety_guides 
+        | \-router (src.api.v1.api_router)
+        \-support_locations 
+        | \-router (src.api.v1.api_router)
+        \-users 
+          \-models (src.modules.auth.service,src.modules.comments.service,src.modules.history.service)
+          \-router (src.api.v1.api_router)
+          \-service (src.modules.auth.dependencies,src.modules.emergency.service)
+
+
+
+5177 lines have been analyzed
+
+Raw metrics
+-----------
+
++----------+-------+------+---------+-----------+
+|type      |number |%     |previous |difference |
++==========+=======+======+=========+===========+
+|code      |3905   |75.43 |NC       |NC         |
++----------+-------+------+---------+-----------+
+|docstring |360    |6.95  |NC       |NC         |
++----------+-------+------+---------+-----------+
+|comment   |59     |1.14  |NC       |NC         |
++----------+-------+------+---------+-----------+
+|empty     |853    |16.48 |NC       |NC         |
++----------+-------+------+---------+-----------+
+
+
+
+Duplication
+-----------
+
++-------------------------+------+---------+-----------+
+|                         |now   |previous |difference |
++=========================+======+=========+===========+
+|nb duplicated lines      |0     |NC       |NC         |
++-------------------------+------+---------+-----------+
+|percent duplicated lines |0.000 |NC       |NC         |
++-------------------------+------+---------+-----------+
+
+
+
+Messages by category
+--------------------
+
++-----------+-------+---------+-----------+
+|type       |number |previous |difference |
++===========+=======+=========+===========+
+|convention |0      |NC       |NC         |
++-----------+-------+---------+-----------+
+|refactor   |0      |NC       |NC         |
++-----------+-------+---------+-----------+
+|warning    |0      |NC       |NC         |
++-----------+-------+---------+-----------+
+|error      |0      |NC       |NC         |
++-----------+-------+---------+-----------+
+
+
+
+Messages
+--------
+
++-----------+------------+
+|message id |occurrences |
++===========+============+
+
+
+
