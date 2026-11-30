@@ -231,7 +231,9 @@ export function DangerPointDetailsModal({
                         ? `Ocorrência em ${realDate}`
                         : "Base oficial SSP-SP (2026)"
                       : realDate
-                        ? `${realDate} · ${elapsed(report.createdAt)}`
+                        ? elapsed(report.createdAt) !== "Data indisponível"
+                          ? `${realDate} · ${elapsed(report.createdAt)}`
+                          : realDate
                         : elapsed(report.createdAt)}
                   </Text>
                 </View>
