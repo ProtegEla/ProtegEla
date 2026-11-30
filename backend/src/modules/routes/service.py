@@ -12,7 +12,7 @@ from src.core.exceptions import (
     ExternalServiceException,
 )
 from src.modules.routes.clients import OpenRouteServiceClient, ORSFeature, ORSResponse
-from src.modules.routes.schemas import (
+from src.modules.routes.contracts import (
     CalculatedRoutes,
     RouteCalculate,
     RouteComparison,
@@ -179,7 +179,7 @@ class RouteRiskEvaluator:
         self.road_client = road_client
 
     async def evaluate(self, routes):
-        from src.modules.routes.schemas import RouteRisk
+        from src.modules.routes.contracts import RouteRisk
 
         try:
             coordinates = [

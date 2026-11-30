@@ -2,8 +2,8 @@
 
 import hashlib
 import math
-from collections.abc import Callable
-from dataclasses import dataclass, replace
+from collections.abc import Awaitable, Callable
+from dataclasses import replace
 from datetime import date, datetime, time, timedelta
 from typing import NoReturn
 from uuid import UUID
@@ -14,6 +14,7 @@ from shapely.geometry import Point
 from sqlalchemy import delete, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.modules.reports.contracts import CreateReportData as CreateReportData, ReportDetails as ReportDetails
 from src.core.exceptions import (
     AppException,
     BusinessRuleException,
@@ -29,35 +30,8 @@ from src.modules.reports.models import (
 )
 
 
-@dataclass(frozen=True, kw_only=True)
-class CreateReportData:
-    latitude: float
-    longitude: float
-    category: ReportCategory
-    incident_date: date
-    incident_period: IncidentPeriod
-    is_anonymous: bool
-    address_reference: str | None = None
-    description: str | None = None
-    incident_time: time | None = None
 
 
-@dataclass(frozen=True, kw_only=True)
-class ReportDetails:
-    """Projeção pública sem identidade interna, denúncias ou estado de moderação."""
-
-    id: UUID
-    latitude: float
-    longitude: float
-    address_reference: str | None
-    category: ReportCategory
-    description: str | None
-    incident_date: date
-    incident_period: IncidentPeriod
-    incident_time: time | None
-    is_anonymous: bool
-    created_at: datetime
-    confirmations_count: int
 
 
 def sao_paulo_today() -> date:
@@ -172,14 +146,14 @@ class ReportService:
             await self.session.rollback()
             raise
 
-    async def delete(self, report_id: UUID, *, author_id: UUID) -> None:
-        from src.modules.comments.models import Comment
+    async def delete(
+        self, report_id: UUID, *, author_id: UUID,
+        delete_comments: Callable[[AsyncSession, UUID], Awaitable[None]],
+    ) -> None:
 
         try:
             report = await self._owned(report_id, author_id)
-            await self.session.execute(
-                delete(Comment).where(Comment.report_id == report_id)
-            )
+            await delete_comments(self.session, report_id)
             await self.session.execute(
                 delete(ReportInteraction).where(
                     ReportInteraction.report_id == report_id
@@ -391,3 +365,15 @@ class ReportService:
             code="VALIDATION_ERROR",
             details=[{"field": field, "issue": message}],
         )
+
+
+def report_snapshot(report: Report) -> ReportDetails:
+    point = to_shape(report.location)
+    return ReportDetails(
+        id=report.id, latitude=point.y, longitude=point.x,
+        address_reference=report.address_reference, category=report.category,
+        description=report.description, incident_date=report.incident_date,
+        incident_period=report.incident_period, incident_time=report.incident_time,
+        is_anonymous=report.is_anonymous, created_at=report.created_at,
+        confirmations_count=0,
+    )

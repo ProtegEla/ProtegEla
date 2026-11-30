@@ -28,21 +28,8 @@ from sqlalchemy import (
 from sqlalchemy import Enum as SQLAlchemyEnum
 from sqlalchemy.orm import Mapped, mapped_column
 
+from src.modules.reports.contracts import ReportCategory as ReportCategory, IncidentPeriod as IncidentPeriod
 from src.core.database import Base
-
-
-class ReportCategory(str, Enum):
-    ASSEDIO = "Assédio"
-    VIOLENCIA = "Violência"
-    FURTO = "Furto"
-    MA_ILUMINACAO = "Má iluminação"
-
-
-class IncidentPeriod(str, Enum):
-    MADRUGADA = "madrugada"
-    MANHA = "manha"
-    TARDE = "tarde"
-    NOITE = "noite"
 
 
 class ReportInteractionKind(str, Enum):

@@ -106,6 +106,34 @@ Legenda: ✅ Concluído · 🟡 Parcial · 🔜 Pendência futura · — Não se
 
 ---
 
+### ADR 07: Fronteiras entre Módulos e Contratos de Aplicação
+
+- **Problema**: ciclo `auth ↔ users`, tipos de aplicação em `service.py`/schemas
+  HTTP e manipulação direta de modelos de outros módulos dificultavam evolução
+  independente e revisão das transações.
+- **Decisão**: introduzir contratos de aplicação sem dependências HTTP/ORM e
+  operações públicas nos módulos proprietários. Dependências HTTP de identidade
+  passam à composição em `src/api`. Casos de uso de vários módulos ficam em
+  `src/application`, que coordena os colaboradores usando a mesma sessão.
+- **Transações**: exclusão de conta mantém a ordem de limpeza de comentários,
+  interações, autoria e conta, seguida por um único commit. Helpers não fecham a
+  transação. O chamador ou o ciclo de vida da sessão reverte falhas. Exclusão de
+  relato mantém seu lock e o rollback já existentes; limpeza de comentários é
+  fornecida por composição, evitando o ciclo `reports ↔ comments`.
+- **Exceções de leitura**: `application/activity.py` pode acessar os modelos de
+  relatos/comentários e `risk_zones/service.py` pode ler relatos/interações por SQL
+  espacial. São read models explícitos para preservar joins e snapshots, sem
+  permissão de escrita cruzada. A projeção pública de autores serve o join de
+  comentários sem expor `User`.
+- **Compatibilidade**: manter nomes e formatos dos schemas OpenAPI, rotas, erros,
+  regras de negócio e tabelas. Pydantic pode representar contratos de aplicação;
+  não é, por si só, uma dependência de HTTP.
+- **Verificação**: testes estáticos de imports/ciclos e regressão com banco real,
+  incluindo rollback da exclusão da conta. Não substituir esses testes apenas
+  por métricas de complexidade ou cobertura.
+
+---
+
 ## 4. Estado das Branches do Git
 
 | Branch | Responsabilidade | Status Atual | Próxima Ação |
@@ -128,7 +156,7 @@ As demais branches remotas de funcionalidades (`front-end(Rotas)`, `refactor/bac
 - **Hooks sem uso**: `features/shared/useScreenData.ts` e `useApiResource.ts` não são importados por nenhuma tela na `develop`.
 - **Tela de demonstração**: `app/relatos-teste.tsx` / `ReportsMapDemoScreen.tsx` ainda fazem parte do app.
 - **Tela principal grande**: `app/index.tsx` tem cerca de 2.100 linhas.
-- **Backend**: ciclo de dependência `auth ↔ users`; `users` e `emergency` com schemas dentro do `router.py`; rate limit de rotas e endereços em memória (ver [architecture.md](architecture.md)).
+- **Backend**: `users` e `emergency` ainda têm schemas dentro de `router.py`; rate limit de rotas e endereços permanece em memória. O ciclo `auth ↔ users` e as fronteiras entre módulos foram tratados pelo ADR 07 (ver [architecture.md](architecture.md)).
 
 ---
 

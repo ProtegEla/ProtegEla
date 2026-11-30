@@ -10,7 +10,8 @@ from src.core.exceptions import BusinessRuleException, ForbiddenException
 from src.modules.reports.models import Report
 from src.modules.reports.schemas import ReportCreate
 from src.modules.reports.service import ReportService
-from src.modules.users.service import list_activity
+from src.application.activity import list_activity
+from src.modules.comments.public import delete_for_report
 
 
 @pytest.mark.anyio
@@ -49,6 +50,8 @@ async def test_report_only_author_can_mutate(service, action):
     kwargs = {"author_id": uuid4()}
     if action == "edit":
         kwargs["data"] = payload()
+    else:
+        kwargs["delete_comments"] = delete_for_report
     with pytest.raises(ForbiddenException):
         await getattr(service, action)(uuid4(), **kwargs)
     service.session.commit.assert_not_awaited()
@@ -84,6 +87,8 @@ async def test_write_failure_rolls_back(service, action):
     kwargs = {"author_id": owner}
     if action == "edit":
         kwargs["data"] = payload()
+    else:
+        kwargs["delete_comments"] = delete_for_report
     with pytest.raises(RuntimeError, match="write"):
         await getattr(service, action)(uuid4(), **kwargs)
     service.session.rollback.assert_awaited_once()

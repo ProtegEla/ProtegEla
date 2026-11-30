@@ -23,6 +23,10 @@ async def test_register_user_encrypts_sensitive_data():
     session = _fake_session()
     user = await register_user(session, username="maria", email="maria@email.com", password="Senha@123", emergency_contacts=CONTACTS)
 
+    account = user
+    user = session.add.call_args.args[0]
+    assert account.username == user.username
+    assert not hasattr(account, "emergency_contacts")
     session.add.assert_called_once_with(user)
     session.commit.assert_awaited_once()
     assert user.email_encrypted != "maria@email.com"

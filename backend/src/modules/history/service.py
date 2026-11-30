@@ -9,16 +9,16 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.pagination import validate_pagination
-from src.core.exceptions import BusinessRuleException, UnauthorizedException
+from src.core.exceptions import BusinessRuleException
 from src.core.security import decrypt_sensitive_field, encrypt_sensitive_field
 from src.modules.history.models import HistoryEntry
-from src.modules.history.schemas import (
+from src.modules.history.contracts import (
     RouteHistoryCreate,
     RouteHistoryRead,
     SearchCreate,
     SearchRead,
 )
-from src.modules.users.models import User
+from src.modules.users.public import require_user
 
 Kind = Literal["search", "route"]
 RETENTION = timedelta(days=30)
@@ -53,11 +53,7 @@ class HistoryService:
                 "Tipo de histórico inválido.", code="VALIDATION_ERROR"
             )
         # Serializa leitura, limpeza e inserções da mesma conta entre workers.
-        owner = await self.session.scalar(
-            select(User.id).where(User.id == user_id).with_for_update()
-        )
-        if owner is None:
-            raise UnauthorizedException()
+        await require_user(self.session, user_id, lock=True)
         now = await self.session.scalar(select(func.clock_timestamp()))
         await self.session.execute(
             delete(HistoryEntry).where(

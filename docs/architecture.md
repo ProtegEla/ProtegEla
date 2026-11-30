@@ -80,6 +80,7 @@ Arquivos opcionais, quando o módulo precisa:
 - **`adapters.py`**: Conversão do formato externo para o formato interno (`support_locations`).
 - **`dependencies.py`**: Dependências FastAPI reutilizáveis, como `get_current_author` (`auth`).
 - **`email.py`**: Envio de e-mail via SMTP (`auth`).
+- **`contracts.py` / `public.py`**: contratos de aplicação e operações consumidas por outros módulos, quando necessários.
 - **Scripts executáveis**: `risk_zones/import_ssp.py`, `risk_zones/extract_ssp_csv.py` e `history/cleanup.py`.
 
 > Inconsistências atuais:
@@ -106,29 +107,56 @@ Arquivos opcionais, quando o módulo precisa:
 
 > Os códigos de requisito seguem a numeração do Product Backlog Detalhado do [doc_inicial.md](doc_inicial.md).
 
-### 2.3. Dependências entre Módulos
+### 2.3. Fronteiras e Dependências entre Módulos
 
-Os módulos não são totalmente independentes. Dependências reais entre módulos no código:
+Regras normativas do [ADR 07](estado_atual.md#adr-07-fronteiras-entre-modulos-e-contratos-de-aplicacao):
+
+- `contracts.py` contém valores, enums e DTOs de aplicação. Pode usar Pydantic,
+  mas não importa FastAPI, ORM, routers, schemas HTTP ou implementação de serviços.
+- `schemas.py` adapta os contratos para HTTP. Pode depender de contratos de
+  aplicação; serviços, clientes e adapters não dependem de `schemas.py`.
+- Imports entre módulos de negócio são permitidos apenas por `public.py` ou
+  `contracts.py`. `models.py` pertence ao módulo proprietário e não é sua API pública.
+- Operações públicas de escrita executam mudanças nas tabelas do próprio módulo.
+  A limpeza entre módulos é coordenada em `src/application/`, com a mesma sessão
+  e um único commit final. Helpers de limpeza não fazem commit nem rollback.
+- A composição da identidade HTTP fica em `src/api/dependencies.py`: combina
+  validação do token de `auth` com existência da conta pela API pública de `users`.
+  Não há dependência de `users` em `auth`.
+- Routers compõem dependências e chamam serviços/casos de uso, sem consultar o banco.
+- O grafo de dependências entre módulos deve permanecer sem ciclos.
 
 ```mermaid
 graph LR
-    auth -->|models, service| users
-    users -->|dependencies| auth
-    reports --> auth
-    comments --> auth
-    comments -->|service| reports
-    comments -->|models| users
-    emergency --> auth
-    emergency -->|service| users
-    history --> auth
-    history -->|models| users
-    routes -->|RoutingRiskService| risk_zones
+    auth -->|public| users
+    comments -->|public| reports
+    comments -->|public| users
+    emergency -->|public| users
+    history -->|public, lock da conta| users
+    routes -->|public| risk_zones
 ```
 
-Pontos de atenção:
-- **Ciclo `auth ↔ users`**: `auth/dependencies.py` importa `users.service`, e `users/router.py` importa `auth.dependencies`.
-- `reports/schemas.py` e `risk_zones/schemas.py` importam tipos dos respectivos `service.py`: a borda HTTP depende da camada de negócio.
-- Módulos acessam `models.py` de outros módulos diretamente (`auth`, `comments` e `history` → `users.models`), sem uma interface pública definida.
+`src/application/accounts.py` coordena a exclusão da conta por operações públicas;
+`src/application/reports.py` fornece a limpeza de comentários ao serviço de relatos.
+Isso evita dependências circulares sem fragmentar as transações. A API pública
+não é uma reexportação de modelos ORM. Credenciais de conta são uma projeção
+restrita em memória, usada por autenticação e nunca devolvida pela API HTTP.
+
+Exceções explícitas de leitura (não autorizam escrita em tabelas alheias):
+
+| Local | Acesso permitido | Motivo e restrição |
+| --- | --- | --- |
+| `application/activity.py` | ORM de `reports` e `comments` | Read model agregado: manter página/contagem no mesmo statement e snapshot, sem N+1. Não realiza escritas. |
+| `risk_zones/service.py` | SQL de leitura de `reports` e `report_interactions` | Agrupamento PostGIS e snapshot espacial de risco. Não altera tabelas de relatos; mudanças nessa projeção exigem regressão conjunta. |
+
+`users.public.author_directory()` oferece uma projeção SQL de leitura de id/username
+para o join de apresentação de comentários, sem expor a classe ORM `User`.
+Scripts Alembic continuam importando modelos para registrar metadados.
+
+As regras de imports, ausência de ciclos e separação de contratos são verificadas
+em `backend/tests/unit/test_architecture_boundaries.py`. Consultas SQL agregadas
+continuam cobertas por testes com PostgreSQL/PostGIS. Não se exige arquitetura
+hexagonal completa ou substituição do ORM em todo serviço.
 
 ### 2.4. Núcleo Compartilhado (`backend/src/core/`)
 

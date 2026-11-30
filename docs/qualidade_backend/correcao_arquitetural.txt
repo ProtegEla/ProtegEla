@@ -1,0 +1,109 @@
+CORREÇÃO DAS FRONTEIRAS ARQUITETURAIS — 30/11/2026
+
+Escopo: aplicar o ADR 07 sem alterar contratos HTTP, regras de negócio ou tabelas.
+
+Decisões implementadas
+- Identidade HTTP movida de auth/dependencies.py para api/dependencies.py;
+  todos os consumidores e testes passaram à nova composição.
+- Contratos de aplicação extraídos para contracts.py em reports, risk_zones,
+  routes, history, addresses e support_locations. Schemas HTTP os adaptam;
+  serviços/clientes/adapters não importam schemas HTTP.
+- Enums de reports saíram do ORM; os imports antigos dos modelos permanecem
+  compatíveis. Conversão ORM/geometria de relatos fica no serviço, fornecendo
+  uma projeção de dados ao schema HTTP.
+- users.public encapsula cadastro, credenciais, alterações de senha, existência
+  e lock de conta, exclusão e projeção de autores. Não reexporta User/contatos.
+  Cadastro retorna uma projeção de conta em vez de entidade ORM.
+- comments.public e reports.public oferecem limpeza na sessão do chamador,
+  sem commits próprios. Visibilidade de relatos pode ser verificada sem
+  expor a entidade de persistência a comments.
+- application/accounts.py coordena exclusão da conta na ordem anterior, com
+  um único commit. application/reports.py fornece por injeção a limpeza de
+  comentários à exclusão do relato; o lock e rollback existentes são mantidos.
+- Read model de atividade movido a application/activity.py com a mesma consulta,
+  paginação, ordenação e snapshot. Exceções explícitas e restritas de leitura
+  agregada: esse arquivo e o SQL espacial de risk_zones/service.py.
+- Comentários passam a usar uma projeção pública de autores para o join, sem
+  importar users.models. O grafo entre os módulos de negócio não contém ciclos.
+- ADR 07 e architecture.md documentam as regras e as exceções, em vez de
+  simplesmente apresentar dívidas conhecidas como decisões aprovadas.
+
+Validação
+- Suíte completa com PostgreSQL/PostGIS temporário: 688 aprovados, nenhum
+  ignorado/falha; 211 avisos preexistentes de depreciação, em 67,52 segundos.
+- Depois da suíte foram acrescentadas duas verificações estáticas, sem mudança
+  no comportamento da aplicação: o arquivo de arquitetura, com seis casos,
+  foi executado e passou integralmente (quatro já faziam parte dos 688).
+- OpenAPI completo antes/depois: igualdade estrutural integral confirmada.
+- Ruff E4/E7/E9/F no código de produção e nos novos testes: sem alertas.
+- git diff --check: sem problemas nos arquivos alterados.
+- Novos testes com banco cobrem sucesso e rollback da limpeza intermodular.
+  A falha é injetada após limpeza de comentários/interações/autoria; o chamador
+  reverte a sessão e todos os registros originais são preservados.
+
+Limites
+- As verificações estáticas cobrem imports (incluindo imports locais e relativos),
+  direção das dependências, ciclos, contratos sem ORM/HTTP e ausência de commit
+  nos helpers de limpeza. Não substituem testes de banco nem detectam toda
+  possível importação dinâmica ou SQL montado em runtime.
+- As leituras agregadas documentadas continuam acopladas ao schema físico;
+  essa exceção preserva consultas únicas e deve ser revisada em mudanças de schema.
+- Comparação OpenAPI não substitui entrega SMTP ou validação dos provedores reais.
+- Nenhuma migração, dependência externa, alteração frontend ou README principal.
+- Mudanças mantidas no working tree; nenhum commit/push realizado nesta tarefa.
+
+Inventário (D = excluído/movido; M = modificado; A = criado)
+M: [backend/src/modules/addresses/clients.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/addresses/clients.py)
+M: [backend/src/modules/addresses/schemas.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/addresses/schemas.py)
+M: [backend/src/modules/addresses/service.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/addresses/service.py)
+D: [backend/src/modules/auth/dependencies.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/auth/dependencies.py)
+M: [backend/src/modules/auth/router.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/auth/router.py)
+M: [backend/src/modules/auth/service.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/auth/service.py)
+M: [backend/src/modules/comments/router.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/comments/router.py)
+M: [backend/src/modules/comments/service.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/comments/service.py)
+M: [backend/src/modules/emergency/router.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/emergency/router.py)
+M: [backend/src/modules/emergency/service.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/emergency/service.py)
+M: [backend/src/modules/history/router.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/history/router.py)
+M: [backend/src/modules/history/schemas.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/history/schemas.py)
+M: [backend/src/modules/history/service.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/history/service.py)
+M: [backend/src/modules/reports/models.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/reports/models.py)
+M: [backend/src/modules/reports/router.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/reports/router.py)
+M: [backend/src/modules/reports/schemas.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/reports/schemas.py)
+M: [backend/src/modules/reports/service.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/reports/service.py)
+M: [backend/src/modules/risk_zones/schemas.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/risk_zones/schemas.py)
+M: [backend/src/modules/risk_zones/service.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/risk_zones/service.py)
+M: [backend/src/modules/routes/clients.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/routes/clients.py)
+M: [backend/src/modules/routes/router.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/routes/router.py)
+M: [backend/src/modules/routes/schemas.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/routes/schemas.py)
+M: [backend/src/modules/routes/service.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/routes/service.py)
+M: [backend/src/modules/support_locations/adapters.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/support_locations/adapters.py)
+M: [backend/src/modules/support_locations/schemas.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/support_locations/schemas.py)
+M: [backend/src/modules/support_locations/service.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/support_locations/service.py)
+M: [backend/src/modules/users/router.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/users/router.py)
+M: [backend/src/modules/users/service.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/users/service.py)
+M: [backend/tests/integration/test_report_creation.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/tests/integration/test_report_creation.py)
+M: [backend/tests/integration/test_report_endpoint.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/tests/integration/test_report_endpoint.py)
+M: [backend/tests/unit/test_activity_service.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/tests/unit/test_activity_service.py)
+M: [backend/tests/unit/test_pagination.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/tests/unit/test_pagination.py)
+M: [backend/tests/unit/test_register_service.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/tests/unit/test_register_service.py)
+M: [backend/tests/unit/test_user_service.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/tests/unit/test_user_service.py)
+M: [docs/architecture.md](/home/guiosa/imeusp/mac0332/ProtegEla/docs/architecture.md)
+M: [docs/estado_atual.md](/home/guiosa/imeusp/mac0332/ProtegEla/docs/estado_atual.md)
+A: [docs/qualidade_backend/correcao_arquitetural.txt](/home/guiosa/imeusp/mac0332/ProtegEla/docs/qualidade_backend/correcao_arquitetural.txt)
+A: [backend/src/api/dependencies.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/api/dependencies.py)
+A: [backend/src/application/__init__.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/application/__init__.py)
+A: [backend/src/application/accounts.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/application/accounts.py)
+A: [backend/src/application/activity.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/application/activity.py)
+A: [backend/src/application/reports.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/application/reports.py)
+A: [backend/src/modules/addresses/contracts.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/addresses/contracts.py)
+A: [backend/src/modules/comments/public.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/comments/public.py)
+A: [backend/src/modules/history/contracts.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/history/contracts.py)
+A: [backend/src/modules/reports/contracts.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/reports/contracts.py)
+A: [backend/src/modules/reports/public.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/reports/public.py)
+A: [backend/src/modules/risk_zones/contracts.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/risk_zones/contracts.py)
+A: [backend/src/modules/risk_zones/public.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/risk_zones/public.py)
+A: [backend/src/modules/routes/contracts.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/routes/contracts.py)
+A: [backend/src/modules/support_locations/contracts.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/support_locations/contracts.py)
+A: [backend/src/modules/users/public.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/users/public.py)
+A: [backend/tests/integration/test_account_workflow.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/tests/integration/test_account_workflow.py)
+A: [backend/tests/unit/test_architecture_boundaries.py](/home/guiosa/imeusp/mac0332/ProtegEla/backend/tests/unit/test_architecture_boundaries.py)

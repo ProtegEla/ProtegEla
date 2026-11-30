@@ -11,7 +11,7 @@ import math
 
 from src.modules.support_locations.adapters import OverpassAdapter
 from src.modules.support_locations.clients import OverpassClient
-from src.modules.support_locations.schemas import (
+from src.modules.support_locations.contracts import (
     SupportLocation,
     SupportLocationWithDistance,
 )

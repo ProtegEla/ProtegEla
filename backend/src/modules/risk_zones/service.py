@@ -16,6 +16,7 @@ from shapely.geometry.base import BaseGeometry
 from sqlalchemy import func, select, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
+from src.modules.risk_zones.contracts import ZoneIncident as ZoneIncident, RiskZone as RiskZone
 from src.core.pagination import validate_pagination
 from src.modules.risk_zones.models import SSPSafetyRecord
 
@@ -317,14 +318,6 @@ FROM incidents i ORDER BY i.key
 )
 
 
-@dataclass(frozen=True, kw_only=True)
-class ZoneIncident:
-    id: UUID
-    source: str
-    category: str
-    description: str | None
-    incident_date: date
-    location: dict
 
 
 _GROUP_BBOX_QUERY = text(
@@ -356,14 +349,6 @@ FROM incidents i ORDER BY i.key
 )
 
 
-@dataclass(frozen=True, kw_only=True)
-class RiskZone:
-    id: UUID
-    geometry: dict
-    marker_location: dict
-    categories: tuple[str, ...]
-    sources: tuple[str, ...]
-    incidents: tuple[ZoneIncident, ...]
 
 
 def group_incidents(rows) -> list[RiskZone]:

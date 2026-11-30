@@ -4,7 +4,7 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.modules.users.service import get_primary_emergency_phone
+from src.modules.users.public import get_primary_emergency_phone
 
 POLICE_PHONE = "190"
 
