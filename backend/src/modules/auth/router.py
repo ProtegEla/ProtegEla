@@ -141,7 +141,7 @@ async def forgot_password(
         try:
             await send_password_reset_email(recipient=data.email, token=token)
         except (OSError, RuntimeError, ValueError):
-            logger.error("Falha no envio do e-mail de recuperação de senha.")
+            logger.error("Falha no envio do e-mail de recuperação de senha.", exc_info=True)
 
     return {
         "message": (
