@@ -1,0 +1,92 @@
+LINHA DE BASE DE QUALIDADE DO BACKEND — ETAPA 2
+Data: 30/11/2026
+Branch: refactor/backend
+Commit analisado: d58f3dcd919928791796d0bdd711219dfdf8c20d
+
+Objetivo
+Registrar a situação anterior à refatoração. Nenhum código de produção,
+teste existente, contrato, migração ou dependência do repositório foi alterado.
+A inspeção arquitetural e a seleção do primeiro módulo pertencem à etapa 3.
+
+Resultados
+- Produção (backend/src): 75 arquivos Python, 5.009 linhas físicas,
+  127 classes e 200 funções/métodos, incluindo funções aninhadas.
+- 10 funções têm mais de 50 linhas; uma tem mais de 100 linhas.
+- Testes: 54 arquivos Python, 7.447 linhas físicas e 347 funções.
+- Alembic (inclui env.py): 15 arquivos, 709 linhas físicas e 30 funções.
+- Ruff E4/E7/E9/F: 6 alertas (5 F401 e 1 F811).
+- Ruff C901, limite 10: 3 funções acima do limite.
+- Pylint R0801, min-similarity-lines=6: nenhuma duplicação detectada
+  (0 linhas duplicadas / 0,000% segundo o detector).
+- Testes: 547 casos; 407 aprovados, 140 ignorados, 0 falhas, 0 erros.
+  Foram emitidos 124 avisos. A suíte concluiu em aproximadamente 5,36 s.
+- Cobertura de linhas: 2.008 de 2.271 instruções executáveis (88,42%).
+- Cobertura de ramificações: 272 de 332 (81,93%).
+- Cobertura combinada de linhas e ramificações: 87,59%.
+
+Pontos indicados pelas métricas para a inspeção
+- routes/service.py: RouteService.calculate, 104 linhas, complexidade 18.
+- risk_zones/service.py: parse_csv, 77 linhas, complexidade 18.
+- reports/service.py: ReportService._validate, complexidade 11.
+- Maiores arquivos: risk_zones/service.py (530), reports/service.py (385)
+  e auth/service.py (319 linhas físicas).
+Esses sinais não demonstram, isoladamente, violação de SOLID nem determinam
+que uma classe ou padrão de projeto deva ser introduzido.
+
+Limitações e ocorrências do ambiente
+1. TEST_DATABASE_URL e TEST_DATABASE_SYNC_URL não estavam configuradas.
+   O PostgreSQL local não respondeu à sondagem padrão. Os 140 casos ignorados
+   dependem de banco ou migrações. Portanto a validação de integração e a
+   cobertura são parciais. Não foi utilizado o banco de desenvolvimento.
+2. Foi criado /tmp/protegela-quality-venv com requirements-dev.txt.
+   greenlet foi instalado adicionalmente nesse ambiente, com aprovação
+   explícita do usuário, para habilitar SQLAlchemy asyncio. Esse requisito
+   de ambiente deve ser considerado na inspeção; o repositório não foi alterado.
+3. DEBUG herdado era inválido; o comando final usa DEBUG=false.
+4. A execução no sandbox ficou sem progresso e foi interrompida. Fora do
+   sandbox, a mesma suíte com diagnóstico faulthandler concluiu normalmente.
+5. Não há arquivo de versões travadas no projeto. dependencias.txt registra
+   exatamente as versões resolvidas nesta execução para comparação posterior.
+6. O detector de duplicação ignora comentários, docstrings, imports e
+   assinaturas. Zero detecções não prova ausência de duplicação conceitual.
+7. A complexidade é a do algoritmo McCabe do Ruff. Registramos violações
+   acima de 10, sem afirmar média global ou complexidade de todas as funções.
+8. Linhas físicas incluem comentários e vazios. Tamanho das funções exclui
+   decoradores e inclui funções aninhadas. Os totais do Pylint, do coverage
+   e do coletor usam definições diferentes e não devem ser equiparados.
+9. O tempo da suíte é apenas contextual; não é medição de desempenho da API.
+10. 407 testes aprovados não substituem a validação dos 140 casos ignorados.
+
+Reprodução e comparação futura
+Usar protocolo.json para comandos, definições, versões das ferramentas e
+hashes SHA-256 dos fontes. Usar dependencias.txt para reproduzir o ambiente
+de testes. Ruff 0.12.0 e Pylint 3.3.8 vieram do ambiente original.
+Executar os comandos de estrutura/lint na raiz e os de coverage em backend.
+Para uma comparação justa, manter versões, regras, escopo e disponibilidade
+do banco iguais. Se o banco passar a estar disponível, coletar uma nova
+linha de base de testes no commit original antes de atribuir variações à
+refatoração. Preservar estes resultados e salvar os finais em outra pasta.
+Os caminhos de arquivos nos JSONs do Ruff foram tornados relativos à raiz.
+
+Arquivos desta coleta
+- scripts/measure_backend_structure.py: coletor AST sem dependências novas.
+- docs/qualidade_backend/antes/estrutura.json: tamanho por arquivo/função.
+- docs/qualidade_backend/antes/ruff.json: alertas de análise estática.
+- docs/qualidade_backend/antes/complexidade.json: violações de complexidade.
+- docs/qualidade_backend/antes/duplicacao.txt: saída do Pylint.
+- docs/qualidade_backend/antes/dependencias.txt: versões do ambiente de testes.
+- docs/qualidade_backend/antes/protocolo.json: reprodução e escopo.
+- docs/qualidade_backend/antes/testes.txt: resultado completo e avisos.
+- docs/qualidade_backend/antes/testes.xml: resultado JUnit por caso.
+- docs/qualidade_backend/antes/cobertura.json: cobertura detalhada.
+- docs/qualidade_backend/antes/cobertura.txt: resumo por arquivo.
+- docs/qualidade_backend/antes/relatorio.txt: este documento.
+
+Decisão arquitetural
+Preservar o monólito modular e os contratos atuais. A instrumentação mede
+arquivos sem importar a aplicação; execução dos testes usa ambiente isolado.
+Nenhuma refatoração foi aplicada nesta etapa.
+
+Próximo ponto de aprovação
+Etapa 3: inspecionar o código e os testes, confirmar problemas concretos,
+avaliar SOLID e padrões apenas onde necessários e propor lotes priorizados.

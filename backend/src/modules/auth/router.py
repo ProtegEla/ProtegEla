@@ -1,92 +1,28 @@
-import logging
-import re
 import uuid
-from typing import Annotated, List
-from pydantic import BaseModel, Field, field_validator
+from typing import Annotated
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.core.database import get_db_session
 from src.modules.auth.dependencies import get_current_author
 from src.modules.auth.email import send_password_reset_email
-from src.modules.auth.service import change_password, login_with_rate_limit, register_user, request_password_reset, reset_password
+from src.modules.auth.schemas import (
+    ChangePasswordRequest,
+    ForgotPasswordRequest,
+    LoginRequest,
+    LoginResponse,
+    RegisterRequest,
+    RegisterResponse,
+    ResetPasswordRequest,
+)
+from src.modules.auth.service import (
+    change_password,
+    login_with_rate_limit,
+    register_user,
+    reset_password,
+    send_password_reset_instructions,
+)
 from fastapi import APIRouter, Depends, Request, status
 
-logger = logging.getLogger(__name__)
-
-class LoginRequest(BaseModel):
-    email: str = Field(min_length=1)
-    password: str = Field(min_length=1, repr=False)
-
-
-class LoginResponse(BaseModel):
-    access_token: str
-    refresh_token: str
-    token_type: str = "bearer"
-
 router = APIRouter(prefix="/auth", tags=["Auth"])
-
-_EMAIL_REGEX = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-_PHONE_REGEX = re.compile(r"^\+?\d{10,15}$")
-
-class ForgotPasswordRequest(BaseModel):
-    email: str = Field(max_length=254)
-
-    @field_validator("email")
-    @classmethod
-    def validate_email(cls, value: str) -> str:
-        value = value.strip().lower()
-        if not _EMAIL_REGEX.match(value):
-            raise ValueError("E-mail inválido.")
-        return value
-
-class ResetPasswordRequest(BaseModel):
-    token: str = Field(min_length=1)
-    new_password: str = Field(min_length=8, max_length=128)
-
-
-class ChangePasswordRequest(BaseModel):
-    current_password: str = Field(min_length=1, repr=False)
-    new_password: str = Field(min_length=8, max_length=128, repr=False)
-
-class EmergencyContactIn(BaseModel):
-    name: str = Field(min_length=1, max_length=100)
-    phone: str
-    is_primary: bool = False
-
-    @field_validator("phone")
-    @classmethod
-    def validate_phone(cls, value: str) -> str:
-        digits = re.sub(r"[\s()\-]", "", value)
-        if not _PHONE_REGEX.match(digits):
-            raise ValueError("Telefone inválido. Informe DDD + número (ex.: 11987654321).")
-        return digits
-
-
-class RegisterRequest(BaseModel):
-    username: str = Field(min_length=3, max_length=50)
-    email: str = Field(max_length=254)
-    password: str = Field(max_length=128)
-    emergency_contacts: List[EmergencyContactIn] = Field(default_factory=list, max_length=3)
-
-    @field_validator("email")
-    @classmethod
-    def validate_email(cls, value: str) -> str:
-        value = value.strip().lower()
-        if not _EMAIL_REGEX.match(value):
-            raise ValueError("E-mail inválido.")
-        return value
-
-    @field_validator("emergency_contacts")
-    @classmethod
-    def validate_single_primary(cls, contacts: List[EmergencyContactIn]) -> List[EmergencyContactIn]:
-        if contacts and sum(1 for c in contacts if c.is_primary) != 1:
-            raise ValueError("Informe exatamente 1 contato de emergência principal.")
-        return contacts
-
-
-class RegisterResponse(BaseModel):
-    id: uuid.UUID
-    username: str
-    email: str
 
 @router.get("/status", status_code=status.HTTP_200_OK)
 async def auth_status():
@@ -132,16 +68,11 @@ async def forgot_password(
 ):
     """Solicita a recuperação de senha."""
 
-    token = await request_password_reset(
+    await send_password_reset_instructions(
         session,
         email=data.email,
+        send_email=send_password_reset_email,
     )
-
-    if token is not None:
-        try:
-            await send_password_reset_email(recipient=data.email, token=token)
-        except (OSError, RuntimeError, ValueError):
-            logger.error("Falha no envio do e-mail de recuperação de senha.", exc_info=True)
 
     return {
         "message": (

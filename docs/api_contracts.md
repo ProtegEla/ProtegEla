@@ -533,13 +533,14 @@ As decisões abaixo foram aprovadas para esta issue; não representam operaçõe
 
 #### 7.3.3. Ocultação pela RN06
 
-Aplicar literalmente a condição: ocultar quando o total de denúncias distintas for **maior que 30%** do total de confirmações distintas. Para evitar divisão por zero e imprecisão de ponto flutuante, a condição pode ser avaliada como `10 * denuncias > 3 * confirmacoes`, usando os totais registrados do relato.
+Na integração da `v.0.1`, ocultar quando houver **pelo menos 3 denúncias distintas** e o total delas for **maior que 30%** do total de confirmações distintas. A condição é `denuncias >= 3 and 10 * denuncias > 3 * confirmacoes`, usando os totais registrados do relato.
 
 | Confirmações | Denúncias | Resultado |
 | :--- | :--- | :--- |
 | 0 | 0 | Não ocultar por essa regra. |
-| 0 | 1 | Ocultar. |
-| 3 | 1 | Ocultar: uma denúncia supera 30% de três confirmações. |
+| 0 | 1 | Não ocultar: ainda não há 3 denúncias. |
+| 3 | 1 | Não ocultar: ainda não há 3 denúncias. |
+| 0 | 3 | Ocultar. |
 | 10 | 3 | Não ocultar: exatamente 30% não supera o limiar. |
 | 10 | 4 | Ocultar. |
 
@@ -666,7 +667,7 @@ A consulta de zonas agrupadas e o fluxo administrativo de revisão/restauração
 | `username` | Obrigatório, 3 a 50 caracteres. |
 | `email` | Obrigatório, formato `algo@dominio.ext`, máx. 254 caracteres. Normalizado para minúsculas. Deve ser único. |
 | `password` | Obrigatório, máx. 128 caracteres. Deve atender à RN08 (mín. 8 caracteres, maiúscula, minúscula, número e símbolo). |
-| `emergency_contacts` | Obrigatório, de 1 a 3 contatos, com **exatamente 1** `is_primary: true` (1 principal e até 2 secundários). |
+| `emergency_contacts` | Opcional, padrão `[]`, até 3 contatos. Se houver contatos, exige **exatamente 1** `is_primary: true`; sem contato principal, o botão de emergência usa o fallback 190. |
 | `emergency_contacts[].name` | Obrigatório, 1 a 100 caracteres. |
 | `emergency_contacts[].phone` | Obrigatório, DDD + número (10 a 15 dígitos, `+` opcional). Espaços, parênteses e hífens são removidos. |
 | `emergency_contacts[].is_primary` | Opcional, padrão `false`. |

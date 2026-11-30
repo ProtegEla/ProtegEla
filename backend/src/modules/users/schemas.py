@@ -2,7 +2,7 @@
 
 from typing import Literal
 from pydantic import UUID4, AwareDatetime, BaseModel
-from src.modules.comments.schemas import PageMeta
+from src.core.pagination import PageMeta
 
 
 class ActivityRead(BaseModel):

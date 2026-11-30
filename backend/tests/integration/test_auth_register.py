@@ -87,10 +87,9 @@ async def test_register_weak_password_returns_422(async_client: AsyncClient, tes
     [
         ({"email": "mariaemail.com"}, "body.email"),
         ({"username": "ma"}, "body.username"),
-        ({"emergency_contacts": []}, "body.emergency_contacts"),
         ({"emergency_contacts": [{"name": "A", "phone": "1234", "is_primary": True}]}, "body.emergency_contacts.0.phone"),
     ],
-    ids=["email_invalido", "username_curto", "sem_contatos", "telefone_invalido"],
+    ids=["email_invalido", "username_curto", "telefone_invalido"],
 )
 async def test_register_invalid_payload_returns_422(async_client: AsyncClient, test_db, overrides, field):
     """Dados inválidos respondem 422 VALIDATION_ERROR apontando o campo e não salvam nada."""
@@ -100,3 +99,16 @@ async def test_register_invalid_payload_returns_422(async_client: AsyncClient, t
     assert error["code"] == "VALIDATION_ERROR"
     assert error["details"][0]["field"] == field
     assert await _count_users(test_db) == 0
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("omit_contacts", [False, True])
+async def test_register_without_contacts_returns_201(async_client, test_db, omit_contacts):
+    payload = _payload(emergency_contacts=[])
+    if omit_contacts:
+        payload.pop("emergency_contacts")
+    response = await async_client.post(URL, json=payload)
+    assert response.status_code == 201
+    assert await _count_users(test_db) == 1
+    async with test_db() as session:
+        assert await session.scalar(select(func.count()).select_from(EmergencyContact)) == 0

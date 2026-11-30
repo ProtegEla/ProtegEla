@@ -115,17 +115,18 @@ def test_database_rejects_invalid_categories_and_periods(
     assert error.value.orig.diag.constraint_name == constraint
 
 
-def test_anonymity_does_not_allow_missing_author(report_session: Session) -> None:
+def test_report_content_survives_author_anonymization(report_session: Session) -> None:
     report = new_report(report_session)
     report_session.add(report)
     report_session.flush()
-
-    with pytest.raises(IntegrityError) as error, report_session.begin_nested():
-        report_session.execute(
-            text("UPDATE reports SET author_id = NULL WHERE id = :id"),
-            {"id": report.id},
-        )
-    assert error.value.orig.diag.column_name == "author_id"
+    report_session.execute(
+        text("UPDATE reports SET author_id = NULL WHERE id = :id"),
+        {"id": report.id},
+    )
+    report_session.refresh(report)
+    assert report.author_id is None
+    assert report.is_anonymous is True
+    assert report.category == ReportCategory.MA_ILUMINACAO
 
 
 @pytest.mark.parametrize("kind", list(ReportInteractionKind))

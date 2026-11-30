@@ -47,7 +47,7 @@ class SupportLocationService:
         self.overpass_client = overpass_client
         self.overpass_adapter = overpass_adapter
 
-    async def find_nearest_police_stations(
+    async def find_nearby_police_stations(
         self,
         latitude: float,
         longitude: float,
@@ -80,5 +80,3 @@ class SupportLocationService:
 
         locations.sort(key=lambda loc: loc.distance_m)
         return locations
-
-    find_nearby_police_stations = find_nearest_police_stations

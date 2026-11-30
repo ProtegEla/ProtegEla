@@ -1,6 +1,6 @@
 import pytest
 from pydantic import ValidationError
-from src.modules.auth.router import RegisterRequest
+from src.modules.auth.schemas import RegisterRequest
 
 def _payload(**overrides):
     data = {
@@ -34,6 +34,12 @@ def test_accepts_zero_contacts():
     """Contatos de emergência são opcionais no cadastro (fallback 190)."""
     req = RegisterRequest(**_payload(emergency_contacts=[]))
     assert req.emergency_contacts == []
+
+
+def test_accepts_omitted_contacts():
+    payload = _payload()
+    payload.pop("emergency_contacts")
+    assert RegisterRequest(**payload).emergency_contacts == []
 
 
 @pytest.mark.parametrize(

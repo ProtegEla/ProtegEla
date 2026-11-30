@@ -16,6 +16,7 @@ from shapely.geometry.base import BaseGeometry
 from sqlalchemy import func, select, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
+from src.core.pagination import validate_pagination
 from src.modules.risk_zones.models import SSPSafetyRecord
 
 HEADERS = {
@@ -69,10 +70,7 @@ class Candidate:
     category: str = "Furto"
 
 
-def parse_csv(
-    content: bytes, boundary: BaseGeometry
-) -> tuple[dict[str, Candidate], Counter]:
-    """CSV UTF-8, datas ISO e coordenadas decimais WGS84 já normalizadas."""
+def _validate_boundary(boundary: BaseGeometry) -> None:
     if (
         boundary.geom_type not in {"Polygon", "MultiPolygon"}
         or boundary.is_empty
@@ -84,6 +82,10 @@ def parse_csv(
     west, south, east, north = boundary.bounds
     if not (-180 <= west < east <= 180 and -90 <= south < north <= 90):
         raise ValueError("Limite municipal fora de WGS84.")
+
+
+def _read_csv_groups(content: bytes) -> tuple[dict[str, list[dict]], Counter]:
+    """Lê e agrupa boletins, cancelando a carga se a identidade não for confiável."""
     reader = csv.DictReader(io.StringIO(content.decode("utf-8-sig")))
     if (
         not reader.fieldnames
@@ -103,51 +105,67 @@ def parse_csv(
             raise ValueError("Identificação ou versão inválida; carga cancelada.")
         key = hashlib.sha256("\x1f".join(identity).encode()).hexdigest()
         groups.setdefault(key, []).append(row)
+    return groups, counts
+
+
+def _parse_location(
+    row: dict, boundary: BaseGeometry
+) -> tuple[float | None, float | None, date | None, str | None]:
+    """Preserva precedência de rejeições e remove os dados da localização rejeitada."""
+    reason = None
+    lat = lon = day = None
+    try:
+        lat, lon = float(row["LATITUDE"]), float(row["LONGITUDE"])
+        day = date.fromisoformat(row["DATA_OCORRENCIA_BO"])
+        if day.isoformat() != row["DATA_OCORRENCIA_BO"]:
+            raise ValueError("Data fora do formato ISO.")
+        if (
+            not math.isfinite(lat)
+            or not math.isfinite(lon)
+            or not (-90 <= lat <= 90 and -180 <= lon <= 180)
+            or lat == 0
+            or lon == 0
+        ):
+            reason = "invalid_location"
+        elif not boundary.covers(Point(lon, lat)):
+            reason = "outside_boundary"
+    except (ValueError, TypeError):
+        reason = "invalid_date_or_location"
+    if normalized(row["CIDADE"]) != "SAO PAULO":
+        reason = "outside_city"
+    if "VEDACAO DA DIVULGACAO" in normalized(row["LOGRADOURO"]):
+        reason = "protected_location"
+    if reason:
+        return None, None, None, reason
+    return lat, lon, day, None
+
+
+def _latest_candidate(rows: list[dict], boundary: BaseGeometry) -> Candidate:
+    version = max(int(row["VERSAO"]) for row in rows)
+    latest = [row for row in rows if int(row["VERSAO"]) == version]
+    values = {_parse_location(row, boundary) for row in latest}
+    matched_categories = [
+        cat for row in latest if (cat := resolve_ssp_category(row["RUBRICA"])) is not None
+    ]
+    if len(values) != 1:
+        candidate = Candidate(version, rejection="conflicting_latest_version")
+    elif not matched_categories:
+        candidate = Candidate(version, rejection="unsupported_nature")
+    else:
+        lat, lon, day, reason = values.pop()
+        candidate = Candidate(version, lat, lon, day, reason, category=matched_categories[0])
+    return candidate
+
+
+def parse_csv(
+    content: bytes, boundary: BaseGeometry
+) -> tuple[dict[str, Candidate], Counter]:
+    """CSV UTF-8, datas ISO e coordenadas decimais WGS84 já normalizadas."""
+    _validate_boundary(boundary)
+    groups, counts = _read_csv_groups(content)
     candidates = {}
     for key, rows in groups.items():
-        version = max(int(r["VERSAO"]) for r in rows)
-        latest = [r for r in rows if int(r["VERSAO"]) == version]
-        values = set()
-        for row in latest:
-            reason = None
-            lat = lon = day = None
-            try:
-                lat, lon = float(row["LATITUDE"]), float(row["LONGITUDE"])
-                day = date.fromisoformat(row["DATA_OCORRENCIA_BO"])
-                if day.isoformat() != row["DATA_OCORRENCIA_BO"]:
-                    raise ValueError("Data fora do formato ISO.")
-                if (
-                    not math.isfinite(lat)
-                    or not math.isfinite(lon)
-                    or not (-90 <= lat <= 90 and -180 <= lon <= 180)
-                    or lat == 0
-                    or lon == 0
-                ):
-                    reason = "invalid_location"
-                elif not boundary.covers(Point(lon, lat)):
-                    reason = "outside_boundary"
-            except (ValueError, TypeError):
-                reason = "invalid_date_or_location"
-            if normalized(row["CIDADE"]) != "SAO PAULO":
-                reason = "outside_city"
-            if "VEDACAO DA DIVULGACAO" in normalized(row["LOGRADOURO"]):
-                reason = "protected_location"
-            if reason:
-                values.add((None, None, None, reason))
-            else:
-                values.add((lat, lon, day, None))
-        matched_categories = [
-            cat for r in latest if (cat := resolve_ssp_category(r["RUBRICA"])) is not None
-        ]
-        if len(values) != 1:
-            candidate = Candidate(version, rejection="conflicting_latest_version")
-        elif not matched_categories:
-            candidate = Candidate(version, rejection="unsupported_nature")
-        else:
-            lat, lon, day, reason = values.pop()
-            candidate = Candidate(
-                version, lat, lon, day, reason, category=matched_categories[0]
-            )
+        candidate = _latest_candidate(rows, boundary)
         candidates[key] = candidate
         counts[candidate.rejection or "accepted"] += 1
     return candidates, counts
@@ -460,15 +478,9 @@ class RiskZoneService:
         page_size: int = 20,
         bounds: tuple[float, float, float, float] | None = None,
     ) -> tuple[tuple[ZoneIncident, ...], int]:
-        from src.core.exceptions import BusinessRuleException, EntityNotFoundException
+        from src.core.exceptions import EntityNotFoundException
 
-        if (
-            type(page) is not int
-            or type(page_size) is not int
-            or page < 1
-            or not 1 <= page_size <= 100
-        ):
-            raise BusinessRuleException("Paginação inválida.", code="VALIDATION_ERROR")
+        validate_pagination(page, page_size)
         for zone in await self.group(bounds):
             if zone.id == zone_id:
                 start = (page - 1) * page_size

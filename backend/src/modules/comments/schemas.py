@@ -13,6 +13,8 @@ from pydantic import (
     field_validator,
 )
 
+from src.core.pagination import PageMeta
+
 
 class CommentEdit(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -46,12 +48,6 @@ class CommentRead(BaseModel):
 
 class CommentResponse(BaseModel):
     data: CommentRead
-
-
-class PageMeta(BaseModel):
-    page: int
-    page_size: int
-    total_records: int
 
 
 class CommentPage(BaseModel):

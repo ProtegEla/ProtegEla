@@ -1,6 +1,8 @@
 """Cadastro, login e validação de tokens de acesso."""
 
 import math
+import logging
+from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
@@ -26,6 +28,8 @@ from src.core.security import (
 )
 from src.modules.auth.models import LoginAttempt, PasswordResetToken
 from src.modules.users.models import EmergencyContact, User
+
+logger = logging.getLogger(__name__)
 
 
 class EmailAlreadyRegisteredException(AppException):
@@ -265,6 +269,21 @@ async def request_password_reset(
     await session.commit()
 
     return token
+
+async def send_password_reset_instructions(
+    session: AsyncSession,
+    email: str,
+    *,
+    send_email: Callable[..., Awaitable[None]],
+) -> None:
+    """Persiste o token antes do envio e não revela conta ou falha de entrega."""
+    token = await request_password_reset(session, email)
+    if token is not None:
+        try:
+            await send_email(recipient=email, token=token)
+        except (OSError, RuntimeError, ValueError):
+            logger.error("Falha no envio do e-mail de recuperação de senha.")
+
 
 async def reset_password(
     session: AsyncSession,

@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, Query, status
 from pydantic import UUID5
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.core.database import get_db_session
-from src.modules.comments.schemas import PageMeta
+from src.core.pagination import PageMeta
 from src.modules.risk_zones.service import RiskZoneService
 from src.modules.risk_zones.schemas import (
     ZoneResponse,

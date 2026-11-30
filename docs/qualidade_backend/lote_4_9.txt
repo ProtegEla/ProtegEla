@@ -1,0 +1,40 @@
+LOTE 4.9 — LIMPEZA DOS IMPORTS RESTANTES
+Data: 30/11/2026
+
+Alteração
+Removidos quatro imports de Base sem uso nos arquivos de estrutura dos módulos
+emergency, notifications, routes e support_locations. Removida uma importação
+duplicada de Base em users/models.py, mantendo o import usado pelos modelos.
+Nenhuma classe, tabela, coluna, regra de negócio ou contrato foi alterado.
+Não houve reformatação integral ou criação de abstrações/dependências.
+
+Resultado
+Os cinco alertas restantes da linha de base foram eliminados. O sexto alerta
+original já havia sido removido junto do cliente legado no lote 4.8.
+Ruff E4/E7/E9/F em todo backend/src: nenhum alerta.
+Isso se refere às regras selecionadas no protocolo, não a todas as regras
+que o Ruff disponibiliza. Medição comparativa completa fica para a etapa 5.
+
+Validação
+Comando em backend, fora do sandbox como nos lotes anteriores:
+DEBUG=false /tmp/protegela-quality-venv/bin/python -m pytest -q -ra -o faulthandler_timeout=30
+Resultado: 524 aprovados, 140 ignorados, 0 falhas; 179 avisos, 4,45 segundos.
+git diff --check: passou.
+Não foram criados testes específicos para simples remoção de imports;
+a suíte existente verificou imports da aplicação, regras e endpoints.
+Os 140 casos de PostgreSQL/PostGIS e migrações continuam pendentes de banco.
+
+Arquivos modificados neste lote
+- backend/src/modules/emergency/models.py
+- backend/src/modules/notifications/models.py
+- backend/src/modules/routes/models.py
+- backend/src/modules/support_locations/models.py
+- backend/src/modules/users/models.py
+Criado: docs/qualidade_backend/lote_4_9.txt (este registro).
+Nenhum arquivo excluído; linha de base e alterações anteriores preservadas.
+
+Próxima decisão
+Os nove lotes de implementação previstos foram executados.
+Etapa 5: repetir as métricas com as ferramentas, versões, configurações
+e disponibilidade de banco equivalentes à linha de base.
+Aguardando confirmação antes de iniciar.
