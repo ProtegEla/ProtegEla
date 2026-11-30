@@ -17,9 +17,11 @@ import {
   ScrollView,
   Platform,
   Alert,
+  Keyboard,
 } from "react-native";
 
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 
 import { theme, useAppTheme } from "../src/theme";
@@ -42,6 +44,19 @@ import type {
 } from "../src/features/map/types";
 
 import { supportLocationsService } from "../src/services/api/supportLocations";
+import { riskZonesService } from "../src/services/api/riskZones";
+import { reportsService } from "../src/services/api/reports";
+import {
+  getEffectiveApiBaseUrl,
+  setCustomApiBaseUrl,
+  resetCustomApiBaseUrl,
+} from "../src/services/api/client";
+import {
+  getCachedSupportLocations,
+  setCachedSupportLocations,
+  getCachedSspReports,
+  setCachedSspReports,
+} from "../src/storage/mapCache";
 
 import {
   CreateReportBottomSheet,
@@ -58,6 +73,8 @@ import {
 import { AddressSearchModal } from "../src/features/routes/components/AddressSearchModal";
 import { RoutePlanningBar } from "../src/features/routes/components/RoutePlanningBar";
 import { RouteOptionsBottomSheet } from "../src/features/routes/components/RouteOptionsBottomSheet";
+import { ActiveNavigationOverlay } from "../src/features/routes/components/ActiveNavigationOverlay";
+import { useRouteNavigation } from "../src/features/routes/hooks/useRouteNavigation";
 
 import { useHomeReports } from "../src/features/reports/useHomeReports";
 import { DangerPointDetailsModal } from "../src/features/reports/components/DangerPointDetailsModal";
@@ -69,6 +86,12 @@ import {
 
 export default function HomeScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const params = useLocalSearchParams<{
+    focusLat?: string;
+    focusLon?: string;
+    focusLabel?: string;
+  }>();
 
   const { colors, isDark, toggleTheme } = useAppTheme();
   const { isLoggedIn, user, logout, updateNickname } = useAuth();
@@ -79,12 +102,86 @@ export default function HomeScreen() {
   const [isEditingNickname, setIsEditingNickname] = useState(false);
   const [tempNickname, setTempNickname] = useState(nickname);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const { focusReportId } = useLocalSearchParams<{ focusReportId?: string }>();
 
-  const { location, refreshLocation } = useCurrentLocation();
+  useEffect(() => {
+    if (!focusReportId) return;
+    let active = true;
+    (async () => {
+      try {
+        const [details, comments] = await Promise.all([
+          reportsService.getReportDetails(focusReportId),
+          reportsService.listComments(focusReportId).catch(() => []),
+        ]);
+        if (!active || !details) return;
+        const coords = {
+          latitude: details.location.latitude,
+          longitude: details.location.longitude,
+        };
+        setMapCenter(coords);
+        setMapZoom(17);
+        setCameraRevision((v) => v + 1);
+        setSelectedSspReport({
+          id: details.id,
+          source: "app",
+          category: details.category,
+          description: details.description ?? "",
+          location: coords,
+          address: details.location.address_reference || "Local do relato",
+          addressDetail: "",
+          period: details.incident_period,
+          incidentDate: details.incident_date,
+          isAnonymous: details.is_anonymous,
+          author: details.is_anonymous ? "Anônima" : "Usuária",
+          createdAt: details.created_at,
+          confirmations_count: details.confirmations_count ?? 0,
+          confirmedByMe: false,
+          comments: comments.map((c) => ({
+            id: c.id,
+            author: c.author || "Usuária",
+            text: c.text || "",
+            createdAt: c.created_at,
+            parentId: c.parent_id ?? undefined,
+            isMine: Boolean(
+              c.author &&
+                (c.author === (user?.nickname || "Você") ||
+                  c.author === "Você"),
+            ),
+          })),
+        });
+      } catch {
+        // Ignora caso o relato não exista mais
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [focusReportId, user?.nickname]);
+
+  const [isApiModalOpen, setIsApiModalOpen] = useState(false);
+  const [apiUrlInput, setApiUrlInput] = useState("");
+  const [apiUrlFeedback, setApiUrlFeedback] = useState("");
+  const [showLoginPrompt, setShowLoginPrompt] = useState(false);
+  const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener("keyboardDidShow", () => {
+      setIsKeyboardVisible(true);
+    });
+    const hideSub = Keyboard.addListener("keyboardDidHide", () => {
+      setIsKeyboardVisible(false);
+    });
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
+  const { location, loading: locationLoading, refreshLocation } = useCurrentLocation();
   const currentCoords = location || DEFAULT_SP_COORDINATES;
 
   const [mapCenter, setMapCenter] = useState<Coordinates>(currentCoords);
-  const [mapZoom, setMapZoom] = useState(16);
+  const [mapZoom, setMapZoom] = useState(17);
   const [cameraRevision, setCameraRevision] = useState(0);
 
   const [selectedAddressInfo, setSelectedAddressInfo] = useState<{
@@ -122,16 +219,57 @@ export default function HomeScreen() {
     };
   }, []);
 
-  const mapRoutes = useMemo(
-    () =>
-      calculatedRoutes.map((route) => ({
-        id: route.id,
-        coordinates: route.coordinates,
-        color: route.tagBgColor,
-        isSelected: route.id === selectedRouteId,
-      })),
-    [calculatedRoutes, selectedRouteId],
+  const handleFollowNavigationLocation = useCallback(
+    (coords: Coordinates) => {
+      setMapCenter(coords);
+      setMapZoom(17);
+    },
+    [],
   );
+
+  const navigation = useRouteNavigation({
+    currentLocation: location,
+    onFollowLocation: handleFollowNavigationLocation,
+  });
+
+  const mapRoutes = useMemo(() => {
+    const source =
+      navigation.isNavigating && navigation.activeRoute
+        ? [navigation.activeRoute]
+        : calculatedRoutes;
+
+    return source.map((route) => ({
+      id: route.id,
+      coordinates: route.coordinates,
+      color: route.tagBgColor,
+      isSelected: route.id === selectedRouteId || navigation.isNavigating,
+    }));
+  }, [
+    calculatedRoutes,
+    selectedRouteId,
+    navigation.isNavigating,
+    navigation.activeRoute,
+  ]);
+
+  useEffect(() => {
+    const lat = Number(params.focusLat);
+    const lon = Number(params.focusLon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+    const coords: Coordinates = { latitude: lat, longitude: lon };
+    if (!isValidCoordinates(coords)) return;
+
+    const label =
+      typeof params.focusLabel === "string" && params.focusLabel.trim()
+        ? params.focusLabel.trim()
+        : "Delegacia selecionada";
+
+    setIsRouteMode(false);
+    setSelectedAddressInfo({ label, coords });
+    setSearchQuery(label);
+    setMapCenter(coords);
+    setMapZoom(17);
+    setCameraRevision((value) => value + 1);
+  }, [params.focusLat, params.focusLon, params.focusLabel]);
 
   useEffect(() => {
     if (
@@ -206,10 +344,10 @@ export default function HomeScreen() {
     setCalculatedRoutes([]);
     setSelectedRouteId(null);
 
-    reportFlow.selectLocation(currentCoords);
+    reportFlow.clearSelection();
 
     setMapCenter(currentCoords);
-    setMapZoom(16);
+    setMapZoom(17);
     setCameraRevision((value) => value + 1);
   };
 
@@ -269,15 +407,34 @@ export default function HomeScreen() {
         setRouteError(
           "Nenhuma rota encontrada para este destino.",
         );
+      } else {
+        const allRouteCoords = routes.flatMap((r) => r.coordinates);
+        void riskZonesService
+          .getAlongRoute(allRouteCoords)
+          .then((zones) => {
+            if (!mountedRef.current || requestId !== routeRequestRef.current) return;
+            const mapped = riskZonesService.toDangerReports(zones);
+            if (!mapped.length) return;
+            setSspReports((prev) => {
+              const existingIds = new Set(prev.map((item) => item.id));
+              const additions = mapped.filter((item) => !existingIds.has(item.id));
+              return additions.length ? [...prev, ...additions] : prev;
+            });
+          })
+          .catch(() => {
+            // Mantém os relatos já carregados caso a busca complementar falhe
+          });
       }
-    } catch {
+    } catch (error: any) {
       if (
         mountedRef.current &&
         requestId === routeRequestRef.current
       ) {
-        setRouteError(
-          "Não foi possível calcular as rotas. Tente novamente.",
-        );
+        const message =
+          error?.response?.data?.error?.message ||
+          error?.message ||
+          "Não foi possível calcular as rotas. Tente novamente.";
+        setRouteError(message);
       }
     } finally {
       if (
@@ -292,6 +449,7 @@ export default function HomeScreen() {
   const handleExitRouteMode = () => {
     routeRequestRef.current += 1;
 
+    void navigation.stopNavigation();
     setIsCalculatingRoutes(false);
     setRouteError("");
     setIsRouteMode(false);
@@ -317,16 +475,9 @@ export default function HomeScreen() {
       return;
     }
 
-    // Os trechos enviados ainda não têm um serviço de navegação ativa.
-    const message =
-      `Rota selecionada: ${route.label}. ` +
-      "O acompanhamento em tempo real ainda não está integrado nesta tela.";
-
-    if (Platform.OS === "web") {
-      window.alert(message);
-    } else {
-      Alert.alert("Rota selecionada", message);
-    }
+    const destTitle =
+      selectedAddressInfo?.label.split(",")[0] || "Destino";
+    void navigation.startNavigation(route, destTitle);
   };
 
   const handleRecentralizeGps = () => {
@@ -343,11 +494,11 @@ export default function HomeScreen() {
     setSelectedAddressInfo(null);
     setSearchQuery("");
 
-    reportFlow.selectLocation(currentCoords);
+    reportFlow.clearSelection();
     reportFlow.recenterMap();
 
     setMapCenter(currentCoords);
-    setMapZoom(16);
+    setMapZoom(17);
     setCameraRevision((value) => value + 1);
   };
 
@@ -366,6 +517,11 @@ export default function HomeScreen() {
   };
 
   const handleOpenReport = () => {
+    if (!isLoggedIn) {
+      setShowLoginPrompt(true);
+      return;
+    }
+
     setReportAddressSnapshot(
       selectedAddressInfo?.label ||
         (location
@@ -406,9 +562,13 @@ export default function HomeScreen() {
 
   const [supportLocations, setSupportLocations] =
     useState<SupportLocation[]>([]);
+  const [sspReports, setSspReports] = useState<DangerReport[]>([]);
+  const [selectedSspReport, setSelectedSspReport] =
+    useState<DangerReport | null>(null);
 
   const lastFetchedCoordsRef = useRef<Coordinates | null>(null);
   const supportCacheRef = useRef<SupportLocation[]>([]);
+  const isFetchingSupportRef = useRef(false);
 
   const haversineDistanceM = useCallback(
     (
@@ -433,6 +593,8 @@ export default function HomeScreen() {
   );
 
   useEffect(() => {
+    if (!location && locationLoading) return;
+
     let active = true;
 
     const coordinates: Coordinates = {
@@ -451,44 +613,225 @@ export default function HomeScreen() {
         coordinates.longitude,
       ) < 500
     ) {
-      setSupportLocations(supportCacheRef.current);
       return;
     }
 
-    setSupportLocations([]);
+    if (isFetchingSupportRef.current) return;
 
-    const timer = setTimeout(() => {
-      supportLocationsService
-        .getNearby({
-          ...coordinates,
-          radius_meters: 5000,
-        })
-        .then((data) => {
-          if (!active) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
-          lastFetchedCoordsRef.current = coordinates;
-          supportCacheRef.current = Array.isArray(data) ? data : [];
-          setSupportLocations(supportCacheRef.current);
-        })
-        .catch((error) => {
-          if (active) {
-            console.warn(
-              "Não foi possível carregar os locais de apoio.",
-              error,
-            );
-          }
-        });
-    }, 250);
+    Promise.all([
+      getCachedSupportLocations(coordinates),
+      getCachedSspReports(coordinates),
+    ]).then(([cachedSupport, cachedSsp]) => {
+      if (!active) return;
+
+      if (cachedSupport?.items.length) {
+        supportCacheRef.current = cachedSupport.items;
+        setSupportLocations(cachedSupport.items);
+      }
+      if (cachedSsp?.items.length) {
+        setSspReports(cachedSsp.items);
+      }
+
+      const needSupport = !cachedSupport?.fresh;
+      const needSsp = !cachedSsp?.fresh;
+
+      if (!needSupport && !needSsp) {
+        lastFetchedCoordsRef.current = coordinates;
+        return;
+      }
+
+      timer = setTimeout(() => {
+        if (!active) return;
+        lastFetchedCoordsRef.current = coordinates;
+
+        if (needSupport) {
+          isFetchingSupportRef.current = true;
+          supportLocationsService
+            .getNearby({
+              ...coordinates,
+              radius_meters: 5000,
+            })
+            .then((data) => {
+              if (!active) return;
+              const list = Array.isArray(data) ? data : [];
+              if (list.length > 0) {
+                supportCacheRef.current = list;
+                setSupportLocations(list);
+                void setCachedSupportLocations(coordinates, list);
+              }
+            })
+            .catch((error) => {
+              if (active) {
+                console.warn(
+                  "Não foi possível carregar os locais de apoio.",
+                  error,
+                );
+              }
+            })
+            .finally(() => {
+              isFetchingSupportRef.current = false;
+            });
+        }
+
+        if (needSsp) {
+          riskZonesService
+            .getNearby(coordinates)
+            .then((zones) => {
+              if (!active) return;
+              const mapped = riskZonesService.toDangerReports(zones);
+              setSspReports(mapped);
+              void setCachedSspReports(coordinates, mapped);
+            })
+            .catch(() => {
+              // Zonas são complementares; mantém cache anterior em caso de falha transitória
+            });
+        }
+      }, 250);
+    });
 
     return () => {
       active = false;
-      clearTimeout(timer);
+      if (timer) clearTimeout(timer);
     };
   }, [
+    location,
+    locationLoading,
     currentCoords.latitude,
     currentCoords.longitude,
     haversineDistanceM,
   ]);
+
+  const combinedReports = useMemo(() => {
+    const all = [...reportFlow.reports, ...sspReports];
+    if (!isRouteMode || calculatedRoutes.length === 0) {
+      return all;
+    }
+
+    const activeRoutes = selectedRouteId
+      ? calculatedRoutes.filter((r) => r.id === selectedRouteId)
+      : calculatedRoutes;
+    const routesToCheck = activeRoutes.length > 0 ? activeRoutes : calculatedRoutes;
+
+    return all.filter((report) =>
+      routesToCheck.some((route) =>
+        route.coordinates.some(
+          (point) =>
+            haversineDistanceM(
+              report.location.latitude,
+              report.location.longitude,
+              point.latitude,
+              point.longitude,
+            ) <= 100,
+        ),
+      ),
+    );
+  }, [
+    reportFlow.reports,
+    sspReports,
+    isRouteMode,
+    calculatedRoutes,
+    selectedRouteId,
+    haversineDistanceM,
+  ]);
+
+  const handleSelectMapReport = useCallback(
+    (report: DangerReport) => {
+      if (report.id.startsWith("ssp-")) {
+        setSelectedSspReport(report);
+        riskZonesService
+          .getZoneIncidents(report.id, report.location)
+          .then((incidents) => {
+            if (!mountedRef.current || !incidents.length) return;
+            const latestDate = incidents
+              .map((item) => item.incident_date)
+              .filter(Boolean)
+              .sort((a, b) => b.localeCompare(a))[0];
+            if (!latestDate) return;
+            setSelectedSspReport((prev) =>
+              prev && prev.id === report.id
+                ? { ...prev, incidentDate: latestDate }
+                : prev,
+            );
+          })
+          .catch(() => {
+            // Mantém o modal aberto com os dados já carregados se a busca falhar
+          });
+      } else if (report.id.startsWith("appzone-")) {
+        setSelectedSspReport(report);
+        const zoneId = report.id.replace(/^appzone-/, "");
+        riskZonesService
+          .getZoneIncidents(zoneId, report.location)
+          .then(async (incidents) => {
+            if (!mountedRef.current || !incidents.length) return;
+            const appIncident =
+              incidents.find((item) => item.source === "app") ?? incidents[0];
+            if (!appIncident) return;
+            const [details, comments] = await Promise.all([
+              reportsService.getReportDetails(appIncident.id).catch(() => null),
+              reportsService.listComments(appIncident.id).catch(() => []),
+            ]);
+            if (!mountedRef.current) return;
+            setSelectedSspReport((prev) => {
+              if (!prev || prev.id !== report.id) return prev;
+              return {
+                ...prev,
+                id: appIncident.id,
+                description:
+                  details?.description ??
+                  appIncident.description ??
+                  prev.description,
+                incidentDate:
+                  details?.incident_date ??
+                  appIncident.incident_date ??
+                  prev.incidentDate,
+                period: details?.incident_period ?? prev.period,
+                confirmations_count:
+                  details?.confirmations_count ?? prev.confirmations_count,
+                comments: comments.map((c) => ({
+                  id: c.id,
+                  author: c.author || "Usuária",
+                  text: c.text || "",
+                  createdAt: c.created_at,
+                  parentId: c.parent_id ?? undefined,
+                  isMine: Boolean(
+                    c.author &&
+                      (c.author === (user?.nickname || "Você") ||
+                        c.author === "Você"),
+                  ),
+                })),
+              };
+            });
+          })
+          .catch(() => {});
+      } else {
+        setSelectedSspReport(null);
+        reportFlow.selectReport(report);
+      }
+    },
+    [reportFlow],
+  );
+
+  const handleOpenApiModal = async () => {
+    setIsDrawerOpen(false);
+    setApiUrlFeedback("");
+    const currentUrl = await getEffectiveApiBaseUrl();
+    setApiUrlInput(currentUrl);
+    setIsApiModalOpen(true);
+  };
+
+  const handleSaveApiUrl = async () => {
+    const saved = await setCustomApiBaseUrl(apiUrlInput);
+    setApiUrlInput(saved);
+    setApiUrlFeedback(`Endpoint salvo: ${saved}`);
+  };
+
+  const handleResetApiUrl = async () => {
+    const restored = await resetCustomApiBaseUrl();
+    setApiUrlInput(restored);
+    setApiUrlFeedback(`Endpoint padrão restaurado: ${restored}`);
+  };
 
   return (
     <SafeAreaView
@@ -513,8 +856,9 @@ export default function HomeScreen() {
             cameraRevision={cameraRevision}
             userLocation={location}
             selectedLocation={
-              selectedAddressInfo?.coords ??
-              reportFlow.selectedLocation
+              isRouteMode
+                ? null
+                : (selectedAddressInfo?.coords ?? null)
             }
             destinationLocation={
               isRouteMode
@@ -525,28 +869,30 @@ export default function HomeScreen() {
             selectedRouteId={selectedRouteId}
             mapStyle={mapStyle}
             supportLocations={supportLocations}
-            reports={reportFlow.reports}
+            reports={combinedReports}
             onMapPress={handleMapClick}
-            onSelectReport={reportFlow.selectReport}
+            onSelectReport={handleSelectMapReport}
           />
         </View>
 
         {isRouteMode ? (
-          <RoutePlanningBar
-            originLabel={
-              location
-                ? "Localização atual (GPS)"
-                : "Localização indisponível"
-            }
-            destinationLabel={
-              selectedAddressInfo?.label.split(",")[0] || "Destino"
-            }
-            onClose={handleExitRouteMode}
-            onEditDestination={() => setIsSearchModalOpen(true)}
-            onStartRoute={handleStartNavigation}
-          />
+          navigation.isNavigating && navigation.activeRoute ? null : (
+            <RoutePlanningBar
+              originLabel={
+                location
+                  ? "Localização atual (GPS)"
+                  : "Localização indisponível"
+              }
+              destinationLabel={
+                selectedAddressInfo?.label.split(",")[0] || "Destino"
+              }
+              onClose={handleExitRouteMode}
+              onEditDestination={() => setIsSearchModalOpen(true)}
+              onStartRoute={handleStartNavigation}
+            />
+          )
         ) : (
-          <View style={styles.topBar}>
+          <View style={[styles.topBar, { top: Math.max(insets.top, theme.spacing.md) }]}>
             <TouchableOpacity
               style={styles.searchWrapper}
               activeOpacity={0.9}
@@ -630,59 +976,8 @@ export default function HomeScreen() {
           </View>
         )}
 
-        {!isRouteMode &&
-          !selectedAddressInfo &&
-          !reportFlow.creationSession && (
-            <View
-              style={[
-                styles.reportHint,
-                {
-                  backgroundColor: colors.surface,
-                  borderColor: colors.border,
-                },
-              ]}
-            >
-              <View style={styles.reportHintRow}>
-                <Ionicons
-                  name="location-outline"
-                  size={19}
-                  color={colors.primaryPurple}
-                />
-                <Text
-                  accessibilityLiveRegion="polite"
-                  style={[
-                    styles.reportHintText,
-                    { color: colors.text },
-                  ]}
-                >
-                  {reportFlow.notice}
-                </Text>
-              </View>
-
-              <TouchableOpacity
-                accessibilityRole="button"
-                onPress={reportFlow.loadExamples}
-                style={styles.reportTestButton}
-              >
-                <Text
-                  style={[
-                    styles.reportTestText,
-                    { color: colors.primaryPurple },
-                  ]}
-                >
-                  Carregar relatos fictícios de teste
-                </Text>
-              </TouchableOpacity>
-            </View>
-          )}
-
-        {!isRouteMode && (
-          <View
-            style={[
-              styles.fabsContainer,
-              selectedAddressInfo && { bottom: 104 },
-            ]}
-          >
+        {!isRouteMode && !selectedAddressInfo && !isSearchModalOpen && (
+          <View style={styles.fabsContainer}>
             <TouchableOpacity
               style={[
                 styles.fabSmall,
@@ -720,6 +1015,7 @@ export default function HomeScreen() {
           visible={isDrawerOpen}
           animationType="fade"
           transparent
+          statusBarTranslucent
           onRequestClose={() => {
             setIsEditingNickname(false);
             setIsDrawerOpen(false);
@@ -848,12 +1144,26 @@ export default function HomeScreen() {
                   />
 
                   <ProfileMenuItem
+                    label="Meu histórico"
+                    onPress={() => {
+                      setIsDrawerOpen(false);
+                      router.push("/history");
+                    }}
+                  />
+
+                  <ProfileMenuItem
                     label={isDark ? "Modo claro" : "Modo escuro"}
                     onPress={toggleTheme}
                   />
 
-                  <ProfileMenuItem label="Histórico" />
-
+                  {/* <ProfileMenuItem
+                    label="Endpoint da API"
+                    onPress={handleOpenApiModal}
+                  /> */}
+                  <ProfileMenuItem
+                    label="Endpoint da API"
+                    onPress={handleOpenApiModal}
+                  />
                   <ProfileMenuItem
                     label="Sair"
                     variant="danger"
@@ -882,10 +1192,140 @@ export default function HomeScreen() {
         )}
 
         <DangerPointDetailsModal
-          report={reportFlow.selectedReport}
-          onClose={reportFlow.closeDetails}
-          onToggleConfirmation={reportFlow.toggleConfirmation}
-          onAddComment={reportFlow.addComment}
+          report={selectedSspReport ?? reportFlow.selectedReport}
+          onClose={() => {
+            setSelectedSspReport(null);
+            reportFlow.closeDetails();
+          }}
+          onToggleConfirmation={async (id) => {
+            if (!isLoggedIn) {
+              setShowLoginPrompt(true);
+              return;
+            }
+            if (selectedSspReport && selectedSspReport.id === id) {
+              if (id.startsWith("ssp-") || id.startsWith("appzone-")) return;
+              try {
+                await reportsService.confirmReport(id);
+                setSelectedSspReport((prev) =>
+                  prev && prev.id === id
+                    ? {
+                        ...prev,
+                        confirmedByMe: !prev.confirmedByMe,
+                        confirmations_count: Math.max(
+                          0,
+                          prev.confirmations_count + (prev.confirmedByMe ? -1 : 1),
+                        ),
+                      }
+                    : prev,
+                );
+              } catch (error) {
+                const status = (error as { response?: { status?: number } })?.response?.status;
+                if (status === 403) return "Você não pode confirmar ou denunciar o seu próprio relato.";
+                if (status === 401) return "Faça login para confirmar ou denunciar relatos.";
+                if (status === 409) return "Você já registrou outro tipo de interação neste relato.";
+                return "Não foi possível confirmar este relato.";
+              }
+              return;
+            }
+            return await reportFlow.toggleConfirmation(id);
+          }}
+          onReportAbuse={async (id) => {
+            if (!isLoggedIn) {
+              setShowLoginPrompt(true);
+              return;
+            }
+            if (selectedSspReport && selectedSspReport.id === id) {
+              if (id.startsWith("ssp-") || id.startsWith("appzone-")) return;
+              try {
+                await reportsService.reportAbuse(id);
+                return "Denúncia registrada. Obrigada por ajudar a comunidade.";
+              } catch (error) {
+                const status = (error as { response?: { status?: number } })?.response?.status;
+                if (status === 403) return "Você não pode confirmar ou denunciar o seu próprio relato.";
+                if (status === 401) return "Faça login para confirmar ou denunciar relatos.";
+                if (status === 409) return "Você já registrou outro tipo de interação neste relato.";
+                return "Não foi possível denunciar este relato.";
+              }
+            }
+            return await reportFlow.reportAbuse(id);
+          }}
+          onAddComment={async (reportId, text, parentId) => {
+            if (!isLoggedIn) {
+              setShowLoginPrompt(true);
+              return;
+            }
+            if (selectedSspReport && selectedSspReport.id === reportId) {
+              if (reportId.startsWith("ssp-") || reportId.startsWith("appzone-")) {
+                return;
+              }
+              try {
+                const created = await reportsService.addComment(reportId, {
+                  text: text.trim(),
+                  parent_id: parentId ?? null,
+                });
+                setSelectedSspReport((prev) =>
+                  prev && prev.id === reportId
+                    ? {
+                        ...prev,
+                        comments: [
+                          ...prev.comments,
+                          {
+                            id: created.id,
+                            author: user?.nickname || "Você",
+                            text: created.text || text.trim(),
+                            createdAt: created.created_at,
+                            parentId,
+                            isMine: true,
+                          },
+                        ],
+                      }
+                    : prev,
+                );
+              } catch {
+                // Mantém estado atual caso não esteja logado ou falhe
+              }
+              return;
+            }
+            await reportFlow.addComment(reportId, text, parentId);
+          }}
+          onDeleteComment={async (reportId, commentId) => {
+            if (selectedSspReport && selectedSspReport.id === reportId) {
+              if (reportId.startsWith("ssp-") || reportId.startsWith("appzone-")) {
+                return;
+              }
+              try {
+                await reportsService.deleteComment(reportId, commentId);
+                setSelectedSspReport((prev) =>
+                  prev && prev.id === reportId
+                    ? {
+                        ...prev,
+                        comments: prev.comments.filter(
+                          (item) => item.id !== commentId && item.parentId !== commentId,
+                        ),
+                      }
+                    : prev,
+                );
+              } catch {
+                // Ignora erro caso não tenha permissão ou falhe
+              }
+              return;
+            }
+            try {
+              await reportFlow.deleteComment(reportId, commentId);
+            } catch {
+              // Ignora erro caso não tenha permissão ou falhe
+            }
+          }}
+          onDeleteReport={async (reportId) => {
+            try {
+              await reportFlow.deleteReport(reportId);
+              if (selectedSspReport?.id === reportId) {
+                setSelectedSspReport(null);
+              }
+            } catch {
+              // Ignora erro caso não tenha permissão ou falhe
+            }
+          }}
         />
 
         {!isRouteMode && selectedAddressInfo && (
@@ -1032,17 +1472,28 @@ export default function HomeScreen() {
           </View>
         )}
 
-        {isRouteMode && (
-          <RouteOptionsBottomSheet
-            routes={calculatedRoutes}
-            selectedRouteId={selectedRouteId}
-            onSelectRoute={setSelectedRouteId}
-            loading={isCalculatingRoutes}
-            exceeds30Percent={
-              routeComparison?.exceeds_30_percent
-            }
-          />
-        )}
+        {isRouteMode &&
+          (navigation.isNavigating && navigation.activeRoute ? (
+            <ActiveNavigationOverlay
+              route={navigation.activeRoute}
+              destinationLabel={navigation.destinationLabel}
+              progress={navigation.progress}
+              backgroundNotice={navigation.backgroundNotice}
+              onStopNavigation={() => {
+                void navigation.stopNavigation();
+              }}
+            />
+          ) : (
+            <RouteOptionsBottomSheet
+              routes={calculatedRoutes}
+              selectedRouteId={selectedRouteId}
+              onSelectRoute={setSelectedRouteId}
+              loading={isCalculatingRoutes}
+              exceeds30Percent={
+                routeComparison?.exceeds_30_percent
+              }
+            />
+          ))}
 
         <AddressSearchModal
           visible={isSearchModalOpen}
@@ -1050,12 +1501,136 @@ export default function HomeScreen() {
           onSelectAddress={handleSelectSuggestion}
           initialQuery={searchQuery}
         />
+
+        <Modal
+          visible={isApiModalOpen}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setIsApiModalOpen(false)}
+        >
+          <View style={styles.apiModalBackdrop}>
+            <View
+              style={[
+                styles.apiModalCard,
+                {
+                  backgroundColor: isDark ? colors.surface : "#FFFFFF",
+                  borderColor: colors.border,
+                },
+              ]}
+            >
+              <View style={styles.apiModalHeader}>
+                <Text style={[styles.apiModalTitle, { color: colors.text }]}>
+                  Endpoint da API (Backend)
+                </Text>
+                <TouchableOpacity
+                  onPress={() => setIsApiModalOpen(false)}
+                  accessibilityLabel="Fechar configuração de API"
+                >
+                  <Ionicons name="close" size={22} color={colors.textMuted} />
+                </TouchableOpacity>
+              </View>
+
+              <Text style={[styles.apiModalHint, { color: colors.textMuted }]}>
+                Cole o endereço público ou local do backend (ex: https://xxx.trycloudflare.com ou http://192.168.0.10:8000).
+              </Text>
+
+              <TextInput
+                value={apiUrlInput}
+                onChangeText={setApiUrlInput}
+                placeholder="http://localhost:8000/api/v1"
+                placeholderTextColor={colors.textMuted}
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="url"
+                style={[
+                  styles.apiModalInput,
+                  {
+                    color: colors.text,
+                    borderColor: colors.border,
+                    backgroundColor: isDark ? "#1B1329" : "#F8FAFC",
+                  },
+                ]}
+              />
+
+              {!!apiUrlFeedback && (
+                <Text style={[styles.apiModalFeedback, { color: "#10B981" }]}>
+                  {apiUrlFeedback}
+                </Text>
+              )}
+
+              <View style={styles.apiModalActions}>
+                <TouchableOpacity
+                  style={[styles.apiModalSecondaryBtn, { borderColor: colors.border }]}
+                  onPress={handleResetApiUrl}
+                >
+                  <Text style={[styles.apiModalSecondaryText, { color: colors.textMuted }]}>
+                    Restaurar padrão
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[styles.apiModalPrimaryBtn, { backgroundColor: colors.primaryPurple }]}
+                  onPress={handleSaveApiUrl}
+                >
+                  <Text style={styles.apiModalPrimaryText}>Salvar</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
+
+        <Modal
+          visible={showLoginPrompt}
+          transparent
+          animationType="fade"
+          onRequestClose={() => setShowLoginPrompt(false)}
+        >
+          <View style={styles.apiModalBackdrop}>
+            <View
+              style={[
+                styles.apiModalCard,
+                {
+                  backgroundColor: isDark ? colors.surface : "#FFFFFF",
+                  borderColor: colors.border,
+                },
+              ]}
+            >
+              <Text style={[styles.apiModalTitle, { color: colors.text }]}>
+                Login necessário
+              </Text>
+              <Text style={{ fontSize: 13, lineHeight: 19, color: colors.textMuted }}>
+                Faça login para publicar relatos, confirmar ocorrências ou comentar na comunidade.
+              </Text>
+              <View style={styles.apiModalActions}>
+                <TouchableOpacity
+                  style={[styles.apiModalSecondaryBtn, { borderColor: colors.border }]}
+                  onPress={() => setShowLoginPrompt(false)}
+                >
+                  <Text style={[styles.apiModalSecondaryText, { color: colors.textMuted }]}>
+                    Cancelar
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.apiModalPrimaryBtn, { backgroundColor: colors.primaryPurple }]}
+                  onPress={() => {
+                    setShowLoginPrompt(false);
+                    router.push("/login");
+                  }}
+                >
+                  <Text style={styles.apiModalPrimaryText}>Fazer login</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </Modal>
       </View>
 
-      <BottomNavigation
-        onTabPress={(tab) => router.push(tab)}
-        onPanicPress={() => router.push("/emergency")}
-      />
+      {!isKeyboardVisible && (
+        <BottomNavigation
+          onTabPress={(tab) => router.push(tab)}
+          onPanicPress={() => router.push("/emergency")}
+        />
+      )}
     </SafeAreaView>
   );
 }
@@ -1451,5 +2026,73 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderWidth: 1,
     marginRight: 6,
+  },
+  apiModalBackdrop: {
+    flex: 1,
+    backgroundColor: "rgba(15, 10, 26, 0.55)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 20,
+  },
+  apiModalCard: {
+    width: "100%",
+    maxWidth: 420,
+    borderRadius: 18,
+    borderWidth: 1,
+    padding: 18,
+  },
+  apiModalHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 8,
+  },
+  apiModalTitle: {
+    fontSize: 17,
+    fontWeight: "700",
+  },
+  apiModalHint: {
+    fontSize: 13,
+    lineHeight: 18,
+    marginBottom: 12,
+  },
+  apiModalInput: {
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 14,
+    marginBottom: 10,
+  },
+  apiModalFeedback: {
+    fontSize: 12,
+    fontWeight: "600",
+    marginBottom: 10,
+  },
+  apiModalActions: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    gap: 10,
+    marginTop: 4,
+  },
+  apiModalSecondaryBtn: {
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+  },
+  apiModalSecondaryText: {
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  apiModalPrimaryBtn: {
+    borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 18,
+  },
+  apiModalPrimaryText: {
+    color: "#FFFFFF",
+    fontSize: 13,
+    fontWeight: "700",
   },
 });

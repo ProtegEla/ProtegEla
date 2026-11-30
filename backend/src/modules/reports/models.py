@@ -65,10 +65,10 @@ class Report(Base):
     )
 
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
-    author_id: Mapped[UUID] = mapped_column(
+    author_id: Mapped[UUID | None] = mapped_column(
         Uuid,
         ForeignKey("users.id", name="fk_reports_author_id"),
-        nullable=False,
+        nullable=True,
         index=True,
     )
     # Controle de abuso (RN06); null apenas para registros anteriores à migração.

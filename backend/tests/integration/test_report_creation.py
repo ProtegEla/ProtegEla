@@ -176,6 +176,10 @@ async def test_rf07_http_flow_with_real_service_and_database(
             assert abuse.json() == {
                 "data": {"report_id": str(report.id), "abuse_registered": True}
             }
+            assert (await client.get(url)).status_code == 200
+            for _ in range(2):
+                current_user = await create_user(engine)
+                assert (await client.post(f"{url}/report-abuse", json={})).status_code == 200
             assert (
                 await client.post(f"{url}/report-abuse", json={})
             ).status_code == 404
@@ -199,7 +203,7 @@ async def test_rf07_http_flow_with_real_service_and_database(
                 )
                 assert dict(result.all()) == {
                     ReportInteractionKind.CONFIRMATION: 2,
-                    ReportInteractionKind.ABUSE: 1,
+                    ReportInteractionKind.ABUSE: 3,
                 }
     finally:
         app.dependency_overrides.pop(get_db_session, None)
@@ -314,7 +318,7 @@ async def test_opposite_interaction_preserves_original_record(
 @pytest.mark.anyio
 @pytest.mark.parametrize(
     "confirmations, abuses, hidden",
-    [(0, 1, True), (3, 1, True), (10, 3, False), (10, 4, True)],
+    [(0, 1, False), (3, 1, False), (0, 3, True), (10, 3, False), (10, 4, True)],
 )
 async def test_abuse_and_hiding_are_committed_together(
     service_database: tuple[AsyncEngine, UUID],
@@ -345,6 +349,7 @@ async def test_hidden_report_takes_precedence_over_repeat_and_author_permissions
     engine, device_id = service_database
     report = await create_incident(engine, device_id)
     user_id = await create_user(engine)
+    await seed_interactions(engine, report.id, 0, 2)
     await register_interaction(engine, report.id, user_id, ReportInteractionKind.ABUSE)
     for actor in (user_id, report.author_id):
         for kind in ReportInteractionKind:
@@ -358,7 +363,7 @@ async def test_hidden_report_takes_precedence_over_repeat_and_author_permissions
                 ReportInteraction.report_id == report.id
             )
         )
-        assert count == 1
+        assert count == 3
 
 
 @pytest.mark.anyio
@@ -442,6 +447,7 @@ async def test_failure_to_hide_rolls_back_abuse_and_releases_lock(
 ) -> None:
     engine, device_id = service_database
     report = await create_incident(engine, device_id)
+    await seed_interactions(engine, report.id, 0, 2)
 
     def fail_on_hide(
         connection: Connection,
@@ -470,7 +476,7 @@ async def test_failure_to_hide_rolls_back_abuse_and_releases_lock(
                 ReportInteraction.report_id == report.id
             )
         )
-        assert count == 0
+        assert count == 2
     await register_interaction(engine, report.id, uuid4(), ReportInteractionKind.ABUSE)
 
 

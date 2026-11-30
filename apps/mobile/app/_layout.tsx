@@ -5,12 +5,14 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StyleSheet, View, Platform } from "react-native";
 import { ThemeProvider, useAppTheme } from "../src/theme";
 import { AuthProvider } from "../src/features/auth/AuthContext";
+import "../src/features/routes/services/backgroundNavigation";
 
 function InnerLayout() {
   const { colors, isDark } = useAppTheme();
 
   useEffect(() => {
     if (Platform.OS === "web" && typeof document !== "undefined") {
+      document.title = "ProtegEla";
       document.body.style.overflowX = "hidden";
       document.body.style.margin = "0";
       document.body.style.padding = "0";
@@ -61,6 +63,7 @@ function InnerLayout() {
         <Stack.Screen name="telefones" />
         <Stack.Screen name="orientacoes" />
         <Stack.Screen name="emergency" />
+        <Stack.Screen name="history" />
       </Stack>
     </View>
   );

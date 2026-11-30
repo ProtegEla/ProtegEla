@@ -42,6 +42,11 @@ class ResetPasswordRequest(BaseModel):
     new_password: str = Field(min_length=8, max_length=128)
 
 
+class ChangePasswordRequest(BaseModel):
+    current_password: str = Field(min_length=1, repr=False)
+    new_password: str = Field(min_length=8, max_length=128, repr=False)
+
+
 class EmergencyContactIn(BaseModel):
     name: str = Field(min_length=1, max_length=100)
     phone: str
@@ -62,7 +67,7 @@ class RegisterRequest(BaseModel):
     username: str = Field(min_length=3, max_length=50)
     email: str = Field(max_length=254)
     password: str = Field(max_length=128)
-    emergency_contacts: List[EmergencyContactIn] = Field(min_length=1, max_length=3)
+    emergency_contacts: List[EmergencyContactIn] = Field(default_factory=list, max_length=3)
 
     @field_validator("email")
     @classmethod
@@ -74,7 +79,7 @@ class RegisterRequest(BaseModel):
     def validate_single_primary(
         cls, contacts: List[EmergencyContactIn]
     ) -> List[EmergencyContactIn]:
-        if sum(1 for c in contacts if c.is_primary) != 1:
+        if contacts and sum(1 for c in contacts if c.is_primary) != 1:
             raise ValueError("Informe exatamente 1 contato de emergência principal.")
         return contacts
 

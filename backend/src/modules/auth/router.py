@@ -1,7 +1,11 @@
+import uuid
+from typing import Annotated
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.core.database import get_db_session
+from src.modules.auth.dependencies import get_current_author
 from src.modules.auth.email import send_password_reset_email
 from src.modules.auth.schemas import (
+    ChangePasswordRequest,
     ForgotPasswordRequest,
     LoginRequest,
     LoginResponse,
@@ -10,6 +14,7 @@ from src.modules.auth.schemas import (
     ResetPasswordRequest,
 )
 from src.modules.auth.service import (
+    change_password,
     login_with_rate_limit,
     register_user,
     reset_password,
@@ -94,4 +99,27 @@ async def reset_password_endpoint(
 
     return {
         "message": "Senha redefinida com sucesso."
+    }
+
+
+@router.post(
+    "/change-password",
+    status_code=status.HTTP_200_OK,
+)
+async def change_password_endpoint(
+    data: ChangePasswordRequest,
+    user_id: Annotated[uuid.UUID, Depends(get_current_author)],
+    session: Annotated[AsyncSession, Depends(get_db_session)],
+):
+    """Altera a senha da usuária autenticada."""
+
+    await change_password(
+        session,
+        user_id=user_id,
+        current_password=data.current_password,
+        new_password=data.new_password,
+    )
+
+    return {
+        "message": "Senha alterada com sucesso."
     }

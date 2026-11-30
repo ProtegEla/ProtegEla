@@ -79,6 +79,33 @@ async def test_reset_password_rejects_expired_token(async_client, session):
 
 
 @pytest.mark.anyio
+@pytest.mark.parametrize("correct_password", [True, False])
+async def test_change_password_route_survives_schema_extraction(
+    async_client, session, correct_password
+):
+    from src.core.security import create_access_token, hash_password, verify_password
+
+    user = User(id=uuid4(), password_hash=hash_password("AntigaSenha@123"))
+    session.scalar.return_value = user
+    response = await async_client.post(
+        "/api/v1/auth/change-password",
+        headers={"Authorization": "Bearer " + create_access_token(str(user.id))},
+        json={
+            "current_password": "AntigaSenha@123" if correct_password else "incorreta",
+            "new_password": "NovaSenha@123",
+        },
+    )
+    assert response.status_code == (200 if correct_password else 401)
+    if correct_password:
+        assert response.json() == {"message": "Senha alterada com sucesso."}
+        assert verify_password("NovaSenha@123", user.password_hash)
+        session.commit.assert_awaited_once()
+    else:
+        assert verify_password("AntigaSenha@123", user.password_hash)
+        session.commit.assert_not_awaited()
+
+
+@pytest.mark.anyio
 async def test_reset_roundtrip_invalidates_previous_tokens_and_old_password(
     async_client, test_db
 ):

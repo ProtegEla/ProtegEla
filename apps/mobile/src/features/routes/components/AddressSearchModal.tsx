@@ -11,6 +11,7 @@ import {
   SafeAreaView,
   Platform,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useAppTheme } from "../../../theme";
 import { addressService, AddressSuggestion } from "../../../services/api/addresses";
@@ -30,6 +31,7 @@ export const AddressSearchModal: React.FC<AddressSearchModalProps> = ({
   initialQuery = "",
 }) => {
   const { colors, isDark } = useAppTheme();
+  const insets = useSafeAreaInsets();
   const [query, setQuery] = useState(initialQuery);
   const [recentSearches, setRecentSearches] = useState<StoredRecentSearch[]>([]);
   const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([]);
@@ -95,7 +97,7 @@ export const AddressSearchModal: React.FC<AddressSearchModalProps> = ({
         { backgroundColor: isDark ? colors.screenBackground : colors.screenBackground },
       ]}
     >
-      <View style={styles.container}>
+      <View style={[styles.container, { paddingTop: Math.max(insets.top, 16) + 8 }]}>
           {/* Barra Superior de Busca */}
           <View style={styles.searchBarRow}>
             <View
@@ -276,14 +278,16 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    // Para logo acima da BottomNavigation (~72px), deixando o botão de emergência sempre visível
-    bottom: 72,
+    width: "100%",
+    overflow: "hidden",
+    // Cobre toda a tela — a BottomNavigation é escondida externamente quando este modal está aberto
+    bottom: 0,
     zIndex: 50,
   },
   container: {
     flex: 1,
     paddingHorizontal: 16,
-    paddingTop: Platform.OS === "android" ? 16 : 8,
+    // paddingTop dinâmico aplicado inline via useSafeAreaInsets
   },
   searchBarRow: {
     flexDirection: "row",
