@@ -94,6 +94,82 @@ async def test_disconnected_legs_are_rejected():
 
 
 @pytest.mark.anyio
+async def test_duplicate_geometry_keeps_fastest_duration():
+    request = RouteCalculate(
+        origin={"latitude": 0, "longitude": 0},
+        destination={"latitude": 0, "longitude": 0.01},
+    )
+    data = response_for((0, 0), (0.01, 0), duration=200)
+    data["features"] += response_for((0, 0), (0.01, 0), duration=100)["features"]
+    client = AsyncMock(timeout_seconds=8)
+    client.alternatives.return_value = ORSResponse.model_validate(data)
+
+    result = await RouteService(client).calculate(request)
+
+    assert len(result.routes) == 1
+    assert result.routes[0].duration_s == 100
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("total_distance", [100000, 100001])
+async def test_composed_distance_limit(total_distance):
+    request = RouteCalculate(
+        origin={"latitude": 0, "longitude": 0},
+        stops=[{"latitude": 0, "longitude": 0.01}],
+        destination={"latitude": 0, "longitude": 0.02},
+    )
+    results = []
+    for start, end in [((0, 0), (0.01, 0)), ((0.01, 0), (0.02, 0))]:
+        data = response_for(start, end)
+        segment = data["features"][0]["properties"]["segments"][0]
+        segment["distance"] = total_distance / 2
+        segment["steps"][0]["distance"] = total_distance / 2
+        results.append(ORSResponse.model_validate(data))
+    client = AsyncMock(timeout_seconds=8)
+    client.alternatives.side_effect = results
+
+    if total_distance == 100000:
+        result = await RouteService(client).calculate(request)
+        assert result.routes[0].distance_m == total_distance
+    else:
+        with pytest.raises(ExternalServiceException) as error:
+            await RouteService(client).calculate(request)
+        assert str(error.value) == (
+            "O provedor não retornou um itinerário contínuo dentro dos limites."
+        )
+    assert client.alternatives.await_count == 2
+
+
+@pytest.mark.anyio
+async def test_combinations_and_repeated_calls_preserve_provider_steps():
+    request = RouteCalculate(
+        origin={"latitude": 0, "longitude": 0},
+        stops=[{"latitude": 0, "longitude": 0.01}],
+        destination={"latitude": 0, "longitude": 0.02},
+    )
+    data = response_for((0, 0), (0.01, 0))
+    data["features"] += response_for(
+        (0, 0), (0.01, 0), duration=200, middle=(0.005, 0.001)
+    )["features"]
+    results = [
+        ORSResponse.model_validate(data),
+        ORSResponse.model_validate(response_for((0.01, 0), (0.02, 0))),
+    ]
+    original = [result.model_dump() for result in results]
+    client = AsyncMock(timeout_seconds=8)
+    client.alternatives.side_effect = results * 2
+    service = RouteService(client)
+
+    for _ in range(2):
+        calculated = await service.calculate(request)
+        assert len(calculated.routes) == 2
+        assert [
+            route.legs[1].steps[0].way_points for route in calculated.routes
+        ] == [(1, 2), (2, 3)]
+        assert [result.model_dump() for result in results] == original
+
+
+@pytest.mark.anyio
 async def test_limit_expiration_and_distance_limit(monkeypatch):
     request = RouteCalculate(
         origin={"latitude": 0, "longitude": 0},

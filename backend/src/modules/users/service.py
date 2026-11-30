@@ -5,6 +5,7 @@ from uuid import UUID
 from sqlalchemy import func, literal, select, true, union_all
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.core.pagination import validate_pagination
 from src.core.exceptions import UnauthorizedException
 from src.core.security import decrypt_sensitive_field
 from src.modules.users.models import EmergencyContact, User
@@ -35,17 +36,10 @@ async def list_activity(
     session: AsyncSession, user_id: UUID, *, page: int = 1, page_size: int = 20
 ) -> tuple[list[dict], int]:
     """Atividades próprias visíveis; página e contagem no mesmo snapshot."""
-    from src.core.exceptions import BusinessRuleException
     from src.modules.comments.models import Comment
     from src.modules.reports.models import Report
 
-    if (
-        type(page) is not int
-        or type(page_size) is not int
-        or page < 1
-        or not 1 <= page_size <= 100
-    ):
-        raise BusinessRuleException("Paginação inválida.", code="VALIDATION_ERROR")
+    validate_pagination(page, page_size)
     activity = union_all(
         select(
             literal("report").label("type"),

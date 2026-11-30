@@ -5,7 +5,7 @@ from typing import Literal
 from uuid import UUID
 
 from pydantic import UUID4, BaseModel
-from src.modules.comments.schemas import PageMeta
+from src.core.pagination import PageMeta
 from src.modules.reports.models import ReportCategory
 from src.modules.risk_zones.service import RiskZone, ZoneIncident
 

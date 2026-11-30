@@ -10,7 +10,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.core.exceptions import UnauthorizedException
 from src.core.security import hash_password, verify_password
 from src.modules.auth.models import PasswordResetToken
-from src.modules.auth.service import request_password_reset, reset_password
+from src.modules.auth.service import (
+    request_password_reset,
+    reset_password,
+    send_password_reset_instructions,
+)
 from src.modules.users.models import User
 
 
@@ -21,6 +25,81 @@ async def test_unknown_email_does_not_create_reset_token():
     assert await request_password_reset(session, "unknown@example.com") is None
     session.add.assert_not_called()
     session.commit.assert_not_awaited()
+
+
+@pytest.mark.anyio
+async def test_unknown_email_does_not_send_instructions():
+    session = AsyncMock(spec=AsyncSession)
+    session.scalar.return_value = None
+    sender = AsyncMock()
+    assert await send_password_reset_instructions(
+        session, "unknown@example.com", send_email=sender
+    ) is None
+    sender.assert_not_awaited()
+    session.add.assert_not_called()
+    session.commit.assert_not_awaited()
+
+
+@pytest.mark.anyio
+async def test_instructions_send_token_only_after_commit():
+    session = AsyncMock(spec=AsyncSession)
+    session.scalar.return_value = User(id=uuid4())
+
+    async def send(*, recipient, token):
+        session.commit.assert_awaited_once()
+        assert recipient == "fixture@example.com"
+        stored = session.add.call_args.args[0]
+        assert stored.token_hash == hashlib.sha256(token.encode()).hexdigest()
+        assert stored.token_hash != token
+
+    sender = AsyncMock(side_effect=send)
+    assert await send_password_reset_instructions(
+        session, "fixture@example.com", send_email=sender
+    ) is None
+    sender.assert_awaited_once()
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("failure", [OSError, RuntimeError, ValueError])
+async def test_delivery_failure_keeps_sensitive_values_out_of_logs(failure, caplog):
+    session = AsyncMock(spec=AsyncSession)
+    session.scalar.return_value = User(id=uuid4())
+    email = "private@example.com"
+    sender = AsyncMock(side_effect=failure("private@example.com confidential-token"))
+    assert await send_password_reset_instructions(
+        session, email, send_email=sender
+    ) is None
+    session.commit.assert_awaited_once()
+    sender.assert_awaited_once()
+    assert "Falha no envio do e-mail de recuperação de senha." in caplog.text
+    assert email not in caplog.text
+    assert "confidential-token" not in caplog.text
+    assert sender.await_args.kwargs["token"] not in caplog.text
+
+
+@pytest.mark.anyio
+async def test_persistence_failure_does_not_send_or_hide_error():
+    session = AsyncMock(spec=AsyncSession)
+    session.scalar.return_value = User(id=uuid4())
+    session.commit.side_effect = RuntimeError("database failure")
+    sender = AsyncMock()
+    with pytest.raises(RuntimeError, match="database failure"):
+        await send_password_reset_instructions(
+            session, "fixture@example.com", send_email=sender
+        )
+    sender.assert_not_awaited()
+
+
+@pytest.mark.anyio
+async def test_unexpected_sender_error_is_not_suppressed():
+    session = AsyncMock(spec=AsyncSession)
+    session.scalar.return_value = User(id=uuid4())
+    sender = AsyncMock(side_effect=TypeError("unexpected"))
+    with pytest.raises(TypeError, match="unexpected"):
+        await send_password_reset_instructions(
+            session, "fixture@example.com", send_email=sender
+        )
+    session.commit.assert_awaited_once()
 
 
 @pytest.mark.anyio

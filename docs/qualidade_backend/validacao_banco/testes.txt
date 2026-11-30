@@ -1,0 +1,103 @@
+/tmp/protegela-quality-venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+........................................................................ [ 10%]
+........................................................................ [ 21%]
+........................................................................ [ 32%]
+........................................................................ [ 43%]
+........................................................................ [ 54%]
+........................................................................ [ 65%]
+........................................................................ [ 75%]
+........................................................................ [ 86%]
+........................................................................ [ 97%]
+................                                                         [100%]
+=============================== warnings summary ===============================
+tests/integration/test_route_endpoints.py:147
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/tests/integration/test_route_endpoints.py:147: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    BusinessRuleException("Sem caminho", code="ROUTE_NOT_FOUND"),
+
+tests/integration/test_activity.py: 2 warnings
+tests/integration/test_address_endpoints.py: 6 warnings
+tests/integration/test_auth_password_reset.py: 2 warnings
+tests/integration/test_auth_register.py: 4 warnings
+tests/integration/test_comments.py: 11 warnings
+tests/integration/test_history_endpoints.py: 7 warnings
+tests/integration/test_report_endpoint.py: 44 warnings
+tests/integration/test_risk_zone_endpoints.py: 1 warning
+tests/integration/test_route_endpoints.py: 8 warnings
+tests/integration/test_safety_guides.py: 4 warnings
+tests/integration/test_support_locations.py: 4 warnings
+  /tmp/protegela-quality-venv/lib/python3.12/site-packages/starlette/_exception_handler.py:59: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    response = await handler(conn, exc)  # type: ignore[arg-type]
+
+tests/integration/test_activity.py: 1 warning
+tests/integration/test_report_creation.py: 1 warning
+tests/unit/test_report_interactions.py: 2 warnings
+tests/unit/test_report_service.py: 42 warnings
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/reports/service.py:389: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    raise BusinessRuleException(
+
+tests/integration/test_auth_password_reset.py::test_invalid_reset_payload_does_not_write[body2-PASSWORD_MISSING_UPPERCASE]
+tests/unit/test_password_policy.py::test_password_missing_uppercase_raises_exception
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/src/core/security.py:40: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    raise BusinessRuleException(
+
+tests/integration/test_auth_register.py::test_register_weak_password_returns_422
+tests/unit/test_password_policy.py::test_password_too_short_raises_exception
+tests/unit/test_register_service.py::test_register_user_rejects_weak_password_before_querying_db
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/src/core/security.py:35: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    raise BusinessRuleException(
+
+tests/integration/test_risk_zone_endpoints.py: 1 warning
+tests/unit/test_risk_zone_queries.py: 11 warnings
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/risk_zones/service.py:381: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    raise BusinessRuleException(
+
+tests/unit/test_activity_service.py: 4 warnings
+tests/unit/test_comment_service.py: 4 warnings
+tests/unit/test_history_service.py: 1 warning
+tests/unit/test_pagination.py: 32 warnings
+tests/unit/test_risk_zone_queries.py: 1 warning
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/src/core/pagination.py:21: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    raise BusinessRuleException("Paginação inválida.", code="VALIDATION_ERROR")
+
+tests/unit/test_comment_service.py::test_invalid_text[]
+tests/unit/test_comment_service.py::test_invalid_text[ \n\t]
+tests/unit/test_comment_service.py::test_invalid_text[value2]
+tests/unit/test_comment_service.py::test_invalid_text[None]
+tests/unit/test_comment_service.py::test_invalid_text[1]
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/comments/service.py:23: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    raise BusinessRuleException(
+
+tests/unit/test_password_policy.py::test_password_missing_lowercase_raises_exception
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/src/core/security.py:45: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    raise BusinessRuleException(
+
+tests/unit/test_password_policy.py::test_password_missing_digit_raises_exception
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/src/core/security.py:50: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    raise BusinessRuleException(
+
+tests/unit/test_password_policy.py::test_password_missing_special_char_raises_exception
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/src/core/security.py:55: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    raise BusinessRuleException(
+
+tests/unit/test_risk_zone_queries.py::test_zone_limit_and_geometry_intersection
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/risk_zones/service.py:344: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    raise BusinessRuleException(
+
+tests/unit/test_route_calculation.py::test_limit_expiration_and_distance_limit
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/routes/service.py:135: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    raise BusinessRuleException(
+
+tests/unit/test_route_calculation.py::test_provider_contract[no_route]
+tests/unit/test_route_calculation.py::test_provider_contract[no_point]
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/routes/clients.py:113: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    raise BusinessRuleException(
+
+tests/unit/test_route_calculation.py::test_failure_on_second_leg_returns_no_partial_itinerary
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/tests/unit/test_route_calculation.py:334: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    BusinessRuleException("Sem caminho", code="ROUTE_NOT_FOUND"),
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+664 passed, 212 warnings in 68.68s (0:01:08)

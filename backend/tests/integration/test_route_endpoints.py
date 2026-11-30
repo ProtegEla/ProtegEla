@@ -5,6 +5,7 @@ from src.core.exceptions import BusinessRuleException, ExternalServiceException
 from src.main import app
 from src.modules.routes.clients import ORSResponse
 from src.modules.routes.router import get_risk_evaluator, get_route_service
+from src.modules.routes.schemas import RouteRisk
 from src.modules.routes.service import RouteService
 
 PAYLOAD = {
@@ -75,6 +76,47 @@ async def test_public_calculation_and_rate_limit(async_client, route_provider):
 
 @pytest.mark.anyio
 @pytest.mark.parametrize(
+    "risks,status",
+    [
+        ([RouteRisk(status="no_mapped_data")] * 2, "no_mapped_data"),
+        (
+            [RouteRisk(status="evaluated", exposure_score=10), RouteRisk()],
+            "risk_unavailable",
+        ),
+    ],
+)
+async def test_incomplete_risk_does_not_recommend_an_alternative(
+    async_client, route_provider, risks, status
+):
+    data = route_provider.alternatives.return_value.model_dump()
+    alternative = route_provider.alternatives.return_value.features[0].model_dump()
+    alternative["geometry"]["coordinates"].insert(1, (-46.595, -23.501))
+    segment = alternative["properties"]["segments"][0]
+    segment["duration"] = 800
+    segment["steps"][0].update(duration=800, way_points=(0, 2))
+    data["features"].append(alternative)
+    route_provider.alternatives.return_value = ORSResponse.model_validate(data)
+    evaluator = AsyncMock()
+    evaluator.evaluate.return_value = risks
+    app.dependency_overrides[get_risk_evaluator] = lambda: evaluator
+
+    response = await async_client.post("/api/v1/routes/calculate", json=PAYLOAD)
+
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    result = response.json()["data"]
+    assert len(result["routes"]) == 2
+    assert result["comparison"] == {
+        "fastest_route_id": result["routes"][0]["id"],
+        "lower_risk_route_id": None,
+        "extra_duration_percent": None,
+        "exceeds_30_percent": None,
+        "status": status,
+    }
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
     "update",
     [
         {"origin": {"latitude": 91, "longitude": 0}},
@@ -113,6 +155,31 @@ async def test_error_envelopes(async_client, route_provider, error, code, status
     response = await async_client.post("/api/v1/routes/calculate", json=PAYLOAD)
     assert response.status_code == status
     assert response.json()["error"]["code"] == code
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("distance,status", [(100000, 200), (100001, 503)])
+async def test_walking_distance_limit_response(
+    async_client, route_provider, distance, status
+):
+    data = route_provider.alternatives.return_value.model_dump()
+    segment = data["features"][0]["properties"]["segments"][0]
+    segment["distance"] = distance
+    segment["steps"][0]["distance"] = distance
+    route_provider.alternatives.return_value = ORSResponse.model_validate(data)
+
+    response = await async_client.post("/api/v1/routes/calculate", json=PAYLOAD)
+
+    assert response.status_code == status
+    if status == 200:
+        assert response.headers["cache-control"] == "no-store"
+        assert response.json()["data"]["routes"][0]["distance_m"] == distance
+    else:
+        error = response.json()["error"]
+        assert error["code"] == "EXTERNAL_SERVICE_UNAVAILABLE"
+        assert error["message"] == (
+            "O provedor não retornou um itinerário contínuo dentro dos limites."
+        )
 
 
 @pytest.mark.anyio

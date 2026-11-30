@@ -4,6 +4,7 @@ import pytest
 from httpx import AsyncClient
 
 from src.main import app
+from src.core.exceptions import ExternalServiceException
 from src.modules.support_locations.router import get_support_location_service
 from src.modules.support_locations.schemas import SupportLocationWithDistance
 from src.modules.support_locations.service import SupportLocationService
@@ -12,7 +13,7 @@ from src.modules.support_locations.service import SupportLocationService
 @pytest.fixture
 def route_service():
     service = AsyncMock(spec=SupportLocationService)
-    service.find_nearest_police_stations.return_value = [
+    service.find_nearby_police_stations.return_value = [
         SupportLocationWithDistance(
             id="node/123",
             name="Delegacia Central",
@@ -58,7 +59,7 @@ async def test_nearby_endpoint_returns_support_locations(
             }
         ]
     }
-    route_service.find_nearest_police_stations.assert_awaited_once_with(
+    route_service.find_nearby_police_stations.assert_awaited_once_with(
         latitude=-23.55,
         longitude=-46.63,
     )
@@ -86,4 +87,17 @@ async def test_nearby_endpoint_rejects_invalid_coordinates(
 
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
-    route_service.find_nearest_police_stations.assert_not_awaited()
+    route_service.find_nearby_police_stations.assert_not_awaited()
+
+
+@pytest.mark.anyio
+async def test_nearby_endpoint_preserves_external_failure(async_client, route_service):
+    route_service.find_nearby_police_stations.side_effect = ExternalServiceException()
+
+    response = await async_client.get(
+        "/api/v1/support-locations/nearby",
+        params={"latitude": -23.55, "longitude": -46.63},
+    )
+
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "EXTERNAL_SERVICE_UNAVAILABLE"

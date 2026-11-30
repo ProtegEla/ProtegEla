@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.core.database import get_db_session
 from src.modules.auth.dependencies import get_current_author
-from src.modules.comments.schemas import PageMeta
+from src.core.pagination import PageMeta
 from src.modules.users.schemas import ActivityPage
 from src.modules.users.service import list_activity
 

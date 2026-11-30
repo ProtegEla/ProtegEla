@@ -1,0 +1,4739 @@
+{
+  "production": {
+    "summary": {
+      "files": 77,
+      "physical_lines": 5019,
+      "classes": 123,
+      "functions": 212,
+      "functions_over_50_lines": 6,
+      "functions_over_100_lines": 0
+    },
+    "files": [
+      {
+        "path": "backend/src/__init__.py",
+        "physical_lines": 1,
+        "classes": 0,
+        "functions": []
+      },
+      {
+        "path": "backend/src/api/__init__.py",
+        "physical_lines": 1,
+        "classes": 0,
+        "functions": []
+      },
+      {
+        "path": "backend/src/api/v1/__init__.py",
+        "physical_lines": 1,
+        "classes": 0,
+        "functions": []
+      },
+      {
+        "path": "backend/src/api/v1/api_router.py",
+        "physical_lines": 41,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "health_check",
+            "line": 20,
+            "physical_lines": 7,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/src/core/__init__.py",
+        "physical_lines": 1,
+        "classes": 0,
+        "functions": []
+      },
+      {
+        "path": "backend/src/core/config.py",
+        "physical_lines": 97,
+        "classes": 1,
+        "functions": [
+          {
+            "name": "Settings.validate_encryption_key",
+            "line": 48,
+            "physical_lines": 8,
+            "parameters": 2
+          },
+          {
+            "name": "Settings.validate_lookup_key",
+            "line": 59,
+            "physical_lines": 4,
+            "parameters": 2
+          },
+          {
+            "name": "Settings.cors_origins",
+            "line": 83,
+            "physical_lines": 2,
+            "parameters": 1
+          }
+        ]
+      },
+      {
+        "path": "backend/src/core/database.py",
+        "physical_lines": 34,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "get_db_session",
+            "line": 28,
+            "physical_lines": 7,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/src/core/exceptions.py",
+        "physical_lines": 132,
+        "classes": 6,
+        "functions": [
+          {
+            "name": "AppException.__init__",
+            "line": 11,
+            "physical_lines": 12,
+            "parameters": 5
+          },
+          {
+            "name": "EntityNotFoundException.__init__",
+            "line": 26,
+            "physical_lines": 7,
+            "parameters": 3
+          },
+          {
+            "name": "BusinessRuleException.__init__",
+            "line": 36,
+            "physical_lines": 7,
+            "parameters": 4
+          },
+          {
+            "name": "UnauthorizedException.__init__",
+            "line": 46,
+            "physical_lines": 6,
+            "parameters": 2
+          },
+          {
+            "name": "ForbiddenException.__init__",
+            "line": 55,
+            "physical_lines": 6,
+            "parameters": 2
+          },
+          {
+            "name": "ExternalServiceException.__init__",
+            "line": 64,
+            "physical_lines": 6,
+            "parameters": 2
+          },
+          {
+            "name": "_format_error_response",
+            "line": 72,
+            "physical_lines": 10,
+            "parameters": 4
+          },
+          {
+            "name": "setup_exception_handlers",
+            "line": 84,
+            "physical_lines": 49,
+            "parameters": 1
+          },
+          {
+            "name": "setup_exception_handlers.app_exception_handler",
+            "line": 88,
+            "physical_lines": 10,
+            "parameters": 2
+          },
+          {
+            "name": "setup_exception_handlers.validation_exception_handler",
+            "line": 100,
+            "physical_lines": 21,
+            "parameters": 2
+          },
+          {
+            "name": "setup_exception_handlers.unhandled_exception_handler",
+            "line": 123,
+            "physical_lines": 10,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/src/core/pagination.py",
+        "physical_lines": 21,
+        "classes": 1,
+        "functions": [
+          {
+            "name": "validate_pagination",
+            "line": 14,
+            "physical_lines": 8,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/src/core/security.py",
+        "physical_lines": 123,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "get_fernet",
+            "line": 21,
+            "physical_lines": 5,
+            "parameters": 0
+          },
+          {
+            "name": "validate_password_strength",
+            "line": 28,
+            "physical_lines": 31,
+            "parameters": 1
+          },
+          {
+            "name": "hash_password",
+            "line": 61,
+            "physical_lines": 3,
+            "parameters": 1
+          },
+          {
+            "name": "verify_password",
+            "line": 66,
+            "physical_lines": 3,
+            "parameters": 2
+          },
+          {
+            "name": "create_access_token",
+            "line": 71,
+            "physical_lines": 13,
+            "parameters": 2
+          },
+          {
+            "name": "create_refresh_token",
+            "line": 86,
+            "physical_lines": 11,
+            "parameters": 1
+          },
+          {
+            "name": "decode_token",
+            "line": 99,
+            "physical_lines": 7,
+            "parameters": 1
+          },
+          {
+            "name": "encrypt_sensitive_field",
+            "line": 108,
+            "physical_lines": 4,
+            "parameters": 1
+          },
+          {
+            "name": "decrypt_sensitive_field",
+            "line": 114,
+            "physical_lines": 4,
+            "parameters": 1
+          },
+          {
+            "name": "compute_lookup_hash",
+            "line": 120,
+            "physical_lines": 4,
+            "parameters": 1
+          }
+        ]
+      },
+      {
+        "path": "backend/src/main.py",
+        "physical_lines": 57,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "lifespan",
+            "line": 11,
+            "physical_lines": 4,
+            "parameters": 1
+          },
+          {
+            "name": "create_application",
+            "line": 18,
+            "physical_lines": 37,
+            "parameters": 0
+          },
+          {
+            "name": "create_application.root",
+            "line": 46,
+            "physical_lines": 7,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/__init__.py",
+        "physical_lines": 1,
+        "classes": 0,
+        "functions": []
+      },
+      {
+        "path": "backend/src/modules/addresses/__init__.py",
+        "physical_lines": 0,
+        "classes": 0,
+        "functions": []
+      },
+      {
+        "path": "backend/src/modules/addresses/clients.py",
+        "physical_lines": 65,
+        "classes": 5,
+        "functions": [
+          {
+            "name": "OpenRouteServiceGeocodingClient.__init__",
+            "line": 30,
+            "physical_lines": 4,
+            "parameters": 4
+          },
+          {
+            "name": "OpenRouteServiceGeocodingClient.autocomplete",
+            "line": 35,
+            "physical_lines": 31,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/addresses/router.py",
+        "physical_lines": 34,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "get_address_service",
+            "line": 22,
+            "physical_lines": 2,
+            "parameters": 0
+          },
+          {
+            "name": "get_address_suggestions",
+            "line": 27,
+            "physical_lines": 8,
+            "parameters": 4
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/addresses/schemas.py",
+        "physical_lines": 18,
+        "classes": 2,
+        "functions": []
+      },
+      {
+        "path": "backend/src/modules/addresses/service.py",
+        "physical_lines": 37,
+        "classes": 1,
+        "functions": [
+          {
+            "name": "AddressService.__init__",
+            "line": 10,
+            "physical_lines": 6,
+            "parameters": 3
+          },
+          {
+            "name": "AddressService.suggest",
+            "line": 17,
+            "physical_lines": 21,
+            "parameters": 3
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/auth/__init__.py",
+        "physical_lines": 0,
+        "classes": 0,
+        "functions": []
+      },
+      {
+        "path": "backend/src/modules/auth/dependencies.py",
+        "physical_lines": 26,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "get_current_author",
+            "line": 18,
+            "physical_lines": 9,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/auth/email.py",
+        "physical_lines": 44,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "_send_password_reset_email",
+            "line": 10,
+            "physical_lines": 31,
+            "parameters": 2
+          },
+          {
+            "name": "send_password_reset_email",
+            "line": 43,
+            "physical_lines": 2,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/auth/models.py",
+        "physical_lines": 51,
+        "classes": 2,
+        "functions": [
+          {
+            "name": "utc_now",
+            "line": 14,
+            "physical_lines": 2,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/auth/router.py",
+        "physical_lines": 97,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "auth_status",
+            "line": 23,
+            "physical_lines": 3,
+            "parameters": 0
+          },
+          {
+            "name": "register",
+            "line": 28,
+            "physical_lines": 4,
+            "parameters": 2
+          },
+          {
+            "name": "login",
+            "line": 38,
+            "physical_lines": 17,
+            "parameters": 3
+          },
+          {
+            "name": "forgot_password",
+            "line": 60,
+            "physical_lines": 18,
+            "parameters": 2
+          },
+          {
+            "name": "reset_password_endpoint",
+            "line": 83,
+            "physical_lines": 15,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/auth/schemas.py",
+        "physical_lines": 85,
+        "classes": 7,
+        "functions": [
+          {
+            "name": "_normalize_email",
+            "line": 13,
+            "physical_lines": 5,
+            "parameters": 1
+          },
+          {
+            "name": "ForgotPasswordRequest.validate_email",
+            "line": 36,
+            "physical_lines": 2,
+            "parameters": 2
+          },
+          {
+            "name": "EmergencyContactIn.validate_phone",
+            "line": 52,
+            "physical_lines": 7,
+            "parameters": 2
+          },
+          {
+            "name": "RegisterRequest.validate_email",
+            "line": 69,
+            "physical_lines": 2,
+            "parameters": 2
+          },
+          {
+            "name": "RegisterRequest.validate_single_primary",
+            "line": 74,
+            "physical_lines": 6,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/auth/service.py",
+        "physical_lines": 338,
+        "classes": 2,
+        "functions": [
+          {
+            "name": "EmailAlreadyRegisteredException.__init__",
+            "line": 36,
+            "physical_lines": 6,
+            "parameters": 1
+          },
+          {
+            "name": "RateLimitExceededException.__init__",
+            "line": 45,
+            "physical_lines": 6,
+            "parameters": 1
+          },
+          {
+            "name": "register_user",
+            "line": 53,
+            "physical_lines": 44,
+            "parameters": 5
+          },
+          {
+            "name": "authenticate_credentials",
+            "line": 99,
+            "physical_lines": 15,
+            "parameters": 3
+          },
+          {
+            "name": "login_user",
+            "line": 116,
+            "physical_lines": 19,
+            "parameters": 3
+          },
+          {
+            "name": "login_with_rate_limit",
+            "line": 142,
+            "physical_lines": 66,
+            "parameters": 4
+          },
+          {
+            "name": "validate_access_token_subject",
+            "line": 210,
+            "physical_lines": 19,
+            "parameters": 1
+          },
+          {
+            "name": "request_password_reset",
+            "line": 230,
+            "physical_lines": 42,
+            "parameters": 2
+          },
+          {
+            "name": "send_password_reset_instructions",
+            "line": 273,
+            "physical_lines": 13,
+            "parameters": 3
+          },
+          {
+            "name": "reset_password",
+            "line": 288,
+            "physical_lines": 51,
+            "parameters": 3
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/comments/__init__.py",
+        "physical_lines": 0,
+        "classes": 0,
+        "functions": []
+      },
+      {
+        "path": "backend/src/modules/comments/models.py",
+        "physical_lines": 73,
+        "classes": 1,
+        "functions": []
+      },
+      {
+        "path": "backend/src/modules/comments/router.py",
+        "physical_lines": 106,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "get_comment_service",
+            "line": 25,
+            "physical_lines": 4,
+            "parameters": 1
+          },
+          {
+            "name": "comments_status",
+            "line": 32,
+            "physical_lines": 2,
+            "parameters": 0
+          },
+          {
+            "name": "list_comments",
+            "line": 37,
+            "physical_lines": 11,
+            "parameters": 4
+          },
+          {
+            "name": "create_comment",
+            "line": 55,
+            "physical_lines": 10,
+            "parameters": 4
+          },
+          {
+            "name": "edit_comment",
+            "line": 70,
+            "physical_lines": 11,
+            "parameters": 5
+          },
+          {
+            "name": "delete_comment",
+            "line": 86,
+            "physical_lines": 8,
+            "parameters": 4
+          },
+          {
+            "name": "get_comment",
+            "line": 99,
+            "physical_lines": 8,
+            "parameters": 3
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/comments/schemas.py",
+        "physical_lines": 55,
+        "classes": 5,
+        "functions": [
+          {
+            "name": "CommentEdit.trim_text",
+            "line": 25,
+            "physical_lines": 2,
+            "parameters": 2
+          },
+          {
+            "name": "CommentRead.utc_datetime",
+            "line": 45,
+            "physical_lines": 2,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/comments/service.py",
+        "physical_lines": 191,
+        "classes": 2,
+        "functions": [
+          {
+            "name": "normalize_text",
+            "line": 21,
+            "physical_lines": 8,
+            "parameters": 1
+          },
+          {
+            "name": "CommentService.__init__",
+            "line": 44,
+            "physical_lines": 3,
+            "parameters": 2
+          },
+          {
+            "name": "CommentService._projection",
+            "line": 48,
+            "physical_lines": 11,
+            "parameters": 1
+          },
+          {
+            "name": "CommentService._details",
+            "line": 60,
+            "physical_lines": 5,
+            "parameters": 2
+          },
+          {
+            "name": "CommentService.get",
+            "line": 66,
+            "physical_lines": 13,
+            "parameters": 3
+          },
+          {
+            "name": "CommentService.list",
+            "line": 80,
+            "physical_lines": 30,
+            "parameters": 4
+          },
+          {
+            "name": "CommentService.create",
+            "line": 111,
+            "physical_lines": 32,
+            "parameters": 5
+          },
+          {
+            "name": "CommentService._owned",
+            "line": 144,
+            "physical_lines": 18,
+            "parameters": 4
+          },
+          {
+            "name": "CommentService.edit",
+            "line": 163,
+            "physical_lines": 15,
+            "parameters": 5
+          },
+          {
+            "name": "CommentService.delete",
+            "line": 179,
+            "physical_lines": 13,
+            "parameters": 4
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/emergency/__init__.py",
+        "physical_lines": 0,
+        "classes": 0,
+        "functions": []
+      },
+      {
+        "path": "backend/src/modules/emergency/models.py",
+        "physical_lines": 7,
+        "classes": 0,
+        "functions": []
+      },
+      {
+        "path": "backend/src/modules/emergency/router.py",
+        "physical_lines": 63,
+        "classes": 4,
+        "functions": [
+          {
+            "name": "emergency_status",
+            "line": 35,
+            "physical_lines": 3,
+            "parameters": 0
+          },
+          {
+            "name": "get_call_target",
+            "line": 45,
+            "physical_lines": 8,
+            "parameters": 3
+          },
+          {
+            "name": "get_useful_numbers",
+            "line": 60,
+            "physical_lines": 4,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/emergency/service.py",
+        "physical_lines": 47,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "resolve_call_target",
+            "line": 12,
+            "physical_lines": 4,
+            "parameters": 2
+          },
+          {
+            "name": "list_useful_numbers",
+            "line": 18,
+            "physical_lines": 30,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/history/__init__.py",
+        "physical_lines": 0,
+        "classes": 0,
+        "functions": []
+      },
+      {
+        "path": "backend/src/modules/history/cleanup.py",
+        "physical_lines": 19,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "main",
+            "line": 9,
+            "physical_lines": 7,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/history/models.py",
+        "physical_lines": 35,
+        "classes": 1,
+        "functions": []
+      },
+      {
+        "path": "backend/src/modules/history/router.py",
+        "physical_lines": 83,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "private_response",
+            "line": 21,
+            "physical_lines": 2,
+            "parameters": 1
+          },
+          {
+            "name": "get_history_service",
+            "line": 25,
+            "physical_lines": 4,
+            "parameters": 1
+          },
+          {
+            "name": "create_search",
+            "line": 43,
+            "physical_lines": 2,
+            "parameters": 3
+          },
+          {
+            "name": "create_route",
+            "line": 50,
+            "physical_lines": 2,
+            "parameters": 3
+          },
+          {
+            "name": "list_searches",
+            "line": 55,
+            "physical_lines": 7,
+            "parameters": 4
+          },
+          {
+            "name": "list_routes",
+            "line": 65,
+            "physical_lines": 7,
+            "parameters": 4
+          },
+          {
+            "name": "clear_searches",
+            "line": 75,
+            "physical_lines": 3,
+            "parameters": 2
+          },
+          {
+            "name": "clear_routes",
+            "line": 81,
+            "physical_lines": 3,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/history/schemas.py",
+        "physical_lines": 63,
+        "classes": 7,
+        "functions": [
+          {
+            "name": "HistoryIdentity.utc_time",
+            "line": 42,
+            "physical_lines": 2,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/history/service.py",
+        "physical_lines": 133,
+        "classes": 1,
+        "functions": [
+          {
+            "name": "read_entry",
+            "line": 28,
+            "physical_lines": 7,
+            "parameters": 1
+          },
+          {
+            "name": "purge_expired",
+            "line": 37,
+            "physical_lines": 7,
+            "parameters": 1
+          },
+          {
+            "name": "HistoryService.__init__",
+            "line": 47,
+            "physical_lines": 2,
+            "parameters": 2
+          },
+          {
+            "name": "HistoryService._prepare",
+            "line": 50,
+            "physical_lines": 19,
+            "parameters": 3
+          },
+          {
+            "name": "HistoryService.create",
+            "line": 70,
+            "physical_lines": 25,
+            "parameters": 3
+          },
+          {
+            "name": "HistoryService.list",
+            "line": 96,
+            "physical_lines": 25,
+            "parameters": 5
+          },
+          {
+            "name": "HistoryService.clear",
+            "line": 122,
+            "physical_lines": 12,
+            "parameters": 3
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/notifications/__init__.py",
+        "physical_lines": 0,
+        "classes": 0,
+        "functions": []
+      },
+      {
+        "path": "backend/src/modules/notifications/models.py",
+        "physical_lines": 6,
+        "classes": 0,
+        "functions": []
+      },
+      {
+        "path": "backend/src/modules/notifications/router.py",
+        "physical_lines": 9,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "notifications_status",
+            "line": 7,
+            "physical_lines": 3,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/notifications/service.py",
+        "physical_lines": 7,
+        "classes": 0,
+        "functions": []
+      },
+      {
+        "path": "backend/src/modules/reports/__init__.py",
+        "physical_lines": 0,
+        "classes": 0,
+        "functions": []
+      },
+      {
+        "path": "backend/src/modules/reports/models.py",
+        "physical_lines": 155,
+        "classes": 5,
+        "functions": []
+      },
+      {
+        "path": "backend/src/modules/reports/router.py",
+        "physical_lines": 142,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "get_report_service",
+            "line": 27,
+            "physical_lines": 4,
+            "parameters": 1
+          },
+          {
+            "name": "create_report",
+            "line": 44,
+            "physical_lines": 10,
+            "parameters": 4
+          },
+          {
+            "name": "reports_status",
+            "line": 57,
+            "physical_lines": 3,
+            "parameters": 0
+          },
+          {
+            "name": "get_report_details",
+            "line": 72,
+            "physical_lines": 6,
+            "parameters": 2
+          },
+          {
+            "name": "confirm_report",
+            "line": 96,
+            "physical_lines": 8,
+            "parameters": 4
+          },
+          {
+            "name": "report_abuse",
+            "line": 112,
+            "physical_lines": 8,
+            "parameters": 4
+          },
+          {
+            "name": "edit_report",
+            "line": 123,
+            "physical_lines": 10,
+            "parameters": 4
+          },
+          {
+            "name": "delete_report",
+            "line": 136,
+            "physical_lines": 7,
+            "parameters": 3
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/reports/schemas.py",
+        "physical_lines": 168,
+        "classes": 11,
+        "functions": [
+          {
+            "name": "ReportLocation.normalize_reference",
+            "line": 34,
+            "physical_lines": 2,
+            "parameters": 2
+          },
+          {
+            "name": "ReportCreate.normalize_description",
+            "line": 51,
+            "physical_lines": 2,
+            "parameters": 2
+          },
+          {
+            "name": "ReportCreate.parse_incident_date",
+            "line": 56,
+            "physical_lines": 6,
+            "parameters": 2
+          },
+          {
+            "name": "ReportCreate.parse_incident_time",
+            "line": 65,
+            "physical_lines": 6,
+            "parameters": 2
+          },
+          {
+            "name": "ReportCreate.to_service_data",
+            "line": 72,
+            "physical_lines": 12,
+            "parameters": 1
+          },
+          {
+            "name": "ReportRead.serialize_time",
+            "line": 91,
+            "physical_lines": 2,
+            "parameters": 2
+          },
+          {
+            "name": "ReportRead.serialize_created_at",
+            "line": 95,
+            "physical_lines": 2,
+            "parameters": 2
+          },
+          {
+            "name": "ReportRead.from_report",
+            "line": 99,
+            "physical_lines": 17,
+            "parameters": 2
+          },
+          {
+            "name": "ReportDetailData.from_details",
+            "line": 126,
+            "physical_lines": 17,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/reports/service.py",
+        "physical_lines": 393,
+        "classes": 3,
+        "functions": [
+          {
+            "name": "sao_paulo_today",
+            "line": 63,
+            "physical_lines": 2,
+            "parameters": 0
+          },
+          {
+            "name": "ReportService.__init__",
+            "line": 76,
+            "physical_lines": 5,
+            "parameters": 3
+          },
+          {
+            "name": "ReportService.get_details",
+            "line": 82,
+            "physical_lines": 47,
+            "parameters": 2
+          },
+          {
+            "name": "ReportService.require_visible",
+            "line": 130,
+            "physical_lines": 14,
+            "parameters": 3
+          },
+          {
+            "name": "ReportService._owned",
+            "line": 145,
+            "physical_lines": 5,
+            "parameters": 3
+          },
+          {
+            "name": "ReportService.edit",
+            "line": 151,
+            "physical_lines": 23,
+            "parameters": 4
+          },
+          {
+            "name": "ReportService.delete",
+            "line": 175,
+            "physical_lines": 18,
+            "parameters": 3
+          },
+          {
+            "name": "ReportService.confirm",
+            "line": 194,
+            "physical_lines": 4,
+            "parameters": 3
+          },
+          {
+            "name": "ReportService.report_abuse",
+            "line": 199,
+            "physical_lines": 4,
+            "parameters": 3
+          },
+          {
+            "name": "ReportService._register_interaction",
+            "line": 204,
+            "physical_lines": 54,
+            "parameters": 4
+          },
+          {
+            "name": "ReportService.create",
+            "line": 259,
+            "physical_lines": 49,
+            "parameters": 4
+          },
+          {
+            "name": "ReportService._validate",
+            "line": 309,
+            "physical_lines": 17,
+            "parameters": 2
+          },
+          {
+            "name": "ReportService._prepare_data",
+            "line": 327,
+            "physical_lines": 8,
+            "parameters": 2
+          },
+          {
+            "name": "ReportService._validate_coordinates",
+            "line": 336,
+            "physical_lines": 12,
+            "parameters": 2
+          },
+          {
+            "name": "ReportService._validate_incident_time",
+            "line": 349,
+            "physical_lines": 21,
+            "parameters": 3
+          },
+          {
+            "name": "ReportService._normalize_text",
+            "line": 372,
+            "physical_lines": 9,
+            "parameters": 3
+          },
+          {
+            "name": "ReportService._validate_uuid",
+            "line": 383,
+            "physical_lines": 3,
+            "parameters": 2
+          },
+          {
+            "name": "ReportService._invalid",
+            "line": 388,
+            "physical_lines": 6,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/risk_zones/__init__.py",
+        "physical_lines": 0,
+        "classes": 0,
+        "functions": []
+      },
+      {
+        "path": "backend/src/modules/risk_zones/import_ssp.py",
+        "physical_lines": 47,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "run",
+            "line": 12,
+            "physical_lines": 16,
+            "parameters": 1
+          },
+          {
+            "name": "main",
+            "line": 30,
+            "physical_lines": 14,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/risk_zones/models.py",
+        "physical_lines": 53,
+        "classes": 1,
+        "functions": []
+      },
+      {
+        "path": "backend/src/modules/risk_zones/router.py",
+        "physical_lines": 55,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "risk_zones_status",
+            "line": 21,
+            "physical_lines": 3,
+            "parameters": 0
+          },
+          {
+            "name": "get_risk_zone_service",
+            "line": 26,
+            "physical_lines": 4,
+            "parameters": 1
+          },
+          {
+            "name": "list_zones",
+            "line": 33,
+            "physical_lines": 9,
+            "parameters": 2
+          },
+          {
+            "name": "list_zone_incidents",
+            "line": 45,
+            "physical_lines": 11,
+            "parameters": 4
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/risk_zones/schemas.py",
+        "physical_lines": 88,
+        "classes": 10,
+        "functions": [
+          {
+            "name": "ZoneFeature.from_zone",
+            "line": 42,
+            "physical_lines": 11,
+            "parameters": 2
+          },
+          {
+            "name": "IncidentRead.from_incident",
+            "line": 79,
+            "physical_lines": 5,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/risk_zones/service.py",
+        "physical_lines": 544,
+        "classes": 5,
+        "functions": [
+          {
+            "name": "normalized",
+            "line": 35,
+            "physical_lines": 8,
+            "parameters": 1
+          },
+          {
+            "name": "_validate_boundary",
+            "line": 54,
+            "physical_lines": 12,
+            "parameters": 1
+          },
+          {
+            "name": "_read_csv_groups",
+            "line": 68,
+            "physical_lines": 22,
+            "parameters": 1
+          },
+          {
+            "name": "_parse_location",
+            "line": 92,
+            "physical_lines": 30,
+            "parameters": 2
+          },
+          {
+            "name": "_latest_candidate",
+            "line": 124,
+            "physical_lines": 12,
+            "parameters": 2
+          },
+          {
+            "name": "parse_csv",
+            "line": 138,
+            "physical_lines": 12,
+            "parameters": 2
+          },
+          {
+            "name": "import_ssp",
+            "line": 152,
+            "physical_lines": 50,
+            "parameters": 5
+          },
+          {
+            "name": "group_incidents",
+            "line": 254,
+            "physical_lines": 65,
+            "parameters": 1
+          },
+          {
+            "name": "group_incidents.root",
+            "line": 261,
+            "physical_lines": 5,
+            "parameters": 1
+          },
+          {
+            "name": "RiskZoneService.__init__",
+            "line": 322,
+            "physical_lines": 2,
+            "parameters": 2
+          },
+          {
+            "name": "RiskZoneService.group",
+            "line": 325,
+            "physical_lines": 6,
+            "parameters": 1
+          },
+          {
+            "name": "RiskZoneService.list",
+            "line": 332,
+            "physical_lines": 16,
+            "parameters": 2
+          },
+          {
+            "name": "RiskZoneService.incidents",
+            "line": 349,
+            "physical_lines": 11,
+            "parameters": 4
+          },
+          {
+            "name": "parse_bbox",
+            "line": 362,
+            "physical_lines": 23,
+            "parameters": 1
+          },
+          {
+            "name": "calendar_months_before",
+            "line": 388,
+            "physical_lines": 8,
+            "parameters": 2
+          },
+          {
+            "name": "routing_weights",
+            "line": 398,
+            "physical_lines": 40,
+            "parameters": 2
+          },
+          {
+            "name": "RoutingRiskService.__init__",
+            "line": 443,
+            "physical_lines": 2,
+            "parameters": 2
+          },
+          {
+            "name": "RoutingRiskService.snapshot",
+            "line": 446,
+            "physical_lines": 38,
+            "parameters": 1
+          },
+          {
+            "name": "RoutingRiskService.exposures",
+            "line": 485,
+            "physical_lines": 60,
+            "parameters": 4
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/routes/__init__.py",
+        "physical_lines": 0,
+        "classes": 0,
+        "functions": []
+      },
+      {
+        "path": "backend/src/modules/routes/clients.py",
+        "physical_lines": 197,
+        "classes": 11,
+        "functions": [
+          {
+            "name": "ORSFeature.valid_steps",
+            "line": 40,
+            "physical_lines": 17,
+            "parameters": 1
+          },
+          {
+            "name": "ORSFeature.leg",
+            "line": 58,
+            "physical_lines": 15,
+            "parameters": 1
+          },
+          {
+            "name": "OpenRouteServiceClient.__init__",
+            "line": 85,
+            "physical_lines": 4,
+            "parameters": 4
+          },
+          {
+            "name": "OpenRouteServiceClient.alternatives",
+            "line": 90,
+            "physical_lines": 33,
+            "parameters": 3
+          },
+          {
+            "name": "OverpassRoadClient.__init__",
+            "line": 143,
+            "physical_lines": 3,
+            "parameters": 3
+          },
+          {
+            "name": "OverpassRoadClient.roads",
+            "line": 147,
+            "physical_lines": 51,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/routes/models.py",
+        "physical_lines": 6,
+        "classes": 0,
+        "functions": []
+      },
+      {
+        "path": "backend/src/modules/routes/router.py",
+        "physical_lines": 65,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "get_route_service",
+            "line": 18,
+            "physical_lines": 9,
+            "parameters": 0
+          },
+          {
+            "name": "get_risk_evaluator",
+            "line": 29,
+            "physical_lines": 9,
+            "parameters": 1
+          },
+          {
+            "name": "calculate_route",
+            "line": 50,
+            "physical_lines": 10,
+            "parameters": 4
+          },
+          {
+            "name": "routes_status",
+            "line": 63,
+            "physical_lines": 3,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/routes/schemas.py",
+        "physical_lines": 98,
+        "classes": 10,
+        "functions": [
+          {
+            "name": "RoutePoint.coordinate",
+            "line": 19,
+            "physical_lines": 2,
+            "parameters": 1
+          },
+          {
+            "name": "RouteCalculate.distinct_neighbors",
+            "line": 30,
+            "physical_lines": 5,
+            "parameters": 1
+          },
+          {
+            "name": "RouteCalculate.points",
+            "line": 36,
+            "physical_lines": 2,
+            "parameters": 1
+          },
+          {
+            "name": "RouteRisk.consistent_score",
+            "line": 63,
+            "physical_lines": 4,
+            "parameters": 1
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/routes/service.py",
+        "physical_lines": 221,
+        "classes": 2,
+        "functions": [
+          {
+            "name": "direct_distance",
+            "line": 24,
+            "physical_lines": 9,
+            "parameters": 2
+          },
+          {
+            "name": "_compose_route",
+            "line": 35,
+            "physical_lines": 23,
+            "parameters": 1
+          },
+          {
+            "name": "_compose_candidates",
+            "line": 60,
+            "physical_lines": 18,
+            "parameters": 1
+          },
+          {
+            "name": "_compare_candidates",
+            "line": 80,
+            "physical_lines": 31,
+            "parameters": 1
+          },
+          {
+            "name": "_select_candidates",
+            "line": 113,
+            "physical_lines": 9,
+            "parameters": 2
+          },
+          {
+            "name": "RouteService.__init__",
+            "line": 125,
+            "physical_lines": 4,
+            "parameters": 3
+          },
+          {
+            "name": "RouteService.calculate",
+            "line": 130,
+            "physical_lines": 42,
+            "parameters": 3
+          },
+          {
+            "name": "RouteRiskEvaluator.__init__",
+            "line": 177,
+            "physical_lines": 3,
+            "parameters": 3
+          },
+          {
+            "name": "RouteRiskEvaluator.evaluate",
+            "line": 181,
+            "physical_lines": 41,
+            "parameters": 2
+          },
+          {
+            "name": "RouteRiskEvaluator.evaluate.inside",
+            "line": 201,
+            "physical_lines": 3,
+            "parameters": 1
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/safety_guides/__init__.py",
+        "physical_lines": 0,
+        "classes": 0,
+        "functions": []
+      },
+      {
+        "path": "backend/src/modules/safety_guides/models.py",
+        "physical_lines": 22,
+        "classes": 1,
+        "functions": []
+      },
+      {
+        "path": "backend/src/modules/safety_guides/router.py",
+        "physical_lines": 29,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "get_safety_guide_service",
+            "line": 19,
+            "physical_lines": 2,
+            "parameters": 1
+          },
+          {
+            "name": "list_safety_guides",
+            "line": 23,
+            "physical_lines": 2,
+            "parameters": 1
+          },
+          {
+            "name": "get_safety_guide",
+            "line": 28,
+            "physical_lines": 2,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/safety_guides/schemas.py",
+        "physical_lines": 31,
+        "classes": 4,
+        "functions": [
+          {
+            "name": "SafetyGuideRead.utc_datetime",
+            "line": 22,
+            "physical_lines": 2,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/safety_guides/service.py",
+        "physical_lines": 20,
+        "classes": 1,
+        "functions": [
+          {
+            "name": "SafetyGuideService.__init__",
+            "line": 9,
+            "physical_lines": 2,
+            "parameters": 2
+          },
+          {
+            "name": "SafetyGuideService.list",
+            "line": 12,
+            "physical_lines": 3,
+            "parameters": 1
+          },
+          {
+            "name": "SafetyGuideService.get_by_slug",
+            "line": 16,
+            "physical_lines": 5,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/support_locations/__init__.py",
+        "physical_lines": 0,
+        "classes": 0,
+        "functions": []
+      },
+      {
+        "path": "backend/src/modules/support_locations/adapters.py",
+        "physical_lines": 62,
+        "classes": 1,
+        "functions": [
+          {
+            "name": "OverpassAdapter.to_support_locations",
+            "line": 11,
+            "physical_lines": 13,
+            "parameters": 2
+          },
+          {
+            "name": "OverpassAdapter.to_support_location",
+            "line": 25,
+            "physical_lines": 38,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/support_locations/clients.py",
+        "physical_lines": 85,
+        "classes": 2,
+        "functions": [
+          {
+            "name": "OverpassClient.__init__",
+            "line": 28,
+            "physical_lines": 7,
+            "parameters": 3
+          },
+          {
+            "name": "OverpassClient._get_urls_to_try",
+            "line": 36,
+            "physical_lines": 7,
+            "parameters": 1
+          },
+          {
+            "name": "OverpassClient.find_police_stations",
+            "line": 44,
+            "physical_lines": 42,
+            "parameters": 4
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/support_locations/models.py",
+        "physical_lines": 6,
+        "classes": 0,
+        "functions": []
+      },
+      {
+        "path": "backend/src/modules/support_locations/router.py",
+        "physical_lines": 46,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "get_support_location_service",
+            "line": 12,
+            "physical_lines": 8,
+            "parameters": 0
+          },
+          {
+            "name": "get_nearby_support_locations",
+            "line": 31,
+            "physical_lines": 10,
+            "parameters": 3
+          },
+          {
+            "name": "support_locations_status",
+            "line": 44,
+            "physical_lines": 3,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/support_locations/schemas.py",
+        "physical_lines": 22,
+        "classes": 3,
+        "functions": []
+      },
+      {
+        "path": "backend/src/modules/support_locations/service.py",
+        "physical_lines": 82,
+        "classes": 1,
+        "functions": [
+          {
+            "name": "_haversine_distance_m",
+            "line": 22,
+            "physical_lines": 15,
+            "parameters": 4
+          },
+          {
+            "name": "SupportLocationService.__init__",
+            "line": 42,
+            "physical_lines": 7,
+            "parameters": 3
+          },
+          {
+            "name": "SupportLocationService.find_nearby_police_stations",
+            "line": 50,
+            "physical_lines": 33,
+            "parameters": 3
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/users/__init__.py",
+        "physical_lines": 0,
+        "classes": 0,
+        "functions": []
+      },
+      {
+        "path": "backend/src/modules/users/models.py",
+        "physical_lines": 46,
+        "classes": 2,
+        "functions": [
+          {
+            "name": "_utcnow",
+            "line": 18,
+            "physical_lines": 2,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/users/router.py",
+        "physical_lines": 32,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "users_status",
+            "line": 15,
+            "physical_lines": 3,
+            "parameters": 0
+          },
+          {
+            "name": "get_activity",
+            "line": 21,
+            "physical_lines": 12,
+            "parameters": 4
+          }
+        ]
+      },
+      {
+        "path": "backend/src/modules/users/schemas.py",
+        "physical_lines": 18,
+        "classes": 2,
+        "functions": []
+      },
+      {
+        "path": "backend/src/modules/users/service.py",
+        "physical_lines": 84,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "require_user",
+            "line": 14,
+            "physical_lines": 4,
+            "parameters": 2
+          },
+          {
+            "name": "get_primary_emergency_phone",
+            "line": 20,
+            "physical_lines": 13,
+            "parameters": 2
+          },
+          {
+            "name": "list_activity",
+            "line": 35,
+            "physical_lines": 50,
+            "parameters": 4
+          }
+        ]
+      }
+    ]
+  },
+  "tests": {
+    "summary": {
+      "files": 56,
+      "physical_lines": 7987,
+      "classes": 0,
+      "functions": 374,
+      "functions_over_50_lines": 13,
+      "functions_over_100_lines": 0
+    },
+    "files": [
+      {
+        "path": "backend/tests/__init__.py",
+        "physical_lines": 1,
+        "classes": 0,
+        "functions": []
+      },
+      {
+        "path": "backend/tests/conftest.py",
+        "physical_lines": 27,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "anyio_backend",
+            "line": 19,
+            "physical_lines": 2,
+            "parameters": 0
+          },
+          {
+            "name": "async_client",
+            "line": 24,
+            "physical_lines": 4,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/integration/conftest.py",
+        "physical_lines": 61,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "new_user",
+            "line": 16,
+            "physical_lines": 9,
+            "parameters": 1
+          },
+          {
+            "name": "test_db",
+            "line": 28,
+            "physical_lines": 34,
+            "parameters": 0
+          },
+          {
+            "name": "test_db.override_session",
+            "line": 50,
+            "physical_lines": 3,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/integration/test_activity.py",
+        "physical_lines": 169,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "test_activity_navigation_mutations_and_isolation",
+            "line": 16,
+            "physical_lines": 84,
+            "parameters": 2
+          },
+          {
+            "name": "test_activity_hidden_filter_and_validation",
+            "line": 103,
+            "physical_lines": 34,
+            "parameters": 2
+          },
+          {
+            "name": "test_report_mutation_auth_and_payload_validation",
+            "line": 140,
+            "physical_lines": 30,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/integration/test_address_endpoints.py",
+        "physical_lines": 77,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "address_client",
+            "line": 12,
+            "physical_lines": 13,
+            "parameters": 0
+          },
+          {
+            "name": "test_public_search_returns_coordinates",
+            "line": 28,
+            "physical_lines": 17,
+            "parameters": 2
+          },
+          {
+            "name": "test_invalid_search",
+            "line": 59,
+            "physical_lines": 5,
+            "parameters": 3
+          },
+          {
+            "name": "test_empty_failure_and_limit",
+            "line": 67,
+            "physical_lines": 11,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/integration/test_auth_login.py",
+        "physical_lines": 308,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "test_login_valido",
+            "line": 15,
+            "physical_lines": 47,
+            "parameters": 2
+          },
+          {
+            "name": "test_login_credenciais_invalidas",
+            "line": 73,
+            "physical_lines": 39,
+            "parameters": 4
+          },
+          {
+            "name": "test_login_bloqueia_apos_cinco_tentativas",
+            "line": 114,
+            "physical_lines": 26,
+            "parameters": 2
+          },
+          {
+            "name": "test_login_valido_zera_tentativas",
+            "line": 142,
+            "physical_lines": 64,
+            "parameters": 2
+          },
+          {
+            "name": "test_login_permite_tentativa_apos_bloqueio_expirar",
+            "line": 208,
+            "physical_lines": 46,
+            "parameters": 2
+          },
+          {
+            "name": "test_login_tentativas_simultaneas",
+            "line": 256,
+            "physical_lines": 28,
+            "parameters": 2
+          },
+          {
+            "name": "test_rate_limit_independente_por_ip",
+            "line": 286,
+            "physical_lines": 23,
+            "parameters": 1
+          },
+          {
+            "name": "test_rate_limit_independente_por_ip.tentar_login",
+            "line": 288,
+            "physical_lines": 8,
+            "parameters": 1
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/integration/test_auth_password_reset.py",
+        "physical_lines": 158,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "session",
+            "line": 16,
+            "physical_lines": 8,
+            "parameters": 1
+          },
+          {
+            "name": "session.override_session",
+            "line": 19,
+            "physical_lines": 2,
+            "parameters": 0
+          },
+          {
+            "name": "test_forgot_password_keeps_response_generic_for_delivery_outcomes",
+            "line": 31,
+            "physical_lines": 29,
+            "parameters": 5
+          },
+          {
+            "name": "test_reset_password_rejects_expired_token",
+            "line": 63,
+            "physical_lines": 16,
+            "parameters": 2
+          },
+          {
+            "name": "test_reset_roundtrip_invalidates_previous_tokens_and_old_password",
+            "line": 82,
+            "physical_lines": 58,
+            "parameters": 2
+          },
+          {
+            "name": "test_invalid_reset_payload_does_not_write",
+            "line": 154,
+            "physical_lines": 5,
+            "parameters": 4
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/integration/test_auth_register.py",
+        "physical_lines": 102,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "_payload",
+            "line": 10,
+            "physical_lines": 12,
+            "parameters": 1
+          },
+          {
+            "name": "_count_users",
+            "line": 24,
+            "physical_lines": 3,
+            "parameters": 1
+          },
+          {
+            "name": "usuaria_cadastrada",
+            "line": 30,
+            "physical_lines": 6,
+            "parameters": 2
+          },
+          {
+            "name": "test_register_returns_201_without_password",
+            "line": 39,
+            "physical_lines": 8,
+            "parameters": 2
+          },
+          {
+            "name": "test_register_saves_encrypted_data_in_database",
+            "line": 50,
+            "physical_lines": 13,
+            "parameters": 2
+          },
+          {
+            "name": "test_register_duplicate_email_returns_409",
+            "line": 67,
+            "physical_lines": 6,
+            "parameters": 4
+          },
+          {
+            "name": "test_register_weak_password_returns_422",
+            "line": 76,
+            "physical_lines": 6,
+            "parameters": 2
+          },
+          {
+            "name": "test_register_invalid_payload_returns_422",
+            "line": 95,
+            "physical_lines": 8,
+            "parameters": 4
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/integration/test_auth_report_migrations.py",
+        "physical_lines": 296,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "migration_database",
+            "line": 15,
+            "physical_lines": 46,
+            "parameters": 0
+          },
+          {
+            "name": "migration_database.migrate",
+            "line": 36,
+            "physical_lines": 17,
+            "parameters": 2
+          },
+          {
+            "name": "insert_report",
+            "line": 63,
+            "physical_lines": 11,
+            "parameters": 2
+          },
+          {
+            "name": "test_upgrade_preserves_data_from_each_history",
+            "line": 77,
+            "physical_lines": 39,
+            "parameters": 2
+          },
+          {
+            "name": "test_upgrade_preserves_data_from_each_history.insert_user",
+            "line": 82,
+            "physical_lines": 9,
+            "parameters": 1
+          },
+          {
+            "name": "test_orphan_reference_aborts_without_deleting_data",
+            "line": 118,
+            "physical_lines": 13,
+            "parameters": 1
+          },
+          {
+            "name": "test_comments_migration_preserves_existing_reports",
+            "line": 133,
+            "physical_lines": 31,
+            "parameters": 1
+          },
+          {
+            "name": "test_merged_history_preserves_data_and_matches_models",
+            "line": 171,
+            "physical_lines": 98,
+            "parameters": 2
+          },
+          {
+            "name": "test_history_migration_roundtrip_and_cascade",
+            "line": 271,
+            "physical_lines": 26,
+            "parameters": 1
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/integration/test_authenticated_reports.py",
+        "physical_lines": 152,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "register_and_login",
+            "line": 13,
+            "physical_lines": 22,
+            "parameters": 2
+          },
+          {
+            "name": "test_registration_login_and_report_interactions",
+            "line": 38,
+            "physical_lines": 82,
+            "parameters": 2
+          },
+          {
+            "name": "test_nonexistent_account_or_refresh_token_cannot_write",
+            "line": 124,
+            "physical_lines": 29,
+            "parameters": 3
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/integration/test_comments.py",
+        "physical_lines": 366,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "context",
+            "line": 18,
+            "physical_lines": 25,
+            "parameters": 1
+          },
+          {
+            "name": "url",
+            "line": 45,
+            "physical_lines": 2,
+            "parameters": 1
+          },
+          {
+            "name": "post",
+            "line": 49,
+            "physical_lines": 4,
+            "parameters": 5
+          },
+          {
+            "name": "test_public_read_create_edit_delete_and_nested_replies",
+            "line": 56,
+            "physical_lines": 74,
+            "parameters": 3
+          },
+          {
+            "name": "test_only_comment_author_can_edit_or_delete",
+            "line": 133,
+            "physical_lines": 15,
+            "parameters": 2
+          },
+          {
+            "name": "test_cross_report_parent_and_mutations_are_rejected",
+            "line": 151,
+            "physical_lines": 16,
+            "parameters": 2
+          },
+          {
+            "name": "test_hidden_and_missing_reports_hide_all_comments",
+            "line": 170,
+            "physical_lines": 24,
+            "parameters": 3
+          },
+          {
+            "name": "test_mutations_require_real_access_identity",
+            "line": 200,
+            "physical_lines": 25,
+            "parameters": 3
+          },
+          {
+            "name": "test_invalid_creation_payload",
+            "line": 242,
+            "physical_lines": 5,
+            "parameters": 3
+          },
+          {
+            "name": "test_edit_cannot_reparent_or_change_author",
+            "line": 250,
+            "physical_lines": 14,
+            "parameters": 2
+          },
+          {
+            "name": "test_pagination_and_isolation",
+            "line": 267,
+            "physical_lines": 23,
+            "parameters": 2
+          },
+          {
+            "name": "test_database_enforces_parent_report_and_content",
+            "line": 293,
+            "physical_lines": 30,
+            "parameters": 2
+          },
+          {
+            "name": "test_concurrent_reply_and_delete_preserve_consistent_thread",
+            "line": 326,
+            "physical_lines": 41,
+            "parameters": 3
+          },
+          {
+            "name": "test_concurrent_reply_and_delete_preserve_consistent_thread.reply",
+            "line": 337,
+            "physical_lines": 11,
+            "parameters": 0
+          },
+          {
+            "name": "test_concurrent_reply_and_delete_preserve_consistent_thread.remove",
+            "line": 349,
+            "physical_lines": 7,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/integration/test_emergency.py",
+        "physical_lines": 126,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "authorization",
+            "line": 20,
+            "physical_lines": 2,
+            "parameters": 1
+          },
+          {
+            "name": "test_returns_only_authenticated_users_primary_contact",
+            "line": 25,
+            "physical_lines": 38,
+            "parameters": 2
+          },
+          {
+            "name": "test_returns_police_when_user_has_no_primary_contact",
+            "line": 66,
+            "physical_lines": 11,
+            "parameters": 2
+          },
+          {
+            "name": "test_rejects_missing_invalid_expired_and_refresh_tokens",
+            "line": 80,
+            "physical_lines": 23,
+            "parameters": 2
+          },
+          {
+            "name": "test_decryption_failure_returns_internal_error",
+            "line": 106,
+            "physical_lines": 21,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/integration/test_health.py",
+        "physical_lines": 45,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "test_health_check_returns_healthy",
+            "line": 6,
+            "physical_lines": 7,
+            "parameters": 1
+          },
+          {
+            "name": "test_root_endpoint_returns_metadata",
+            "line": 16,
+            "physical_lines": 7,
+            "parameters": 1
+          },
+          {
+            "name": "test_module_routers_are_accessible",
+            "line": 40,
+            "physical_lines": 6,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/integration/test_history_endpoints.py",
+        "physical_lines": 312,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "history_users",
+            "line": 30,
+            "physical_lines": 6,
+            "parameters": 1
+          },
+          {
+            "name": "headers",
+            "line": 38,
+            "physical_lines": 2,
+            "parameters": 1
+          },
+          {
+            "name": "test_history_roundtrip_is_private_and_encrypted",
+            "line": 46,
+            "physical_lines": 32,
+            "parameters": 5
+          },
+          {
+            "name": "test_history_requires_authentication",
+            "line": 92,
+            "physical_lines": 5,
+            "parameters": 4
+          },
+          {
+            "name": "test_missing_account_and_refresh_token_are_rejected",
+            "line": 100,
+            "physical_lines": 12,
+            "parameters": 3
+          },
+          {
+            "name": "test_limits_ordering_expiration_and_list_independence",
+            "line": 115,
+            "physical_lines": 49,
+            "parameters": 3
+          },
+          {
+            "name": "test_cleanup_physically_deletes_only_expired_data",
+            "line": 167,
+            "physical_lines": 26,
+            "parameters": 2
+          },
+          {
+            "name": "test_concurrent_creations_respect_cap",
+            "line": 196,
+            "physical_lines": 29,
+            "parameters": 2
+          },
+          {
+            "name": "test_concurrent_creations_respect_cap.create_one",
+            "line": 214,
+            "physical_lines": 5,
+            "parameters": 1
+          },
+          {
+            "name": "test_history_rejects_invalid_or_unapproved_fields",
+            "line": 237,
+            "physical_lines": 6,
+            "parameters": 3
+          },
+          {
+            "name": "test_read_removes_expired_entries_and_orders_ties",
+            "line": 246,
+            "physical_lines": 36,
+            "parameters": 3
+          },
+          {
+            "name": "test_invalid_history_pagination",
+            "line": 286,
+            "physical_lines": 4,
+            "parameters": 3
+          },
+          {
+            "name": "test_corrupted_ciphertext_returns_generic_error_without_data",
+            "line": 293,
+            "physical_lines": 20,
+            "parameters": 3
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/integration/test_report_creation.py",
+        "physical_lines": 734,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "service_database",
+            "line": 34,
+            "physical_lines": 36,
+            "parameters": 1
+          },
+          {
+            "name": "service_database.tracked_create_user",
+            "line": 46,
+            "physical_lines": 4,
+            "parameters": 2
+          },
+          {
+            "name": "create_user",
+            "line": 72,
+            "physical_lines": 18,
+            "parameters": 2
+          },
+          {
+            "name": "incident_data",
+            "line": 92,
+            "physical_lines": 10,
+            "parameters": 0
+          },
+          {
+            "name": "create_incident",
+            "line": 104,
+            "physical_lines": 5,
+            "parameters": 2
+          },
+          {
+            "name": "test_rf07_http_flow_with_real_service_and_database",
+            "line": 112,
+            "physical_lines": 95,
+            "parameters": 1
+          },
+          {
+            "name": "test_rf07_http_flow_with_real_service_and_database.override_session",
+            "line": 119,
+            "physical_lines": 3,
+            "parameters": 0
+          },
+          {
+            "name": "test_rf07_http_flow_with_real_service_and_database.override_user",
+            "line": 123,
+            "physical_lines": 2,
+            "parameters": 0
+          },
+          {
+            "name": "seed_interactions",
+            "line": 209,
+            "physical_lines": 19,
+            "parameters": 4
+          },
+          {
+            "name": "register_interaction",
+            "line": 230,
+            "physical_lines": 12,
+            "parameters": 4
+          },
+          {
+            "name": "test_repeated_interaction_keeps_original_id_and_timestamp",
+            "line": 246,
+            "physical_lines": 37,
+            "parameters": 2
+          },
+          {
+            "name": "test_opposite_interaction_preserves_original_record",
+            "line": 287,
+            "physical_lines": 25,
+            "parameters": 2
+          },
+          {
+            "name": "test_abuse_and_hiding_are_committed_together",
+            "line": 319,
+            "physical_lines": 20,
+            "parameters": 4
+          },
+          {
+            "name": "test_hidden_report_takes_precedence_over_repeat_and_author_permissions",
+            "line": 342,
+            "physical_lines": 20,
+            "parameters": 1
+          },
+          {
+            "name": "test_repeated_concurrent_actions_are_idempotent",
+            "line": 366,
+            "physical_lines": 20,
+            "parameters": 2
+          },
+          {
+            "name": "test_opposite_concurrent_actions_return_one_success_and_one_conflict",
+            "line": 389,
+            "physical_lines": 18,
+            "parameters": 1
+          },
+          {
+            "name": "test_concurrent_abuses_stop_when_report_becomes_hidden",
+            "line": 410,
+            "physical_lines": 27,
+            "parameters": 1
+          },
+          {
+            "name": "test_failure_to_hide_rolls_back_abuse_and_releases_lock",
+            "line": 440,
+            "physical_lines": 35,
+            "parameters": 1
+          },
+          {
+            "name": "test_failure_to_hide_rolls_back_abuse_and_releases_lock.fail_on_hide",
+            "line": 446,
+            "physical_lines": 10,
+            "parameters": 6
+          },
+          {
+            "name": "test_details_count_only_confirmations_of_requested_report",
+            "line": 479,
+            "physical_lines": 61,
+            "parameters": 2
+          },
+          {
+            "name": "test_details_without_confirmations_return_zero",
+            "line": 543,
+            "physical_lines": 9,
+            "parameters": 1
+          },
+          {
+            "name": "test_hidden_and_missing_report_have_same_not_found_error",
+            "line": 555,
+            "physical_lines": 18,
+            "parameters": 1
+          },
+          {
+            "name": "test_database_serializes_opposite_interactions_from_same_user",
+            "line": 576,
+            "physical_lines": 32,
+            "parameters": 1
+          },
+          {
+            "name": "test_database_serializes_opposite_interactions_from_same_user.insert_interaction",
+            "line": 583,
+            "physical_lines": 8,
+            "parameters": 1
+          },
+          {
+            "name": "test_concurrent_creations_respect_limit_across_sessions",
+            "line": 611,
+            "physical_lines": 22,
+            "parameters": 1
+          },
+          {
+            "name": "test_expired_reports_do_not_block_new_creation",
+            "line": 636,
+            "physical_lines": 22,
+            "parameters": 1
+          },
+          {
+            "name": "test_http_creation_persists_and_returns_validation_and_limit_errors",
+            "line": 661,
+            "physical_lines": 74,
+            "parameters": 1
+          },
+          {
+            "name": "test_http_creation_persists_and_returns_validation_and_limit_errors.override_author",
+            "line": 667,
+            "physical_lines": 2,
+            "parameters": 0
+          },
+          {
+            "name": "test_http_creation_persists_and_returns_validation_and_limit_errors.override_session",
+            "line": 670,
+            "physical_lines": 3,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/integration/test_report_endpoint.py",
+        "physical_lines": 445,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "payload",
+            "line": 25,
+            "physical_lines": 9,
+            "parameters": 0
+          },
+          {
+            "name": "route_service",
+            "line": 37,
+            "physical_lines": 39,
+            "parameters": 0
+          },
+          {
+            "name": "route_service.override_service",
+            "line": 68,
+            "physical_lines": 2,
+            "parameters": 0
+          },
+          {
+            "name": "author",
+            "line": 79,
+            "physical_lines": 11,
+            "parameters": 1
+          },
+          {
+            "name": "author.override_author",
+            "line": 82,
+            "physical_lines": 2,
+            "parameters": 0
+          },
+          {
+            "name": "test_created_response_hides_internal_fields",
+            "line": 93,
+            "physical_lines": 28,
+            "parameters": 4
+          },
+          {
+            "name": "test_invalid_payload_is_rejected_before_service",
+            "line": 147,
+            "physical_lines": 16,
+            "parameters": 6
+          },
+          {
+            "name": "test_required_fields_cannot_be_omitted",
+            "line": 170,
+            "physical_lines": 14,
+            "parameters": 5
+          },
+          {
+            "name": "test_missing_or_invalid_device_is_rejected",
+            "line": 188,
+            "physical_lines": 14,
+            "parameters": 5
+          },
+          {
+            "name": "test_unauthorized_requests_never_create_reports",
+            "line": 214,
+            "physical_lines": 13,
+            "parameters": 4
+          },
+          {
+            "name": "test_valid_token_requires_existing_account",
+            "line": 230,
+            "physical_lines": 18,
+            "parameters": 4
+          },
+          {
+            "name": "test_details_are_public_and_only_expose_public_fields",
+            "line": 252,
+            "physical_lines": 33,
+            "parameters": 3
+          },
+          {
+            "name": "test_interaction_success_uses_authenticated_identity",
+            "line": 295,
+            "physical_lines": 15,
+            "parameters": 6
+          },
+          {
+            "name": "test_rf07_rejects_invalid_path_identifiers",
+            "line": 315,
+            "physical_lines": 16,
+            "parameters": 5
+          },
+          {
+            "name": "test_interaction_rejects_nonempty_or_nonobject_body",
+            "line": 346,
+            "physical_lines": 12,
+            "parameters": 5
+          },
+          {
+            "name": "test_interactions_reject_unauthorized_requests",
+            "line": 366,
+            "physical_lines": 15,
+            "parameters": 4
+          },
+          {
+            "name": "test_interactions_require_existing_account",
+            "line": 385,
+            "physical_lines": 16,
+            "parameters": 4
+          },
+          {
+            "name": "test_rf07_service_errors_use_standard_envelope",
+            "line": 428,
+            "physical_lines": 18,
+            "parameters": 6
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/integration/test_report_persistence.py",
+        "physical_lines": 303,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "report_session",
+            "line": 29,
+            "physical_lines": 19,
+            "parameters": 0
+          },
+          {
+            "name": "new_report",
+            "line": 50,
+            "physical_lines": 12,
+            "parameters": 1
+          },
+          {
+            "name": "test_anonymous_incident_preserves_author_and_location",
+            "line": 64,
+            "physical_lines": 27,
+            "parameters": 1
+          },
+          {
+            "name": "test_database_rejects_invalid_categories_and_periods",
+            "line": 106,
+            "physical_lines": 10,
+            "parameters": 3
+          },
+          {
+            "name": "test_anonymity_does_not_allow_missing_author",
+            "line": 118,
+            "physical_lines": 11,
+            "parameters": 1
+          },
+          {
+            "name": "test_interaction_round_trip",
+            "line": 132,
+            "physical_lines": 23,
+            "parameters": 2
+          },
+          {
+            "name": "test_database_prevents_duplicate_and_opposite_interactions",
+            "line": 159,
+            "physical_lines": 31,
+            "parameters": 3
+          },
+          {
+            "name": "test_same_user_can_interact_with_different_reports",
+            "line": 192,
+            "physical_lines": 39,
+            "parameters": 1
+          },
+          {
+            "name": "test_interaction_requires_existing_report",
+            "line": 233,
+            "physical_lines": 9,
+            "parameters": 1
+          },
+          {
+            "name": "test_database_rejects_unknown_interaction_kind",
+            "line": 244,
+            "physical_lines": 18,
+            "parameters": 1
+          },
+          {
+            "name": "test_hidden_state_is_persisted_and_cannot_be_null",
+            "line": 264,
+            "physical_lines": 15,
+            "parameters": 1
+          },
+          {
+            "name": "test_report_requires_existing_author",
+            "line": 281,
+            "physical_lines": 7,
+            "parameters": 1
+          },
+          {
+            "name": "test_interaction_requires_existing_user",
+            "line": 290,
+            "physical_lines": 14,
+            "parameters": 1
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/integration/test_risk_geography_migration.py",
+        "physical_lines": 43,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "test_geography_indexes_preserve_records",
+            "line": 9,
+            "physical_lines": 35,
+            "parameters": 1
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/integration/test_risk_zone_endpoints.py",
+        "physical_lines": 124,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "test_public_geojson_navigation_and_stale_zone",
+            "line": 16,
+            "physical_lines": 74,
+            "parameters": 2
+          },
+          {
+            "name": "test_empty_bbox_border_and_validation",
+            "line": 93,
+            "physical_lines": 32,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/integration/test_risk_zone_grouping.py",
+        "physical_lines": 128,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "add_report",
+            "line": 16,
+            "physical_lines": 22,
+            "parameters": 4
+          },
+          {
+            "name": "test_twenty_meter_boundary",
+            "line": 44,
+            "physical_lines": 16,
+            "parameters": 3
+          },
+          {
+            "name": "test_chain_and_mixed_sources_are_recomputed",
+            "line": 63,
+            "physical_lines": 44,
+            "parameters": 1
+          },
+          {
+            "name": "test_empty_hidden_and_inactive_do_not_generate_zones",
+            "line": 110,
+            "physical_lines": 19,
+            "parameters": 1
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/integration/test_route_endpoints.py",
+        "physical_lines": 217,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "route_provider",
+            "line": 18,
+            "physical_lines": 38,
+            "parameters": 0
+          },
+          {
+            "name": "test_public_calculation_and_rate_limit",
+            "line": 59,
+            "physical_lines": 16,
+            "parameters": 2
+          },
+          {
+            "name": "test_incomplete_risk_does_not_recommend_an_alternative",
+            "line": 88,
+            "physical_lines": 28,
+            "parameters": 4
+          },
+          {
+            "name": "test_invalid_input",
+            "line": 132,
+            "physical_lines": 7,
+            "parameters": 3
+          },
+          {
+            "name": "test_error_envelopes",
+            "line": 153,
+            "physical_lines": 5,
+            "parameters": 5
+          },
+          {
+            "name": "test_walking_distance_limit_response",
+            "line": 162,
+            "physical_lines": 21,
+            "parameters": 4
+          },
+          {
+            "name": "test_navigation_payload_preserves_stop_order_and_global_instruction_indices",
+            "line": 186,
+            "physical_lines": 32,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/integration/test_route_risk_spatial.py",
+        "physical_lines": 234,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "road",
+            "line": 14,
+            "physical_lines": 6,
+            "parameters": 3
+          },
+          {
+            "name": "route",
+            "line": 22,
+            "physical_lines": 7,
+            "parameters": 2
+          },
+          {
+            "name": "test_metric_matching_parallel_roads_and_repeated_traversals",
+            "line": 32,
+            "physical_lines": 22,
+            "parameters": 1
+          },
+          {
+            "name": "test_ambiguous_or_missing_association_is_unavailable",
+            "line": 58,
+            "physical_lines": 24,
+            "parameters": 2
+          },
+          {
+            "name": "test_snapshot_uses_real_votes_visibility_and_active_ssp",
+            "line": 85,
+            "physical_lines": 50,
+            "parameters": 1
+          },
+          {
+            "name": "test_http_comparison_with_real_postgis_and_mocked_external_services",
+            "line": 138,
+            "physical_lines": 97,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/integration/test_safety_guides.py",
+        "physical_lines": 63,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "guide",
+            "line": 11,
+            "physical_lines": 2,
+            "parameters": 3
+          },
+          {
+            "name": "guides",
+            "line": 16,
+            "physical_lines": 7,
+            "parameters": 1
+          },
+          {
+            "name": "test_list_is_public_ordered_and_without_content",
+            "line": 26,
+            "physical_lines": 7,
+            "parameters": 2
+          },
+          {
+            "name": "test_list_empty",
+            "line": 36,
+            "physical_lines": 3,
+            "parameters": 2
+          },
+          {
+            "name": "test_detail_returns_full_content",
+            "line": 42,
+            "physical_lines": 7,
+            "parameters": 2
+          },
+          {
+            "name": "test_unknown_slug_returns_not_found",
+            "line": 52,
+            "physical_lines": 4,
+            "parameters": 2
+          },
+          {
+            "name": "test_invalid_slug_returns_validation_error",
+            "line": 60,
+            "physical_lines": 4,
+            "parameters": 3
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/integration/test_ssp_import.py",
+        "physical_lines": 90,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "test_reimport_update_and_invalidation",
+            "line": 14,
+            "physical_lines": 38,
+            "parameters": 1
+          },
+          {
+            "name": "test_reimport_update_and_invalidation.load",
+            "line": 17,
+            "physical_lines": 8,
+            "parameters": 1
+          },
+          {
+            "name": "test_invalid_load_does_not_partially_persist",
+            "line": 55,
+            "physical_lines": 13,
+            "parameters": 1
+          },
+          {
+            "name": "test_write_failure_rolls_back_entire_load",
+            "line": 71,
+            "physical_lines": 20,
+            "parameters": 2
+          },
+          {
+            "name": "test_write_failure_rolls_back_entire_load.failing_commit",
+            "line": 74,
+            "physical_lines": 3,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/integration/test_support_locations.py",
+        "physical_lines": 103,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "route_service",
+            "line": 14,
+            "physical_lines": 24,
+            "parameters": 0
+          },
+          {
+            "name": "route_service.override_service",
+            "line": 26,
+            "physical_lines": 2,
+            "parameters": 0
+          },
+          {
+            "name": "test_nearby_endpoint_returns_support_locations",
+            "line": 41,
+            "physical_lines": 25,
+            "parameters": 2
+          },
+          {
+            "name": "test_nearby_endpoint_rejects_invalid_coordinates",
+            "line": 78,
+            "physical_lines": 13,
+            "parameters": 3
+          },
+          {
+            "name": "test_nearby_endpoint_preserves_external_failure",
+            "line": 94,
+            "physical_lines": 10,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/integration/test_useful_numbers.py",
+        "physical_lines": 24,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "test_get_useful_numbers_public_response",
+            "line": 6,
+            "physical_lines": 19,
+            "parameters": 1
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_access_token_subject.py",
+        "physical_lines": 60,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "test_access_token_returns_subject_uuid",
+            "line": 12,
+            "physical_lines": 3,
+            "parameters": 0
+          },
+          {
+            "name": "test_invalid_claims_are_unauthorized",
+            "line": 34,
+            "physical_lines": 12,
+            "parameters": 2
+          },
+          {
+            "name": "test_refresh_token_cannot_authorize_creation",
+            "line": 48,
+            "physical_lines": 3,
+            "parameters": 0
+          },
+          {
+            "name": "test_invalid_signature_is_unauthorized",
+            "line": 53,
+            "physical_lines": 8,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_activity_service.py",
+        "physical_lines": 106,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "test_activity_invalid_pagination",
+            "line": 18,
+            "physical_lines": 5,
+            "parameters": 2
+          },
+          {
+            "name": "service",
+            "line": 26,
+            "physical_lines": 4,
+            "parameters": 0
+          },
+          {
+            "name": "payload",
+            "line": 32,
+            "physical_lines": 11,
+            "parameters": 0
+          },
+          {
+            "name": "test_report_only_author_can_mutate",
+            "line": 47,
+            "physical_lines": 10,
+            "parameters": 2
+          },
+          {
+            "name": "test_edit_preserves_creation_identity_and_moderation",
+            "line": 60,
+            "physical_lines": 15,
+            "parameters": 1
+          },
+          {
+            "name": "test_write_failure_rolls_back",
+            "line": 79,
+            "physical_lines": 12,
+            "parameters": 2
+          },
+          {
+            "name": "test_get_missing_comment_raises_not_found",
+            "line": 94,
+            "physical_lines": 13,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_address_search.py",
+        "physical_lines": 94,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "test_service_preserves_ranking_deduplicates_and_limits",
+            "line": 12,
+            "physical_lines": 14,
+            "parameters": 0
+          },
+          {
+            "name": "test_limit_expires",
+            "line": 29,
+            "physical_lines": 8,
+            "parameters": 1
+          },
+          {
+            "name": "test_geocoder_request_and_response",
+            "line": 43,
+            "physical_lines": 44,
+            "parameters": 2
+          },
+          {
+            "name": "test_geocoder_request_and_response.handler",
+            "line": 44,
+            "physical_lines": 28,
+            "parameters": 1
+          },
+          {
+            "name": "test_missing_key_does_not_call_provider",
+            "line": 90,
+            "physical_lines": 5,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_alembic_configuration.py",
+        "physical_lines": 54,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "test_env_preserves_database_url",
+            "line": 22,
+            "physical_lines": 33,
+            "parameters": 3
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_auth_schemas.py",
+        "physical_lines": 63,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "request_for",
+            "line": 13,
+            "physical_lines": 11,
+            "parameters": 2
+          },
+          {
+            "name": "test_email_normalization",
+            "line": 35,
+            "physical_lines": 2,
+            "parameters": 3
+          },
+          {
+            "name": "test_email_validation_preserves_message",
+            "line": 43,
+            "physical_lines": 7,
+            "parameters": 2
+          },
+          {
+            "name": "test_email_length_is_checked_before_trimming",
+            "line": 53,
+            "physical_lines": 5,
+            "parameters": 1
+          },
+          {
+            "name": "test_login_preserves_credential_input",
+            "line": 60,
+            "physical_lines": 4,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_auth_service.py",
+        "physical_lines": 95,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "test_login_senha_correta",
+            "line": 9,
+            "physical_lines": 16,
+            "parameters": 0
+          },
+          {
+            "name": "test_login_senha_incorreta",
+            "line": 27,
+            "physical_lines": 12,
+            "parameters": 0
+          },
+          {
+            "name": "test_login_user_sucesso",
+            "line": 41,
+            "physical_lines": 20,
+            "parameters": 0
+          },
+          {
+            "name": "test_login_user_email_inexistente",
+            "line": 63,
+            "physical_lines": 13,
+            "parameters": 0
+          },
+          {
+            "name": "test_login_user_senha_incorreta",
+            "line": 78,
+            "physical_lines": 18,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_comment_service.py",
+        "physical_lines": 128,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "test_invalid_text",
+            "line": 19,
+            "physical_lines": 4,
+            "parameters": 1
+          },
+          {
+            "name": "test_normalizes_text_before_limit",
+            "line": 25,
+            "physical_lines": 2,
+            "parameters": 0
+          },
+          {
+            "name": "service",
+            "line": 30,
+            "physical_lines": 4,
+            "parameters": 0
+          },
+          {
+            "name": "test_missing_or_cross_report_parent_rolls_back",
+            "line": 37,
+            "physical_lines": 9,
+            "parameters": 1
+          },
+          {
+            "name": "test_only_author_can_mutate",
+            "line": 50,
+            "physical_lines": 9,
+            "parameters": 2
+          },
+          {
+            "name": "test_missing_comment_rolls_back",
+            "line": 63,
+            "physical_lines": 8,
+            "parameters": 2
+          },
+          {
+            "name": "test_delete_erases_content_and_identity_without_deleting_replies",
+            "line": 74,
+            "physical_lines": 12,
+            "parameters": 1
+          },
+          {
+            "name": "test_edit_preserves_author_parent_and_creation_time",
+            "line": 89,
+            "physical_lines": 23,
+            "parameters": 1
+          },
+          {
+            "name": "test_creation_failure_rolls_back",
+            "line": 115,
+            "physical_lines": 6,
+            "parameters": 1
+          },
+          {
+            "name": "test_invalid_pagination",
+            "line": 125,
+            "physical_lines": 4,
+            "parameters": 3
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_database_logging.py",
+        "physical_lines": 44,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "test_application_engine_disables_echo_and_hides_parameters",
+            "line": 11,
+            "physical_lines": 3,
+            "parameters": 0
+          },
+          {
+            "name": "test_sql_logs_and_errors_hide_bound_parameters",
+            "line": 16,
+            "physical_lines": 29,
+            "parameters": 1
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_emergency_service.py",
+        "physical_lines": 57,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "test_returns_primary_contact_phone",
+            "line": 14,
+            "physical_lines": 10,
+            "parameters": 1
+          },
+          {
+            "name": "test_returns_police_when_primary_contact_is_missing",
+            "line": 27,
+            "physical_lines": 6,
+            "parameters": 1
+          },
+          {
+            "name": "test_lookup_failure_is_not_treated_as_missing",
+            "line": 36,
+            "physical_lines": 7,
+            "parameters": 1
+          },
+          {
+            "name": "test_list_useful_numbers",
+            "line": 45,
+            "physical_lines": 13,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_history_service.py",
+        "physical_lines": 76,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "test_search_rejects_invalid_labels",
+            "line": 16,
+            "physical_lines": 3,
+            "parameters": 1
+          },
+          {
+            "name": "test_history_normalizes_labels_and_rejects_unapproved_data",
+            "line": 21,
+            "physical_lines": 12,
+            "parameters": 0
+          },
+          {
+            "name": "test_route_summary_requires_positive_numeric_totals",
+            "line": 36,
+            "physical_lines": 5,
+            "parameters": 1
+          },
+          {
+            "name": "test_missing_owner_rolls_back_without_saving",
+            "line": 44,
+            "physical_lines": 8,
+            "parameters": 0
+          },
+          {
+            "name": "test_invalid_pagination_does_not_query_database",
+            "line": 55,
+            "physical_lines": 5,
+            "parameters": 0
+          },
+          {
+            "name": "test_read_entry_decrypts_summary_and_excludes_owner",
+            "line": 62,
+            "physical_lines": 15,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_lookup_hash.py",
+        "physical_lines": 21,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "test_lookup_hash_is_deterministic",
+            "line": 3,
+            "physical_lines": 3,
+            "parameters": 0
+          },
+          {
+            "name": "test_lookup_hash_ignores_case_and_spaces",
+            "line": 7,
+            "physical_lines": 3,
+            "parameters": 0
+          },
+          {
+            "name": "test_lookup_hash_differs_for_different_emails",
+            "line": 12,
+            "physical_lines": 3,
+            "parameters": 0
+          },
+          {
+            "name": "test_lookup_hash_has_64_hex_chars_and_hides_email",
+            "line": 17,
+            "physical_lines": 5,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_pagination.py",
+        "physical_lines": 64,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "test_invalid_pagination_preserves_error_without_database_access",
+            "line": 32,
+            "physical_lines": 28,
+            "parameters": 3
+          },
+          {
+            "name": "test_pagination_accepts_boundaries_without_capping_page_number",
+            "line": 63,
+            "physical_lines": 2,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_password_policy.py",
+        "physical_lines": 50,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "test_valid_password_passes_validation",
+            "line": 6,
+            "physical_lines": 10,
+            "parameters": 0
+          },
+          {
+            "name": "test_password_too_short_raises_exception",
+            "line": 18,
+            "physical_lines": 5,
+            "parameters": 0
+          },
+          {
+            "name": "test_password_missing_uppercase_raises_exception",
+            "line": 25,
+            "physical_lines": 5,
+            "parameters": 0
+          },
+          {
+            "name": "test_password_missing_lowercase_raises_exception",
+            "line": 32,
+            "physical_lines": 5,
+            "parameters": 0
+          },
+          {
+            "name": "test_password_missing_digit_raises_exception",
+            "line": 39,
+            "physical_lines": 5,
+            "parameters": 0
+          },
+          {
+            "name": "test_password_missing_special_char_raises_exception",
+            "line": 46,
+            "physical_lines": 5,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_password_reset_service.py",
+        "physical_lines": 163,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "test_unknown_email_does_not_create_reset_token",
+            "line": 22,
+            "physical_lines": 6,
+            "parameters": 0
+          },
+          {
+            "name": "test_unknown_email_does_not_send_instructions",
+            "line": 31,
+            "physical_lines": 10,
+            "parameters": 0
+          },
+          {
+            "name": "test_instructions_send_token_only_after_commit",
+            "line": 44,
+            "physical_lines": 16,
+            "parameters": 0
+          },
+          {
+            "name": "test_instructions_send_token_only_after_commit.send",
+            "line": 48,
+            "physical_lines": 6,
+            "parameters": 2
+          },
+          {
+            "name": "test_delivery_failure_keeps_sensitive_values_out_of_logs",
+            "line": 64,
+            "physical_lines": 14,
+            "parameters": 2
+          },
+          {
+            "name": "test_persistence_failure_does_not_send_or_hide_error",
+            "line": 81,
+            "physical_lines": 10,
+            "parameters": 0
+          },
+          {
+            "name": "test_unexpected_sender_error_is_not_suppressed",
+            "line": 94,
+            "physical_lines": 9,
+            "parameters": 0
+          },
+          {
+            "name": "test_request_stores_only_hash_and_limits_token_lifetime",
+            "line": 106,
+            "physical_lines": 17,
+            "parameters": 0
+          },
+          {
+            "name": "test_invalid_reset_never_changes_password",
+            "line": 127,
+            "physical_lines": 15,
+            "parameters": 1
+          },
+          {
+            "name": "test_success_changes_hash_and_prevents_token_reuse",
+            "line": 145,
+            "physical_lines": 19,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_register_schema.py",
+        "physical_lines": 50,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "_payload",
+            "line": 5,
+            "physical_lines": 9,
+            "parameters": 1
+          },
+          {
+            "name": "test_valid_payload_normalizes_email_and_phone",
+            "line": 16,
+            "physical_lines": 5,
+            "parameters": 0
+          },
+          {
+            "name": "test_accepts_up_to_three_contacts_with_one_primary",
+            "line": 23,
+            "physical_lines": 8,
+            "parameters": 0
+          },
+          {
+            "name": "test_invalid_payload_is_rejected",
+            "line": 47,
+            "physical_lines": 4,
+            "parameters": 1
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_register_service.py",
+        "physical_lines": 65,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "_fake_session",
+            "line": 11,
+            "physical_lines": 7,
+            "parameters": 1
+          },
+          {
+            "name": "test_register_user_encrypts_sensitive_data",
+            "line": 21,
+            "physical_lines": 16,
+            "parameters": 0
+          },
+          {
+            "name": "test_register_user_rejects_duplicate_email",
+            "line": 40,
+            "physical_lines": 7,
+            "parameters": 0
+          },
+          {
+            "name": "test_register_user_rejects_weak_password_before_querying_db",
+            "line": 50,
+            "physical_lines": 6,
+            "parameters": 0
+          },
+          {
+            "name": "test_register_user_handles_concurrent_duplicate",
+            "line": 59,
+            "physical_lines": 7,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_report_interactions.py",
+        "physical_lines": 156,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "session",
+            "line": 18,
+            "physical_lines": 2,
+            "parameters": 0
+          },
+          {
+            "name": "report",
+            "line": 23,
+            "physical_lines": 2,
+            "parameters": 0
+          },
+          {
+            "name": "test_missing_or_hidden_report_is_not_found",
+            "line": 29,
+            "physical_lines": 9,
+            "parameters": 3
+          },
+          {
+            "name": "test_author_cannot_interact",
+            "line": 42,
+            "physical_lines": 10,
+            "parameters": 3
+          },
+          {
+            "name": "test_opposite_interaction_is_conflict",
+            "line": 62,
+            "physical_lines": 10,
+            "parameters": 4
+          },
+          {
+            "name": "test_repeated_interaction_has_no_new_writes",
+            "line": 82,
+            "physical_lines": 9,
+            "parameters": 4
+          },
+          {
+            "name": "test_abuse_applies_exact_threshold",
+            "line": 98,
+            "physical_lines": 19,
+            "parameters": 5
+          },
+          {
+            "name": "test_confirmation_does_not_query_abuse_totals",
+            "line": 120,
+            "physical_lines": 9,
+            "parameters": 2
+          },
+          {
+            "name": "test_interaction_failure_reverts_transaction",
+            "line": 133,
+            "physical_lines": 11,
+            "parameters": 3
+          },
+          {
+            "name": "test_invalid_identifier_does_not_query_database",
+            "line": 148,
+            "physical_lines": 9,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_report_model.py",
+        "physical_lines": 57,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "test_enum_persistence_round_trip",
+            "line": 30,
+            "physical_lines": 9,
+            "parameters": 3
+          },
+          {
+            "name": "test_persistence_rejects_unknown_enum_values",
+            "line": 52,
+            "physical_lines": 6,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_report_service.py",
+        "physical_lines": 333,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "data",
+            "line": 21,
+            "physical_lines": 9,
+            "parameters": 0
+          },
+          {
+            "name": "session",
+            "line": 33,
+            "physical_lines": 4,
+            "parameters": 0
+          },
+          {
+            "name": "test_create_normalizes_text_and_preserves_author",
+            "line": 40,
+            "physical_lines": 20,
+            "parameters": 2
+          },
+          {
+            "name": "test_invalid_data_never_reaches_persistence",
+            "line": 84,
+            "physical_lines": 17,
+            "parameters": 5
+          },
+          {
+            "name": "test_create_and_edit_prepare_same_fields_without_changing_identity",
+            "line": 108,
+            "physical_lines": 31,
+            "parameters": 4
+          },
+          {
+            "name": "test_validation_preserves_first_error",
+            "line": 152,
+            "physical_lines": 9,
+            "parameters": 5
+          },
+          {
+            "name": "test_edit_persistence_failure_rolls_back",
+            "line": 165,
+            "physical_lines": 7,
+            "parameters": 3
+          },
+          {
+            "name": "test_period_boundaries",
+            "line": 188,
+            "physical_lines": 14,
+            "parameters": 5
+          },
+          {
+            "name": "test_text_limits_apply_after_trimming",
+            "line": 205,
+            "physical_lines": 11,
+            "parameters": 2
+          },
+          {
+            "name": "test_future_date_uses_sao_paulo_calendar",
+            "line": 219,
+            "physical_lines": 13,
+            "parameters": 2
+          },
+          {
+            "name": "test_rate_limit_rolls_back_without_inserting",
+            "line": 235,
+            "physical_lines": 12,
+            "parameters": 2
+          },
+          {
+            "name": "test_persistence_failure_rolls_back",
+            "line": 251,
+            "physical_lines": 8,
+            "parameters": 3
+          },
+          {
+            "name": "test_details_only_return_public_data",
+            "line": 263,
+            "physical_lines": 47,
+            "parameters": 2
+          },
+          {
+            "name": "test_details_return_not_found_without_writing",
+            "line": 313,
+            "physical_lines": 10,
+            "parameters": 1
+          },
+          {
+            "name": "test_details_reject_invalid_uuid_without_querying",
+            "line": 327,
+            "physical_lines": 7,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_risk_zone_components.py",
+        "physical_lines": 65,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "members",
+            "line": 13,
+            "physical_lines": 19,
+            "parameters": 0
+          },
+          {
+            "name": "test_chain_is_order_independent_and_identity_tracks_membership",
+            "line": 34,
+            "physical_lines": 12,
+            "parameters": 0
+          },
+          {
+            "name": "test_group_is_read_only_and_selects_only_public_fields",
+            "line": 49,
+            "physical_lines": 17,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_risk_zone_queries.py",
+        "physical_lines": 66,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "test_invalid_bbox",
+            "line": 29,
+            "physical_lines": 3,
+            "parameters": 1
+          },
+          {
+            "name": "test_invalid_bbox_does_not_query_database",
+            "line": 35,
+            "physical_lines": 5,
+            "parameters": 0
+          },
+          {
+            "name": "test_zone_limit_and_geometry_intersection",
+            "line": 43,
+            "physical_lines": 11,
+            "parameters": 0
+          },
+          {
+            "name": "test_empty_page_count_and_missing_zone",
+            "line": 57,
+            "physical_lines": 10,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_route_calculation.py",
+        "physical_lines": 337,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "response_for",
+            "line": 18,
+            "physical_lines": 26,
+            "parameters": 4
+          },
+          {
+            "name": "test_composition_sorts_deduplicates_and_offsets_steps",
+            "line": 47,
+            "physical_lines": 31,
+            "parameters": 0
+          },
+          {
+            "name": "test_disconnected_legs_are_rejected",
+            "line": 81,
+            "physical_lines": 13,
+            "parameters": 0
+          },
+          {
+            "name": "test_duplicate_geometry_keeps_fastest_duration",
+            "line": 97,
+            "physical_lines": 14,
+            "parameters": 0
+          },
+          {
+            "name": "test_composed_distance_limit",
+            "line": 115,
+            "physical_lines": 26,
+            "parameters": 1
+          },
+          {
+            "name": "test_combinations_and_repeated_calls_preserve_provider_steps",
+            "line": 144,
+            "physical_lines": 26,
+            "parameters": 0
+          },
+          {
+            "name": "test_limit_expiration_and_distance_limit",
+            "line": 173,
+            "physical_lines": 21,
+            "parameters": 1
+          },
+          {
+            "name": "test_total_timeout",
+            "line": 197,
+            "physical_lines": 12,
+            "parameters": 0
+          },
+          {
+            "name": "test_total_timeout.slow",
+            "line": 198,
+            "physical_lines": 2,
+            "parameters": 1
+          },
+          {
+            "name": "test_provider_contract",
+            "line": 226,
+            "physical_lines": 64,
+            "parameters": 2
+          },
+          {
+            "name": "test_provider_contract.handler",
+            "line": 227,
+            "physical_lines": 30,
+            "parameters": 1
+          },
+          {
+            "name": "test_missing_key",
+            "line": 293,
+            "physical_lines": 9,
+            "parameters": 0
+          },
+          {
+            "name": "test_three_stops_use_four_calls_and_return_at_most_three_routes",
+            "line": 305,
+            "physical_lines": 17,
+            "parameters": 0
+          },
+          {
+            "name": "test_failure_on_second_leg_returns_no_partial_itinerary",
+            "line": 325,
+            "physical_lines": 13,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_routing_risk.py",
+        "physical_lines": 367,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "incident",
+            "line": 13,
+            "physical_lines": 18,
+            "parameters": 4
+          },
+          {
+            "name": "grouped",
+            "line": 33,
+            "physical_lines": 4,
+            "parameters": 1
+          },
+          {
+            "name": "test_eligibility_does_not_sum_votes_between_reports",
+            "line": 39,
+            "physical_lines": 12,
+            "parameters": 0
+          },
+          {
+            "name": "test_temporal_weights_and_ssp_floor",
+            "line": 53,
+            "physical_lines": 14,
+            "parameters": 0
+          },
+          {
+            "name": "alternatives",
+            "line": 69,
+            "physical_lines": 34,
+            "parameters": 0
+          },
+          {
+            "name": "test_comparison_thirty_percent",
+            "line": 109,
+            "physical_lines": 21,
+            "parameters": 2
+          },
+          {
+            "name": "test_equal_exposure_breaks_ties_by_duration_then_geometry",
+            "line": 134,
+            "physical_lines": 37,
+            "parameters": 1
+          },
+          {
+            "name": "test_single_evaluated_route_has_no_lower_risk_alternative",
+            "line": 174,
+            "physical_lines": 18,
+            "parameters": 0
+          },
+          {
+            "name": "test_risk_evaluator_absent_data_failure_and_success",
+            "line": 195,
+            "physical_lines": 23,
+            "parameters": 0
+          },
+          {
+            "name": "test_lowest_exposure_is_preserved_even_outside_three_fastest",
+            "line": 221,
+            "physical_lines": 29,
+            "parameters": 0
+          },
+          {
+            "name": "test_road_client_filters_access_and_retains_grade_information",
+            "line": 254,
+            "physical_lines": 59,
+            "parameters": 2
+          },
+          {
+            "name": "test_road_client_filters_access_and_retains_grade_information.handler",
+            "line": 264,
+            "physical_lines": 31,
+            "parameters": 1
+          },
+          {
+            "name": "test_comparison_does_not_invent_safety_when_exposure_is_equal_or_missing",
+            "line": 330,
+            "physical_lines": 18,
+            "parameters": 2
+          },
+          {
+            "name": "test_database_failure_preserves_unavailable_risk",
+            "line": 351,
+            "physical_lines": 17,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_safety_guide_service.py",
+        "physical_lines": 70,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "new_guide",
+            "line": 11,
+            "physical_lines": 9,
+            "parameters": 2
+          },
+          {
+            "name": "sql",
+            "line": 22,
+            "physical_lines": 2,
+            "parameters": 1
+          },
+          {
+            "name": "service",
+            "line": 27,
+            "physical_lines": 2,
+            "parameters": 0
+          },
+          {
+            "name": "test_list_returns_guides_from_query",
+            "line": 32,
+            "physical_lines": 4,
+            "parameters": 1
+          },
+          {
+            "name": "test_list_empty_preserves_ordering",
+            "line": 39,
+            "physical_lines": 5,
+            "parameters": 1
+          },
+          {
+            "name": "test_get_by_slug_returns_guide",
+            "line": 47,
+            "physical_lines": 6,
+            "parameters": 1
+          },
+          {
+            "name": "test_get_by_slug_missing_raises_not_found",
+            "line": 56,
+            "physical_lines": 5,
+            "parameters": 1
+          },
+          {
+            "name": "test_queries_are_read_only",
+            "line": 64,
+            "physical_lines": 7,
+            "parameters": 1
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_security_configuration.py",
+        "physical_lines": 184,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "configured_keys",
+            "line": 19,
+            "physical_lines": 4,
+            "parameters": 0
+          },
+          {
+            "name": "test_valid_keys_are_preserved",
+            "line": 25,
+            "physical_lines": 7,
+            "parameters": 1
+          },
+          {
+            "name": "test_missing_key_is_rejected",
+            "line": 35,
+            "physical_lines": 8,
+            "parameters": 3
+          },
+          {
+            "name": "test_empty_or_invalid_type_is_rejected",
+            "line": 47,
+            "physical_lines": 7,
+            "parameters": 3
+          },
+          {
+            "name": "test_invalid_fernet_key_does_not_expose_inputs",
+            "line": 64,
+            "physical_lines": 10,
+            "parameters": 2
+          },
+          {
+            "name": "test_lookup_key_spaces_are_preserved",
+            "line": 76,
+            "physical_lines": 4,
+            "parameters": 1
+          },
+          {
+            "name": "test_invalid_key_never_generates_a_replacement",
+            "line": 82,
+            "physical_lines": 8,
+            "parameters": 1
+          },
+          {
+            "name": "run_security_process",
+            "line": 93,
+            "physical_lines": 41,
+            "parameters": 2
+          },
+          {
+            "name": "run_security_process.run",
+            "line": 114,
+            "physical_lines": 18,
+            "parameters": 4
+          },
+          {
+            "name": "test_encryption_and_lookup_survive_process_restarts",
+            "line": 136,
+            "physical_lines": 8,
+            "parameters": 1
+          },
+          {
+            "name": "test_different_encryption_key_cannot_decrypt",
+            "line": 146,
+            "physical_lines": 8,
+            "parameters": 1
+          },
+          {
+            "name": "test_different_lookup_key_changes_email_lookup",
+            "line": 156,
+            "physical_lines": 9,
+            "parameters": 1
+          },
+          {
+            "name": "test_application_import_rejects_invalid_configuration",
+            "line": 167,
+            "physical_lines": 18,
+            "parameters": 2
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_ssp_parser.py",
+        "physical_lines": 155,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "row",
+            "line": 12,
+            "physical_lines": 14,
+            "parameters": 1
+          },
+          {
+            "name": "content",
+            "line": 28,
+            "physical_lines": 6,
+            "parameters": 1
+          },
+          {
+            "name": "test_dedup_latest_version_and_normalization",
+            "line": 36,
+            "physical_lines": 8,
+            "parameters": 0
+          },
+          {
+            "name": "test_rejected_rows",
+            "line": 63,
+            "physical_lines": 5,
+            "parameters": 2
+          },
+          {
+            "name": "test_latest_conflict_not_arbitrarily_selected",
+            "line": 70,
+            "physical_lines": 3,
+            "parameters": 0
+          },
+          {
+            "name": "test_nature_changes_in_latest_version",
+            "line": 75,
+            "physical_lines": 5,
+            "parameters": 0
+          },
+          {
+            "name": "test_invalid_identity_cancels_load",
+            "line": 83,
+            "physical_lines": 3,
+            "parameters": 1
+          },
+          {
+            "name": "test_missing_headers",
+            "line": 88,
+            "physical_lines": 3,
+            "parameters": 0
+          },
+          {
+            "name": "test_invalid_boundary_precedes_csv_validation",
+            "line": 102,
+            "physical_lines": 3,
+            "parameters": 2
+          },
+          {
+            "name": "test_malformed_csv_is_rejected",
+            "line": 108,
+            "physical_lines": 15,
+            "parameters": 1
+          },
+          {
+            "name": "test_rejection_precedence_does_not_expose_location",
+            "line": 139,
+            "physical_lines": 6,
+            "parameters": 2
+          },
+          {
+            "name": "test_conflict_precedes_unsupported_nature",
+            "line": 147,
+            "physical_lines": 9,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_support_location_adapter.py",
+        "physical_lines": 95,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "test_converts_overpass_elements_to_support_locations",
+            "line": 45,
+            "physical_lines": 12,
+            "parameters": 4
+          },
+          {
+            "name": "test_uses_none_when_element_has_no_name",
+            "line": 59,
+            "physical_lines": 13,
+            "parameters": 0
+          },
+          {
+            "name": "test_ignores_invalid_overpass_elements",
+            "line": 83,
+            "physical_lines": 2,
+            "parameters": 1
+          },
+          {
+            "name": "test_converts_list_and_skips_invalid_elements",
+            "line": 87,
+            "physical_lines": 9,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_support_location_clients.py",
+        "physical_lines": 87,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "use_mock_transport",
+            "line": 9,
+            "physical_lines": 16,
+            "parameters": 1
+          },
+          {
+            "name": "use_mock_transport.install",
+            "line": 12,
+            "physical_lines": 11,
+            "parameters": 1
+          },
+          {
+            "name": "use_mock_transport.install.create_client",
+            "line": 15,
+            "physical_lines": 2,
+            "parameters": 1
+          },
+          {
+            "name": "test_overpass_client_sends_query_and_parses_elements",
+            "line": 28,
+            "physical_lines": 24,
+            "parameters": 1
+          },
+          {
+            "name": "test_overpass_client_sends_query_and_parses_elements.handler",
+            "line": 31,
+            "physical_lines": 6,
+            "parameters": 1
+          },
+          {
+            "name": "test_overpass_client_raises_external_error_for_http_failure",
+            "line": 55,
+            "physical_lines": 10,
+            "parameters": 1
+          },
+          {
+            "name": "test_overpass_falls_back_after_primary_failure",
+            "line": 69,
+            "physical_lines": 19,
+            "parameters": 2
+          },
+          {
+            "name": "test_overpass_falls_back_after_primary_failure.handler",
+            "line": 72,
+            "physical_lines": 7,
+            "parameters": 1
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_support_location_service.py",
+        "physical_lines": 57,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "test_returns_stations_sorted_by_haversine_distance",
+            "line": 12,
+            "physical_lines": 29,
+            "parameters": 0
+          },
+          {
+            "name": "test_returns_empty_list_when_overpass_finds_no_stations",
+            "line": 44,
+            "physical_lines": 14,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/tests/unit/test_user_service.py",
+        "physical_lines": 60,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "test_existing_account_is_accepted",
+            "line": 16,
+            "physical_lines": 7,
+            "parameters": 0
+          },
+          {
+            "name": "test_missing_account_is_rejected",
+            "line": 26,
+            "physical_lines": 5,
+            "parameters": 0
+          },
+          {
+            "name": "test_primary_emergency_phone_is_selected_and_decrypted",
+            "line": 34,
+            "physical_lines": 12,
+            "parameters": 0
+          },
+          {
+            "name": "test_missing_primary_emergency_phone_returns_none",
+            "line": 49,
+            "physical_lines": 4,
+            "parameters": 0
+          },
+          {
+            "name": "test_invalid_encrypted_phone_is_not_treated_as_missing",
+            "line": 56,
+            "physical_lines": 5,
+            "parameters": 0
+          }
+        ]
+      }
+    ]
+  },
+  "migrations": {
+    "summary": {
+      "files": 15,
+      "physical_lines": 709,
+      "classes": 0,
+      "functions": 30,
+      "functions_over_50_lines": 1,
+      "functions_over_100_lines": 0
+    },
+    "files": [
+      {
+        "path": "backend/alembic/env.py",
+        "physical_lines": 73,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "run_migrations_offline",
+            "line": 36,
+            "physical_lines": 13,
+            "parameters": 0
+          },
+          {
+            "name": "run_migrations_online",
+            "line": 51,
+            "physical_lines": 17,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/alembic/versions/0001_create_reports.py",
+        "physical_lines": 78,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "upgrade",
+            "line": 20,
+            "physical_lines": 53,
+            "parameters": 0
+          },
+          {
+            "name": "downgrade",
+            "line": 75,
+            "physical_lines": 4,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/alembic/versions/0002_report_device_id.py",
+        "physical_lines": 19,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "upgrade",
+            "line": 12,
+            "physical_lines": 3,
+            "parameters": 0
+          },
+          {
+            "name": "downgrade",
+            "line": 17,
+            "physical_lines": 3,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/alembic/versions/0003_report_interactions.py",
+        "physical_lines": 62,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "upgrade",
+            "line": 15,
+            "physical_lines": 40,
+            "parameters": 0
+          },
+          {
+            "name": "downgrade",
+            "line": 57,
+            "physical_lines": 6,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/alembic/versions/0004_merge_auth_reports.py",
+        "physical_lines": 14,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "upgrade",
+            "line": 9,
+            "physical_lines": 2,
+            "parameters": 0
+          },
+          {
+            "name": "downgrade",
+            "line": 13,
+            "physical_lines": 2,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/alembic/versions/0005_report_user_foreign_keys.py",
+        "physical_lines": 42,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "upgrade",
+            "line": 12,
+            "physical_lines": 24,
+            "parameters": 0
+          },
+          {
+            "name": "downgrade",
+            "line": 38,
+            "physical_lines": 5,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/alembic/versions/0006_create_comments.py",
+        "physical_lines": 64,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "upgrade",
+            "line": 12,
+            "physical_lines": 47,
+            "parameters": 0
+          },
+          {
+            "name": "downgrade",
+            "line": 61,
+            "physical_lines": 4,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/alembic/versions/0007_create_safety_guides.py",
+        "physical_lines": 58,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "upgrade",
+            "line": 42,
+            "physical_lines": 13,
+            "parameters": 0
+          },
+          {
+            "name": "downgrade",
+            "line": 57,
+            "physical_lines": 2,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/alembic/versions/0007_ssp_safety_records.py",
+        "physical_lines": 42,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "upgrade",
+            "line": 13,
+            "physical_lines": 26,
+            "parameters": 0
+          },
+          {
+            "name": "downgrade",
+            "line": 41,
+            "physical_lines": 2,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/alembic/versions/0008_risk_geography_indexes.py",
+        "physical_lines": 31,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "upgrade",
+            "line": 12,
+            "physical_lines": 15,
+            "parameters": 0
+          },
+          {
+            "name": "downgrade",
+            "line": 29,
+            "physical_lines": 3,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/alembic/versions/0009_create_history.py",
+        "physical_lines": 40,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "upgrade",
+            "line": 12,
+            "physical_lines": 23,
+            "parameters": 0
+          },
+          {
+            "name": "downgrade",
+            "line": 37,
+            "physical_lines": 4,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/alembic/versions/5a904edfe58c_merge_migration_heads.py",
+        "physical_lines": 27,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "upgrade",
+            "line": 22,
+            "physical_lines": 2,
+            "parameters": 0
+          },
+          {
+            "name": "downgrade",
+            "line": 26,
+            "physical_lines": 2,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/alembic/versions/80a8d7a6d903_create_users_and_emergency_contacts.py",
+        "physical_lines": 56,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "upgrade",
+            "line": 22,
+            "physical_lines": 24,
+            "parameters": 0
+          },
+          {
+            "name": "downgrade",
+            "line": 49,
+            "physical_lines": 7,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/alembic/versions/d54d18c82688_add_password_reset_tokens.py",
+        "physical_lines": 43,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "upgrade",
+            "line": 22,
+            "physical_lines": 14,
+            "parameters": 0
+          },
+          {
+            "name": "downgrade",
+            "line": 39,
+            "physical_lines": 4,
+            "parameters": 0
+          }
+        ]
+      },
+      {
+        "path": "backend/alembic/versions/df09e334f526_create_login_attempts.py",
+        "physical_lines": 60,
+        "classes": 0,
+        "functions": [
+          {
+            "name": "upgrade",
+            "line": 21,
+            "physical_lines": 34,
+            "parameters": 0
+          },
+          {
+            "name": "downgrade",
+            "line": 57,
+            "physical_lines": 4,
+            "parameters": 0
+          }
+        ]
+      }
+    ]
+  }
+}

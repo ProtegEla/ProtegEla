@@ -60,6 +60,7 @@ async def test_create_normalizes_text_and_preserves_author(
 
 
 @pytest.mark.anyio
+@pytest.mark.parametrize("operation", ["create", "edit"])
 @pytest.mark.parametrize(
     "changes, field",
     [
@@ -81,17 +82,93 @@ async def test_create_normalizes_text_and_preserves_author(
     ],
 )
 async def test_invalid_data_never_reaches_persistence(
-    session: Mock, data: CreateReportData, changes: dict, field: str
+    session: Mock, data: CreateReportData, changes: dict, field: str, operation: str
 ) -> None:
     service = ReportService(session, today=lambda: date(2026, 10, 26))
     with pytest.raises(BusinessRuleException) as error:
-        await service.create(
-            replace(data, **changes), author_id=uuid4(), device_id=uuid4()
-        )
+        if operation == "create":
+            await service.create(
+                replace(data, **changes), author_id=uuid4(), device_id=uuid4()
+            )
+        else:
+            await service.edit(uuid4(), replace(data, **changes), author_id=uuid4())
     assert error.value.code == "VALIDATION_ERROR"
     assert error.value.details[0]["field"] == field
     session.execute.assert_not_called()
     session.add.assert_not_called()
+    session.scalar.assert_not_called()
+    session.rollback.assert_not_awaited()
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "description,reference",
+    [("  relato  ", "  praça  "), (" \n ", "  "), (" " + "x" * 1000, "x" * 255)],
+)
+async def test_create_and_edit_prepare_same_fields_without_changing_identity(
+    session, data, description, reference
+):
+    author_id, device_id = uuid4(), uuid4()
+    service = ReportService(session, today=lambda: date(2026, 10, 26))
+    changed = replace(
+        data, description=description, address_reference=reference,
+        category="Furto", incident_period="tarde", incident_time=time(12),
+        is_anonymous=False,
+    )
+    created = await service.create(changed, author_id=author_id, device_id=device_id)
+    report = await service.create(data, author_id=author_id, device_id=device_id)
+    report.id = uuid4()
+    original_created = report.created_at
+    session.scalar.return_value = report
+
+    edited = await service.edit(report.id, changed, author_id=author_id)
+
+    for field in (
+        "category", "description", "address_reference", "incident_date",
+        "incident_period", "incident_time", "is_anonymous",
+    ):
+        assert getattr(edited, field) == getattr(created, field)
+    assert to_shape(edited.location).equals(to_shape(created.location))
+    assert edited.location.srid == 4326
+    assert edited.author_id == author_id
+    assert edited.device_id == device_id
+    assert edited.id == report.id
+    assert edited.created_at is original_created
+    assert changed.description == description
+    assert changed.address_reference == reference
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("operation", ["create", "edit"])
+@pytest.mark.parametrize(
+    "changes,field",
+    [
+        ({"latitude": True, "category": "outra"}, "location.latitude"),
+        ({"incident_date": date(2026, 10, 27), "incident_time": time(12)}, "incident_date"),
+        ({"is_anonymous": "true", "incident_time": time(12)}, "is_anonymous"),
+        ({"description": "x" * 1001, "address_reference": "x" * 256}, "description"),
+    ],
+)
+async def test_validation_preserves_first_error(session, data, operation, changes, field):
+    service = ReportService(session, today=lambda: date(2026, 10, 26))
+    with pytest.raises(BusinessRuleException) as error:
+        if operation == "create":
+            await service.create(replace(data, **changes), author_id=uuid4(), device_id=uuid4())
+        else:
+            await service.edit(uuid4(), replace(data, **changes), author_id=uuid4())
+    assert error.value.details[0]["field"] == field
+    session.scalar.assert_not_called()
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("operation", ["scalar", "flush", "refresh", "commit"])
+async def test_edit_persistence_failure_rolls_back(session, data, operation):
+    author_id = uuid4()
+    session.scalar.return_value = Mock(author_id=author_id)
+    getattr(session, operation).side_effect = RuntimeError("database failure")
+    with pytest.raises(RuntimeError, match="database failure"):
+        await ReportService(session).edit(uuid4(), data, author_id=author_id)
+    session.rollback.assert_awaited_once()
 
 
 @pytest.mark.anyio

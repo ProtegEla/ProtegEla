@@ -1,0 +1,200 @@
+[
+  {
+    "cell": null,
+    "code": "F401",
+    "end_location": {
+      "column": 35,
+      "row": 8
+    },
+    "filename": "backend/src/modules/emergency/models.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 9
+          },
+          "location": {
+            "column": 1,
+            "row": 8
+          }
+        }
+      ],
+      "message": "Remove unused import: `src.core.database.Base`"
+    },
+    "location": {
+      "column": 31,
+      "row": 8
+    },
+    "message": "`src.core.database.Base` imported but unused",
+    "noqa_row": 8,
+    "url": "https://docs.astral.sh/ruff/rules/unused-import"
+  },
+  {
+    "cell": null,
+    "code": "F401",
+    "end_location": {
+      "column": 35,
+      "row": 7
+    },
+    "filename": "backend/src/modules/notifications/models.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 8
+          },
+          "location": {
+            "column": 1,
+            "row": 7
+          }
+        }
+      ],
+      "message": "Remove unused import: `src.core.database.Base`"
+    },
+    "location": {
+      "column": 31,
+      "row": 7
+    },
+    "message": "`src.core.database.Base` imported but unused",
+    "noqa_row": 7,
+    "url": "https://docs.astral.sh/ruff/rules/unused-import"
+  },
+  {
+    "cell": null,
+    "code": "F401",
+    "end_location": {
+      "column": 35,
+      "row": 7
+    },
+    "filename": "backend/src/modules/routes/models.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 8
+          },
+          "location": {
+            "column": 1,
+            "row": 7
+          }
+        }
+      ],
+      "message": "Remove unused import: `src.core.database.Base`"
+    },
+    "location": {
+      "column": 31,
+      "row": 7
+    },
+    "message": "`src.core.database.Base` imported but unused",
+    "noqa_row": 7,
+    "url": "https://docs.astral.sh/ruff/rules/unused-import"
+  },
+  {
+    "cell": null,
+    "code": "F401",
+    "end_location": {
+      "column": 55,
+      "row": 4
+    },
+    "filename": "backend/src/modules/support_locations/clients.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "from pydantic import BaseModel, Field",
+          "end_location": {
+            "column": 55,
+            "row": 4
+          },
+          "location": {
+            "column": 1,
+            "row": 4
+          }
+        }
+      ],
+      "message": "Remove unused import: `pydantic.ValidationError`"
+    },
+    "location": {
+      "column": 40,
+      "row": 4
+    },
+    "message": "`pydantic.ValidationError` imported but unused",
+    "noqa_row": 4,
+    "url": "https://docs.astral.sh/ruff/rules/unused-import"
+  },
+  {
+    "cell": null,
+    "code": "F401",
+    "end_location": {
+      "column": 35,
+      "row": 7
+    },
+    "filename": "backend/src/modules/support_locations/models.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 8
+          },
+          "location": {
+            "column": 1,
+            "row": 7
+          }
+        }
+      ],
+      "message": "Remove unused import: `src.core.database.Base`"
+    },
+    "location": {
+      "column": 31,
+      "row": 7
+    },
+    "message": "`src.core.database.Base` imported but unused",
+    "noqa_row": 7,
+    "url": "https://docs.astral.sh/ruff/rules/unused-import"
+  },
+  {
+    "cell": null,
+    "code": "F811",
+    "end_location": {
+      "column": 35,
+      "row": 17
+    },
+    "filename": "backend/src/modules/users/models.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 18
+          },
+          "location": {
+            "column": 1,
+            "row": 17
+          }
+        }
+      ],
+      "message": "Remove definition: `Base`"
+    },
+    "location": {
+      "column": 31,
+      "row": 17
+    },
+    "message": "Redefinition of unused `Base` from line 8",
+    "noqa_row": 17,
+    "url": "https://docs.astral.sh/ruff/rules/redefined-while-unused"
+  }
+]

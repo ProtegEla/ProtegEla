@@ -1,0 +1,185 @@
+/tmp/protegela-quality-venv/lib/python3.12/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+sss........ssssssss.....s...ssssssssssssssssssssssssssssssssssssssssssss [ 10%]
+ss...........ss......ssssssssssssssssssssssssssssssssssss............... [ 21%]
+......................................................ssssssssssssssssss [ 32%]
+sssssss................sssssssssssssssssss.............................. [ 43%]
+........................................................................ [ 54%]
+........................................................................ [ 65%]
+........................................................................ [ 75%]
+........................................................................ [ 86%]
+........................................................................ [ 97%]
+................                                                         [100%]
+=============================== warnings summary ===============================
+tests/integration/test_route_endpoints.py:147
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/tests/integration/test_route_endpoints.py:147: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    BusinessRuleException("Sem caminho", code="ROUTE_NOT_FOUND"),
+
+tests/integration/test_address_endpoints.py: 6 warnings
+tests/integration/test_auth_password_reset.py: 2 warnings
+tests/integration/test_report_endpoint.py: 44 warnings
+tests/integration/test_route_endpoints.py: 8 warnings
+tests/integration/test_support_locations.py: 4 warnings
+  /tmp/protegela-quality-venv/lib/python3.12/site-packages/starlette/_exception_handler.py:59: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    response = await handler(conn, exc)  # type: ignore[arg-type]
+
+tests/integration/test_auth_password_reset.py::test_invalid_reset_payload_does_not_write[body2-PASSWORD_MISSING_UPPERCASE]
+tests/unit/test_password_policy.py::test_password_missing_uppercase_raises_exception
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/src/core/security.py:40: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    raise BusinessRuleException(
+
+tests/unit/test_activity_service.py: 4 warnings
+tests/unit/test_comment_service.py: 4 warnings
+tests/unit/test_history_service.py: 1 warning
+tests/unit/test_pagination.py: 32 warnings
+tests/unit/test_risk_zone_queries.py: 1 warning
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/src/core/pagination.py:21: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    raise BusinessRuleException("Paginação inválida.", code="VALIDATION_ERROR")
+
+tests/unit/test_comment_service.py::test_invalid_text[]
+tests/unit/test_comment_service.py::test_invalid_text[ \n\t]
+tests/unit/test_comment_service.py::test_invalid_text[value2]
+tests/unit/test_comment_service.py::test_invalid_text[None]
+tests/unit/test_comment_service.py::test_invalid_text[1]
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/comments/service.py:23: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    raise BusinessRuleException(
+
+tests/unit/test_password_policy.py::test_password_too_short_raises_exception
+tests/unit/test_register_service.py::test_register_user_rejects_weak_password_before_querying_db
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/src/core/security.py:35: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    raise BusinessRuleException(
+
+tests/unit/test_password_policy.py::test_password_missing_lowercase_raises_exception
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/src/core/security.py:45: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    raise BusinessRuleException(
+
+tests/unit/test_password_policy.py::test_password_missing_digit_raises_exception
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/src/core/security.py:50: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    raise BusinessRuleException(
+
+tests/unit/test_password_policy.py::test_password_missing_special_char_raises_exception
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/src/core/security.py:55: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    raise BusinessRuleException(
+
+tests/unit/test_report_interactions.py: 2 warnings
+tests/unit/test_report_service.py: 42 warnings
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/reports/service.py:389: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    raise BusinessRuleException(
+
+tests/unit/test_risk_zone_queries.py: 11 warnings
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/risk_zones/service.py:381: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    raise BusinessRuleException(
+
+tests/unit/test_risk_zone_queries.py::test_zone_limit_and_geometry_intersection
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/risk_zones/service.py:344: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    raise BusinessRuleException(
+
+tests/unit/test_route_calculation.py::test_limit_expiration_and_distance_limit
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/routes/service.py:135: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    raise BusinessRuleException(
+
+tests/unit/test_route_calculation.py::test_provider_contract[no_route]
+tests/unit/test_route_calculation.py::test_provider_contract[no_point]
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/src/modules/routes/clients.py:113: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    raise BusinessRuleException(
+
+tests/unit/test_route_calculation.py::test_failure_on_second_leg_returns_no_partial_itinerary
+  /home/guiosa/imeusp/mac0332/ProtegEla/backend/tests/unit/test_route_calculation.py:334: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.
+    BusinessRuleException("Sem caminho", code="ROUTE_NOT_FOUND"),
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/integration/test_activity.py:15: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_activity.py:102: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_activity.py:139: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_auth_login.py:14: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [2] tests/integration/test_auth_login.py:64: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_auth_login.py:113: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_auth_login.py:141: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_auth_login.py:207: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_auth_login.py:255: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_auth_login.py:285: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_auth_password_reset.py:81: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_auth_register.py:38: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_auth_register.py:49: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [2] tests/integration/test_auth_register.py:65: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_auth_register.py:75: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [4] tests/integration/test_auth_register.py:84: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [2] tests/integration/test_auth_report_migrations.py:76: Defina TEST_DATABASE_SYNC_URL para testar migrações
+SKIPPED [1] tests/integration/test_auth_report_migrations.py:118: Defina TEST_DATABASE_SYNC_URL para testar migrações
+SKIPPED [1] tests/integration/test_auth_report_migrations.py:133: Defina TEST_DATABASE_SYNC_URL para testar migrações
+SKIPPED [3] tests/integration/test_auth_report_migrations.py:166: Defina TEST_DATABASE_SYNC_URL para testar migrações
+SKIPPED [1] tests/integration/test_auth_report_migrations.py:271: Defina TEST_DATABASE_SYNC_URL para testar migrações
+SKIPPED [1] tests/integration/test_authenticated_reports.py:37: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [2] tests/integration/test_authenticated_reports.py:122: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_comments.py:55: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_comments.py:132: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_comments.py:150: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_comments.py:169: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [5] tests/integration/test_comments.py:196: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [9] tests/integration/test_comments.py:227: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_comments.py:249: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_comments.py:266: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_comments.py:292: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_comments.py:325: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_emergency.py:24: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_emergency.py:65: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_emergency.py:79: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_emergency.py:105: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [2] tests/integration/test_history_endpoints.py:42: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_history_endpoints.py:99: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_history_endpoints.py:114: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_history_endpoints.py:166: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_history_endpoints.py:195: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [4] tests/integration/test_history_endpoints.py:227: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_history_endpoints.py:245: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [3] tests/integration/test_history_endpoints.py:284: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_history_endpoints.py:292: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_report_creation.py:111: Defina TEST_DATABASE_SYNC_URL para testar PostgreSQL/PostGIS
+SKIPPED [2] tests/integration/test_report_creation.py:244: Defina TEST_DATABASE_SYNC_URL para testar PostgreSQL/PostGIS
+SKIPPED [2] tests/integration/test_report_creation.py:285: Defina TEST_DATABASE_SYNC_URL para testar PostgreSQL/PostGIS
+SKIPPED [4] tests/integration/test_report_creation.py:314: Defina TEST_DATABASE_SYNC_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_report_creation.py:341: Defina TEST_DATABASE_SYNC_URL para testar PostgreSQL/PostGIS
+SKIPPED [2] tests/integration/test_report_creation.py:364: Defina TEST_DATABASE_SYNC_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_report_creation.py:388: Defina TEST_DATABASE_SYNC_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_report_creation.py:409: Defina TEST_DATABASE_SYNC_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_report_creation.py:439: Defina TEST_DATABASE_SYNC_URL para testar PostgreSQL/PostGIS
+SKIPPED [2] tests/integration/test_report_creation.py:477: Defina TEST_DATABASE_SYNC_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_report_creation.py:542: Defina TEST_DATABASE_SYNC_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_report_creation.py:554: Defina TEST_DATABASE_SYNC_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_report_creation.py:575: Defina TEST_DATABASE_SYNC_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_report_creation.py:610: Defina TEST_DATABASE_SYNC_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_report_creation.py:635: Defina TEST_DATABASE_SYNC_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_report_creation.py:660: Defina TEST_DATABASE_SYNC_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_report_persistence.py:64: Defina TEST_DATABASE_SYNC_URL para testar PostgreSQL/PostGIS
+SKIPPED [2] tests/integration/test_report_persistence.py:93: Defina TEST_DATABASE_SYNC_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_report_persistence.py:118: Defina TEST_DATABASE_SYNC_URL para testar PostgreSQL/PostGIS
+SKIPPED [2] tests/integration/test_report_persistence.py:131: Defina TEST_DATABASE_SYNC_URL para testar PostgreSQL/PostGIS
+SKIPPED [4] tests/integration/test_report_persistence.py:157: Defina TEST_DATABASE_SYNC_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_report_persistence.py:192: Defina TEST_DATABASE_SYNC_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_report_persistence.py:233: Defina TEST_DATABASE_SYNC_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_report_persistence.py:244: Defina TEST_DATABASE_SYNC_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_report_persistence.py:264: Defina TEST_DATABASE_SYNC_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_report_persistence.py:281: Defina TEST_DATABASE_SYNC_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_report_persistence.py:290: Defina TEST_DATABASE_SYNC_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_risk_geography_migration.py:9: Defina TEST_DATABASE_SYNC_URL para testar migrações
+SKIPPED [1] tests/integration/test_risk_zone_endpoints.py:15: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_risk_zone_endpoints.py:92: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [4] tests/integration/test_risk_zone_grouping.py:40: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_risk_zone_grouping.py:62: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_risk_zone_grouping.py:109: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_route_risk_spatial.py:31: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [5] tests/integration/test_route_risk_spatial.py:56: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_route_risk_spatial.py:84: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_route_risk_spatial.py:137: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_safety_guides.py:25: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_safety_guides.py:35: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_safety_guides.py:41: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_safety_guides.py:51: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [4] tests/integration/test_safety_guides.py:58: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_ssp_import.py:13: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_ssp_import.py:54: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+SKIPPED [1] tests/integration/test_ssp_import.py:70: Defina TEST_DATABASE_URL para testar PostgreSQL/PostGIS
+524 passed, 140 skipped, 179 warnings in 5.68s

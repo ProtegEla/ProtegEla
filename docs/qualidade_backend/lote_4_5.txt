@@ -1,0 +1,75 @@
+LOTE 4.5 — PAGINAÇÃO COMPARTILHADA
+Data: 30/11/2026
+
+Alteração
+Criado core/pagination.py com PageMeta e validate_pagination.
+comments, users, history e risk_zones agora usam a mesma validação antes
+de qualquer consulta, nas posições anteriores de cada fluxo.
+Os schemas e routers importam PageMeta diretamente do núcleo, removendo
+a dependência acidental dos outros módulos em comments/schemas.py.
+
+PageMeta mantém exatamente os campos page, page_size e total_records com
+os tipos originais. Não foram acrescentadas restrições ao modelo de resposta.
+A validação do serviço preserva type(...) is int para rejeitar bool, números
+em ponto flutuante e strings; page >= 1 e page_size entre 1 e 100.
+Mensagem Paginação inválida., código VALIDATION_ERROR, status 422 e detalhes
+vazios foram preservados. Não foram alterados SQL, ordenação, contagem,
+autorizações, transações, contratos de entrada ou frontend.
+
+Justificativa arquitetural
+Extract Function e Move Class para uma responsabilidade efetivamente
+compartilhada. As quatro cópias da validação tornam-se quatro chamadas ao
+mesmo helper. Não foi criado um repositório genérico ou unificadas consultas
+que possuem regras distintas de visibilidade e persistência.
+
+Testes e contrato HTTP
+32 casos novos passaram antes da refatoração: oito entradas inválidas nos
+quatro serviços, verificando erro e ausência total de chamadas à sessão.
+Depois foram adicionados três casos de limites válidos: page_size=1 e 100,
+além de página alta sem introduzir um limite inexistente de páginas.
+
+O OpenAPI completo foi salvo em /tmp antes da extração e comparado, como
+JSON ordenado, ao gerado depois. Resultado: integralmente idêntico, incluindo
+rotas, parâmetros, nomes dos schemas, propriedades e referências.
+SHA-256 de ambos os documentos normalizados:
+61daf4f97d1b2a98f0cc1aed6ca7a8938d73f347e30ae95dba6be900aabe711c
+O snapshot temporário não foi adicionado ao repositório.
+
+Validação
+Comando em backend, fora do sandbox como nos lotes anteriores:
+DEBUG=false /tmp/protegela-quality-venv/bin/python -m pytest -q -ra -o faulthandler_timeout=30
+Resultado: 494 aprovados, 140 ignorados, 0 falhas; 179 avisos, 4,57 segundos.
+Os 32 avisos adicionais correspondem aos novos testes de paginação inválida
+que exercitam a constante 422 descontinuada no Starlette instalado.
+Ruff E4/E7/E9/F nos arquivos do lote: nenhum alerta.
+git diff --check: passou.
+Os dois arquivos Python novos foram formatados com Black; não houve
+reformatação integral dos arquivos existentes.
+
+Limitação
+Os 140 casos dependentes de PostgreSQL/PostGIS e migrações continuam ignorados.
+A igualdade de OpenAPI e os testes disponíveis não substituem a execução
+dos cenários de integração com banco isolado.
+
+Arquivos criados
+- backend/src/core/pagination.py
+- backend/tests/unit/test_pagination.py
+- docs/qualidade_backend/lote_4_5.txt (este registro)
+Arquivos modificados
+- backend/src/modules/comments/service.py
+- backend/src/modules/comments/schemas.py
+- backend/src/modules/comments/router.py
+- backend/src/modules/history/service.py
+- backend/src/modules/history/schemas.py
+- backend/src/modules/history/router.py
+- backend/src/modules/risk_zones/service.py
+- backend/src/modules/risk_zones/schemas.py
+- backend/src/modules/risk_zones/router.py
+- backend/src/modules/users/service.py
+- backend/src/modules/users/schemas.py
+- backend/src/modules/users/router.py
+Nenhum arquivo excluído. Linha de base e alterações anteriores preservadas.
+
+Próximo lote proposto
+4.6: extrair schemas de autenticação e compartilhar normalização de e-mail,
+preservando regras, nomes dos schemas e contratos. Aguardando confirmação.
