@@ -1155,10 +1155,10 @@ export default function HomeScreen() {
                     onPress={toggleTheme}
                   />
 
-                  <ProfileMenuItem
+                  {/* <ProfileMenuItem
                     label="Endpoint da API"
                     onPress={handleOpenApiModal}
-                  />
+                  /> */}
 
                   <ProfileMenuItem
                     label="Sair"
