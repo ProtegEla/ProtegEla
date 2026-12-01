@@ -5,8 +5,8 @@ from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.database import get_db_session
-from src.modules.auth.dependencies import get_current_author
-from src.modules.comments.schemas import PageMeta
+from src.api.dependencies import get_current_author
+from src.core.pagination import PageMeta
 from src.modules.history.schemas import (
     HistoryPage,
     HistoryResponse,

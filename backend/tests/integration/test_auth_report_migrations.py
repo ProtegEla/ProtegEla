@@ -239,7 +239,7 @@ def test_merged_history_preserves_data_and_matches_models(migration_database, in
         )
         assert connection.execute(
             text("SELECT version_num FROM alembic_version")
-        ).scalars().all() == ["0009_create_history"]
+        ).scalars().all() == ["833d1e1a5e21"]
         for table, (record_id, before) in preserved.items():
             after = connection.execute(
                 text(f"SELECT * FROM {table} WHERE id = :id"), {"id": record_id}
@@ -290,6 +290,7 @@ def test_history_migration_roundtrip_and_cascade(migration_database):
         assert connection.scalar(text("SELECT count(*) FROM history_entries")) == 0
     migrate("downgrade", "d54d18c82688")
     with engine.connect() as connection:
-        assert not inspect(connection).has_table("history_entries")
+        schema = connection.scalar(text("SELECT current_schema()"))
+        assert not inspect(connection).has_table("history_entries", schema=schema)
     migrate("upgrade", "head")
     migrate("check")

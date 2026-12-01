@@ -1,0 +1,250 @@
+RELATÓRIO DE TESTES — PROTEGELA
+Data da execução: 30/11/2026
+Branch: refactor/backend-architecture
+Commit: aa156307c2c72a6d9eea1dd7563d42a781b0cfda
+Referência de planejamento: docs/plano_de_testes.txt
+Evidências: docs/evidencias_testes/2026-11-30/
+
+1. OBJETIVO E RESULTADO GERAL
+
+Os testes foram executados novamente para verificar o comportamento atual
+após a integração de funcionalidades e as correções da arquitetura do backend.
+Não foram criadas funcionalidades ou alterados testes para obter aprovação.
+
+Resultado desta execução:
+- Backend: 690 testes aprovados, nenhum reprovado e nenhum ignorado.
+  São 419 casos na pasta de testes unitários e 271 na de integração.
+- Frontend: 43 testes aprovados em 7 suítes, nenhum reprovado ou ignorado.
+- TypeScript: verificação de tipos aprovada, sem diagnósticos.
+
+Os testes automatizados passaram. Isso não significa que todos os requisitos
+ou o aplicativo completo tenham sido aprovados em dispositivos reais.
+As validações não realizadas estão descritas na seção 5.
+
+2. ESTRATÉGIA DE TESTES
+
+Testes unitários
+Verificam partes pequenas do sistema de forma controlada. Por exemplo:
+rejeitar uma coordenada inválida, normalizar um texto, comparar alternativas
+de rota ou impedir o uso de um token de recuperação expirado.
+No backend, ficam em backend/tests/unit/; no aplicativo, em pastas __tests__/.
+
+Em muitos desses testes, dependências como banco, rede e armazenamento nativo
+são substituídas por simulações. Isso permite provocar sucesso, timeout ou
+respostas inválidas sem depender de um serviço externo disponível.
+
+Verificações de arquitetura
+Seis testes estáticos examinam o código para conferir as regras do ADR 07:
+interfaces públicas entre módulos, ausência de ciclos, separação entre contratos
+e HTTP, acesso aos modelos e limites dos helpers de limpeza transacional.
+Eles fazem parte dos 419 casos classificados na pasta unit; não são testes
+adicionais a serem somados aos 690.
+
+Testes de integração
+Verificam componentes trabalhando juntos. No backend, incluem requisições HTTP
+à aplicação FastAPI, autenticação, respostas de erro e acesso real ao banco.
+Foi utilizado PostgreSQL com PostGIS para persistência, restrições, consultas
+espaciais, migrações, concorrência e transações.
+
+Nem todo teste da pasta integration utiliza banco: alguns verificam HTTP com
+serviços simulados. Todos os 271 casos dessa pasta foram executados; nenhum
+foi pulado por ausência de configuração do banco.
+
+Testes de aceitação
+Não foi realizada uma rodada manual de aceitação com usuárias, navegador,
+emulador ou celular nesta execução. Os fluxos HTTP automatizados ajudam a
+verificar funcionalidades, mas não substituem o percurso completo pelas telas.
+Os cenários de aceitação continuam previstos no plano de testes.
+
+3. FERRAMENTAS E AMBIENTE
+
+Backend
+- Python 3.12.12.
+- pytest 9.2.0: execução dos testes.
+- pytest-asyncio 1.5.0 e suporte AnyIO: execução de cenários assíncronos.
+- HTTPX 0.29.0: requisições HTTP de teste à aplicação e simulação de provedores.
+- coverage.py 7.18.0: medição de cobertura de linhas e ramificações.
+- SQLAlchemy 2.1.9, asyncpg 0.32.0 e GeoAlchemy2 0.21.0: acesso ao banco.
+- PostgreSQL 16.15 e PostGIS 3.6.4.
+
+Frontend
+- Node.js 26.5.0.
+- Jest 29.7.0, Babel e ambiente Node: execução dos testes TypeScript.
+- TypeScript 5.3.3: checagem de tipos com tsc --noEmit.
+- As versões instaladas estão registradas nos arquivos de ambiente.
+
+Isolamento e dados
+O backend utilizou o banco exclusivo protegela_merge_test, na porta local
+55432, em uma instância temporária com dados em /tmp. As migrações estavam
+aplicadas até 833d1e1a5e21. Fixtures isolam schemas ou revertem transações.
+O banco de desenvolvimento não foi usado.
+
+Foram usados dados fictícios e chaves de teste. ORS, Overpass, consultas externas
+de endereço e SMTP foram simulados nos cenários automatizados. Não foram
+realizadas chamadas telefônicas nem acionados serviços reais de emergência.
+
+A primeira checagem TypeScript encontrou pacotes declarados que estavam ausentes
+na instalação local. Foi executado npm ci para restaurar as dependências do
+package-lock.json. Depois, TypeScript e Jest foram executados com sucesso.
+Não houve alteração de package.json, package-lock.json ou dependências declaradas.
+O diagnóstico inicial foi preservado em typescript-inicial.log.
+
+4. O QUE FOI COBERTO
+
+Conta, autenticação e recuperação de senha
+Cadastro, validação de dados, e-mail duplicado, contatos opcionais e inválidos,
+criptografia, hash de senha, login, tokens, limite de tentativas, recuperação,
+expiração, uso único, troca de senha e resposta genérica para falhas de entrega.
+A entrega real de e-mail não foi verificada.
+
+Relatos e comentários
+Criação, consulta, edição e exclusão; autoria e anonimato; coordenadas, datas,
+horários, categorias e textos; permissões; paginação; confirmações e denúncias;
+repetição e conflito de interações; ocultação e operações concorrentes.
+A regra atual mantém o mínimo de três denúncias e o limiar estrito de 30%.
+
+Privacidade e histórico
+Separação dos dados entre contas, resumos cifrados, retenção de 30 dias,
+limites de quantidade, limpeza, exclusão e relacionamentos de banco.
+Os testes da exclusão de conta entre módulos verificam tanto o sucesso quanto
+a preservação dos registros originais após uma falha seguida de rollback.
+
+Zonas de risco, rotas e SSP
+Agrupamento espacial, limites e pesos temporais, elegibilidade, parser e
+extração SSP, versões e rejeições, importação, composição de trechos,
+limites de distância, desempates, avaliação incompleta e desvio acima de 30%.
+O PostGIS foi real; os provedores de rotas e vias foram simulados.
+
+Conteúdo, endereços e locais de apoio
+Endpoints de orientações e telefones úteis, contato principal/fallback,
+validação de consultas, conversão de dados Overpass, servidores alternativos
+e ordenação de delegacias por distância Haversine.
+
+Migrações e integridade
+Atualizações de schemas, preservação de dados, restrições e chaves estrangeiras,
+upgrade/downgrade e verificação de compatibilidade entre modelos e migrações.
+Os subprocessos de migração foram exercitados pelos testes, embora sua execução
+interna não seja contabilizada pela cobertura do processo principal.
+
+Frontend
+Sete suítes cobrem funções e serviços de:
+- busca de endereços para relatos;
+- validação de coordenadas e representação dos relatos;
+- cálculos auxiliares da navegação;
+- serviços de endereços, rotas e locais de apoio;
+- armazenamento e cache local.
+
+Esses testes usam ambiente Node e simulações de rede/armazenamento. Não comprovam
+renderização de telas ou funcionamento dos módulos nativos no celular.
+
+5. O QUE FICOU FORA DO ESCOPO E LACUNAS
+
+Não foram executados:
+- Aceitação manual ou testes completos de ponta a ponta pelas telas do app.
+- Chamadas nativas, GPS real, permissões Android/iOS, navegação com tela bloqueada
+  ou aplicativo minimizado e notificação persistente em aparelho.
+- Validação de acessibilidade, contraste e tamanho dos alvos de toque.
+- Medições dos requisitos de tempo, como mapa sob 4G ou início de ligação.
+- Entrega SMTP real, quotas/chaves ORS, disponibilidade Overpass e qualidade
+  geográfica dos dados reais em todas as regiões.
+- Auditoria completa de segurança, implantação HTTPS, teste de carga ou pentest.
+- Funcionalidades futuras, como o alerta de proximidade RF13 ainda não entregue.
+
+Há lacunas nos próprios testes automatizados:
+- Nem todos os métodos de perfil e gerenciamento de contatos de users têm
+  cobertura suficiente. users/service.py tem 29,73% de linhas cobertas.
+- auth/email.py tem 33,33% de linhas cobertas; a simulação de envio não valida
+  a conexão SMTP nem a entrega efetiva.
+- Os comandos history/cleanup.py e risk_zones/import_ssp.py têm cobertura zero
+  nesta medição. Testar os serviços chamados não prova a execução do comando.
+- Telas, hooks e componentes críticos do frontend não estão incluídos na
+  cobertura medida. Os testes atuais não representam todo o aplicativo.
+
+Essas lacunas são pendências de validação, não cenários considerados aprovados.
+Não foram removidos testes ou utilizados skip/xfail para esconder falhas.
+
+6. COBERTURA E INTERPRETAÇÃO DOS RESULTADOS
+
+Backend — todo o diretório src
+- Linhas/instruções executáveis: 2.471 de 2.688 cobertas, ou 91,93%.
+- Ramificações: 351 de 436 cobertas, ou 80,50%.
+- Cobertura combinada de linhas e ramificações: 90,33%.
+- Execução: 690 aprovados em 77,66 segundos, com 211 avisos de depreciação.
+  Também foi emitido aviso de configuração do escopo do pytest-asyncio.
+
+Uma ramificação é uma alternativa de execução, como aceitar ou rejeitar uma
+entrada. Uma linha ter sido executada não garante que todas as alternativas
+ou todos os resultados dessa linha tenham sido testados.
+
+O coverage.py foi configurado para src, com ramificações. Não mede testes,
+arquivos Alembic fora desse diretório, código do frontend ou processos filhos.
+Os percentuais anteriores do relatório eram de outro estado do código e de
+outra medição. Não se deve interpretar sua diferença como ganho ou perda de
+qualidade sem alinhar arquivos, versões e critérios.
+
+Frontend — somente os oito arquivos carregados pelas suítes
+- Linhas: 191 de 228 cobertas, ou 83,77%.
+- Ramificações: 122 de 157 cobertas, ou 77,70%.
+- Execução: 43 aprovados em 7 suítes, em 0,812 segundo.
+
+A configuração atual do Jest não inclui automaticamente todos os arquivos do
+aplicativo na cobertura. Portanto, 83,77% NÃO é a cobertura global do frontend.
+O relatório HTML permite consultar os oito arquivos efetivamente medidos.
+
+Contagens de testes e percentuais de cobertura não equivalem ao percentual de
+requisitos atendidos. Servem como evidência de execução e indicação de lacunas.
+
+7. EVIDÊNCIAS E COMO REPETIR
+
+Todos os caminhos abaixo são relativos a docs/evidencias_testes/2026-11-30/.
+
+Resultados
+- backend.log: execução completa, avisos e resumo do pytest.
+- backend-junit.xml: resultado individual dos 690 casos, em formato JUnit.
+- backend-cobertura.txt: cobertura por arquivo em formato legível.
+- backend-cobertura.json: contagens detalhadas de cobertura.
+- frontend.log: resultado das sete suítes e cobertura exibida pelo Jest.
+- frontend-cobertura/lcov-report/index.html: relatório visual do frontend.
+- frontend-cobertura/coverage-summary.json: resumo numérico do frontend.
+- frontend-cobertura/lcov.info: dados de cobertura para outras ferramentas.
+- typescript.log: sem conteúdo, pois a checagem final não gerou diagnósticos.
+- typescript-inicial.log: erros de ambiente antes da restauração das dependências.
+
+Rastreabilidade
+- inventario.txt: lista completa dos arquivos de evidência, incluindo HTML e recursos.
+- execucao.json: commit, branch, comandos, resultados e hashes dos fontes Python.
+- backend-ambiente.json e frontend-ambiente.json: versões utilizadas.
+- backend-dependencias.txt: versões completas do ambiente virtual Python.
+- banco-ambiente.txt: versões PostgreSQL/PostGIS e revisão Alembic.
+
+Reprodução do backend, a partir de backend/:
+1. Preparar ambiente virtual com requirements-dev.txt.
+2. Preparar banco isolado com nome terminado em _test, habilitar PostGIS e aplicar
+   alembic upgrade head. Usar chaves fictícias válidas e DATABASE_SYNC_URL desse
+   banco na configuração do Alembic; nunca apontar os testes ao banco de produção.
+3. Definir DEBUG=false, TEST_DATABASE_URL com driver asyncpg e
+   TEST_DATABASE_SYNC_URL com driver psycopg2, apontando ao mesmo banco isolado.
+4. Executar:
+   python -m coverage run --branch --source=src -m pytest -q -ra --junitxml=resultado.xml
+   python -m coverage report
+   python -m coverage json -o cobertura.json
+
+Sem TEST_DATABASE_URL/TEST_DATABASE_SYNC_URL, os testes que dependem do banco
+podem ser ignorados. Uma execução assim não reproduz a validação completa aqui.
+
+Reprodução do frontend, a partir de apps/mobile/:
+   npm ci
+   npm test -- --runInBand --coverage
+   ./node_modules/.bin/tsc --noEmit --pretty false
+
+O comando exato com destino das evidências está registrado em execucao.json.
+
+8. CONCLUSÃO
+
+A estratégia combinou testes unitários, verificações estáticas da arquitetura
+e testes de integração, incluindo PostgreSQL/PostGIS real. Todas as suítes
+executadas passaram, assim como a checagem TypeScript após preparar o ambiente.
+
+A aprovação é restrita ao que foi executado. A aceitação em dispositivos,
+as integrações externas reais e as lacunas de cobertura listadas permanecem
+pendentes. Nenhum teste manual foi apresentado como realizado.

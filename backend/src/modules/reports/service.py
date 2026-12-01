@@ -2,8 +2,8 @@
 
 import hashlib
 import math
-from collections.abc import Callable
-from dataclasses import dataclass
+from collections.abc import Awaitable, Callable
+from dataclasses import replace
 from datetime import date, datetime, time, timedelta
 from typing import NoReturn
 from uuid import UUID
@@ -14,6 +14,7 @@ from shapely.geometry import Point
 from sqlalchemy import delete, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.modules.reports.contracts import CreateReportData as CreateReportData, ReportDetails as ReportDetails
 from src.core.exceptions import (
     AppException,
     BusinessRuleException,
@@ -29,35 +30,8 @@ from src.modules.reports.models import (
 )
 
 
-@dataclass(frozen=True, kw_only=True)
-class CreateReportData:
-    latitude: float
-    longitude: float
-    category: ReportCategory
-    incident_date: date
-    incident_period: IncidentPeriod
-    is_anonymous: bool
-    address_reference: str | None = None
-    description: str | None = None
-    incident_time: time | None = None
 
 
-@dataclass(frozen=True, kw_only=True)
-class ReportDetails:
-    """Projeção pública sem identidade interna, denúncias ou estado de moderação."""
-
-    id: UUID
-    latitude: float
-    longitude: float
-    address_reference: str | None
-    category: ReportCategory
-    description: str | None
-    incident_date: date
-    incident_period: IncidentPeriod
-    incident_time: time | None
-    is_anonymous: bool
-    created_at: datetime
-    confirmations_count: int
 
 
 def sao_paulo_today() -> date:
@@ -151,19 +125,15 @@ class ReportService:
     async def edit(
         self, report_id: UUID, data: CreateReportData, *, author_id: UUID
     ) -> Report:
-        self._validate(data)
-        description = self._normalize_text(data.description, 1000, "description")
-        reference = self._normalize_text(
-            data.address_reference, 255, "location.address_reference"
-        )
+        data = self._prepare_data(data)
         try:
             report = await self._owned(report_id, author_id)
             report.location = from_shape(
                 Point(data.longitude, data.latitude), srid=4326
             )
             report.category = ReportCategory(data.category)
-            report.description = description
-            report.address_reference = reference
+            report.description = data.description
+            report.address_reference = data.address_reference
             report.incident_date = data.incident_date
             report.incident_period = IncidentPeriod(data.incident_period)
             report.incident_time = data.incident_time
@@ -176,14 +146,14 @@ class ReportService:
             await self.session.rollback()
             raise
 
-    async def delete(self, report_id: UUID, *, author_id: UUID) -> None:
-        from src.modules.comments.models import Comment
+    async def delete(
+        self, report_id: UUID, *, author_id: UUID,
+        delete_comments: Callable[[AsyncSession, UUID], Awaitable[None]],
+    ) -> None:
 
         try:
             report = await self._owned(report_id, author_id)
-            await self.session.execute(
-                delete(Comment).where(Comment.report_id == report_id)
-            )
+            await delete_comments(self.session, report_id)
             await self.session.execute(
                 delete(ReportInteraction).where(
                     ReportInteraction.report_id == report_id
@@ -253,7 +223,7 @@ class ReportService:
                 counts = dict(result.all())
                 confirmations = counts.get(ReportInteractionKind.CONFIRMATION, 0)
                 abuses = counts.get(ReportInteractionKind.ABUSE, 0)
-                if 10 * abuses > 3 * confirmations:
+                if abuses >= 3 and 10 * abuses > 3 * confirmations:
                     report.is_hidden = True
             await self.session.commit()
         except Exception:
@@ -265,11 +235,7 @@ class ReportService:
     ) -> Report:
         self._validate_uuid(author_id, "author_id")
         self._validate_uuid(device_id, "device_id")
-        self._validate(data)
-        description = self._normalize_text(data.description, 1000, "description")
-        reference = self._normalize_text(
-            data.address_reference, 255, "location.address_reference"
-        )
+        data = self._prepare_data(data)
 
         try:
             # A mesma chave é compartilhada por todos os processos do backend.
@@ -296,8 +262,8 @@ class ReportService:
                 device_id=device_id,
                 category=ReportCategory(data.category),
                 location=from_shape(Point(data.longitude, data.latitude), srid=4326),
-                address_reference=reference,
-                description=description,
+                address_reference=data.address_reference,
+                description=data.description,
                 incident_date=data.incident_date,
                 incident_period=IncidentPeriod(data.incident_period),
                 incident_time=data.incident_time,
@@ -315,17 +281,7 @@ class ReportService:
             raise
 
     def _validate(self, data: CreateReportData) -> None:
-        for field, value, limit in (
-            ("location.latitude", data.latitude, 90),
-            ("location.longitude", data.longitude, 180),
-        ):
-            if (
-                isinstance(value, bool)
-                or not isinstance(value, (float, int))
-                or not -limit <= value <= limit
-                or not math.isfinite(value)
-            ):
-                self._invalid(field, "Coordenada inválida.")
+        self._validate_coordinates(data)
         try:
             ReportCategory(data.category)
         except (ValueError, TypeError):
@@ -340,8 +296,34 @@ class ReportService:
             self._invalid("incident_date", "A data do incidente não pode ser futura.")
         if not isinstance(data.is_anonymous, bool):
             self._invalid("is_anonymous", "Informe uma opção booleana de anonimato.")
-        if data.incident_time is not None:
-            value = data.incident_time
+        self._validate_incident_time(data.incident_time, period)
+
+    def _prepare_data(self, data: CreateReportData) -> CreateReportData:
+        """Valida e normaliza textos antes de qualquer acesso à persistência."""
+        self._validate(data)
+        description = self._normalize_text(data.description, 1000, "description")
+        reference = self._normalize_text(
+            data.address_reference, 255, "location.address_reference"
+        )
+        return replace(data, description=description, address_reference=reference)
+
+    def _validate_coordinates(self, data: CreateReportData) -> None:
+        for field, value, limit in (
+            ("location.latitude", data.latitude, 90),
+            ("location.longitude", data.longitude, 180),
+        ):
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (float, int))
+                or not -limit <= value <= limit
+                or not math.isfinite(value)
+            ):
+                self._invalid(field, "Coordenada inválida.")
+
+    def _validate_incident_time(
+        self, value: time | None, period: IncidentPeriod
+    ) -> None:
+        if value is not None:
             if (
                 not isinstance(value, time)
                 or value.tzinfo is not None
@@ -383,3 +365,15 @@ class ReportService:
             code="VALIDATION_ERROR",
             details=[{"field": field, "issue": message}],
         )
+
+
+def report_snapshot(report: Report) -> ReportDetails:
+    point = to_shape(report.location)
+    return ReportDetails(
+        id=report.id, latitude=point.y, longitude=point.x,
+        address_reference=report.address_reference, category=report.category,
+        description=report.description, incident_date=report.incident_date,
+        incident_period=report.incident_period, incident_time=report.incident_time,
+        is_anonymous=report.is_anonymous, created_at=report.created_at,
+        confirmations_count=0,
+    )

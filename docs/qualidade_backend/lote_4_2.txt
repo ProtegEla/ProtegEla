@@ -1,0 +1,62 @@
+LOTE 4.2 — COMPARAÇÃO E SELEÇÃO DE ALTERNATIVAS
+Data: 30/11/2026
+
+Alteração
+Extract Function em backend/src/modules/routes/service.py:
+- _compare_candidates compara candidatas já ordenadas por duração/geometria,
+  retorna os metadados da comparação e a alternativa de menor exposição,
+  somente quando todas foram avaliadas e há redução estrita de exposição.
+- _select_candidates mantém até três candidatas, incluindo a mais rápida
+  e a de menor exposição quando distintas, preservando sua ordenação.
+As funções são privadas no mesmo arquivo, sem classes ou dependências novas.
+calculate mantém a consulta ao provedor, a aplicação do avaliador e a montagem
+da resposta. Frontend, schemas e contratos HTTP não foram alterados.
+
+A captura de exceções de RouteRiskEvaluator foi simplificada para Exception:
+a tupla anterior já continha Exception e, portanto, as classes nela listadas
+eram redundantes. O fallback continua retornando risco unavailable.
+
+Evidências locais (não substituem a medição completa da etapa 5)
+Mesma definição de linhas físicas e Ruff 0.12.0 da linha de base:
+- calculate: 70 -> 42 linhas e complexidade 11 -> 7 neste lote.
+- Comparado ao original: 104 -> 42 linhas e complexidade 18 -> 7.
+- _compare_candidates: 31 linhas, complexidade 4.
+- _select_candidates: 9 linhas, complexidade 2.
+- Nenhuma função de routes/service.py excede complexidade 10.
+Redução de concentração de decisões não significa redução da complexidade
+total do domínio; as regras permanecem distribuídas em funções nomeadas.
+
+Testes
+Três novos casos unitários passaram antes da extração:
+- Mesma exposição escolhe menor duração.
+- Mesma exposição/duração desempata por geometria, mesmo se o provedor
+  entregar as features em ordem inversa.
+- Candidata única avaliada não inventa alternativa de menor risco.
+Dois casos novos de integração HTTP verificam ausência de recomendação
+quando não há dados mapeados ou quando uma avaliação está indisponível;
+preservam envelope, campos nulos e Cache-Control: no-store.
+Os testes existentes continuam cobrindo exatamente/abaixo/acima de 30%,
+empate de exposição, preservação da menor exposição fora das três mais
+rápidas e fallback para falha de banco/provedor.
+
+Validação final
+Comando em backend, fora do sandbox como nas etapas anteriores:
+DEBUG=false /tmp/protegela-quality-venv/bin/python -m pytest -q -ra -o faulthandler_timeout=30
+Resultado: 418 aprovados, 140 ignorados, 0 falhas; 124 avisos, 4,38 segundos.
+Ruff E4/E7/E9/F nos três arquivos Python deste lote: nenhum alerta.
+Ruff C901 com limite 10 em routes/service.py: nenhum alerta.
+git diff --check: passou.
+Não foram executados testes com PostgreSQL/PostGIS ou provedores reais;
+os 140 casos ignorados continuam pendentes de ambiente de banco isolado.
+
+Arquivos modificados neste lote
+- backend/src/modules/routes/service.py
+- backend/tests/unit/test_routing_risk.py
+- backend/tests/integration/test_route_endpoints.py
+Criado: docs/qualidade_backend/lote_4_2.txt (este registro).
+Nenhum arquivo excluído; alterações do lote anterior e linha de base preservadas.
+
+Próxima decisão
+Lote 4.3: dividir validações e compartilhar preparação de dados entre criação
+e edição de relatos, preservando erros, normalização e transações.
+Aguardando confirmação antes de iniciar.

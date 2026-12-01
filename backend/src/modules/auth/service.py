@@ -1,13 +1,14 @@
 """Cadastro, login e validação de tokens de acesso."""
 
 import math
+import logging
+from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 import hashlib
 import secrets
 
-from fastapi import status
 from sqlalchemy import select, delete
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
@@ -19,13 +20,14 @@ from src.core.security import (
     create_access_token,
     create_refresh_token,
     decode_token,
-    encrypt_sensitive_field,
     hash_password,
     validate_password_strength,
     verify_password,
 )
 from src.modules.auth.models import LoginAttempt, PasswordResetToken
-from src.modules.users.models import EmergencyContact, User
+from src.modules.users.public import (Account, email_exists, register_account, find_credentials, set_password, change_password as change_account_password)
+
+logger = logging.getLogger(__name__)
 
 
 class EmailAlreadyRegisteredException(AppException):
@@ -33,7 +35,7 @@ class EmailAlreadyRegisteredException(AppException):
         super().__init__(
             message="Este e-mail já está cadastrado.",
             code="EMAIL_ALREADY_REGISTERED",
-            status_code=status.HTTP_409_CONFLICT,
+            status_code=409,
         )
 
 
@@ -42,7 +44,7 @@ class RateLimitExceededException(AppException):
         super().__init__(
             message="Muitas tentativas de login. Tente novamente mais tarde.",
             code="RATE_LIMIT_EXCEEDED",
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            status_code=429,
         )
 
 
@@ -52,44 +54,25 @@ async def register_user(
     email: str,
     password: str,
     emergency_contacts: list[dict],
-) -> User:
+) -> Account:
     """Cadastra uma usuária com seus contatos de emergência."""
 
     validate_password_strength(password)
 
     email_lookup = compute_lookup_hash(email)
 
-    if (
-        await session.scalar(select(User.id).where(User.email_lookup == email_lookup))
-        is not None
-    ):
+    if await email_exists(session, email_lookup):
         raise EmailAlreadyRegisteredException()
 
-    user = User(
-        username=username,
-        email_encrypted=encrypt_sensitive_field(email),
-        email_lookup=email_lookup,
-        password_hash=hash_password(password),
-    )
-
-    for contact in emergency_contacts:
-        user.emergency_contacts.append(
-            EmergencyContact(
-                name=contact["name"],
-                phone_encrypted=encrypt_sensitive_field(contact["phone"]),
-                is_primary=contact["is_primary"],
-            )
-        )
-
-    session.add(user)
-
     try:
-        await session.commit()
+        return await register_account(
+            session, username=username, email=email, email_lookup=email_lookup,
+            password_hash=hash_password(password), contacts=emergency_contacts,
+        )
     except IntegrityError:
         await session.rollback()
         raise EmailAlreadyRegisteredException()
 
-    return user
 
 
 def authenticate_credentials(
@@ -118,7 +101,7 @@ async def login_user(
 
     email_lookup = compute_lookup_hash(email)
 
-    user = await session.scalar(select(User).where(User.email_lookup == email_lookup))
+    user = await find_credentials(session, email_lookup)
 
     if user is None:
         raise UnauthorizedException("credenciais inválidas")
@@ -235,9 +218,7 @@ async def request_password_reset(
 
     email_lookup = compute_lookup_hash(email)
 
-    user = await session.scalar(
-        select(User).where(User.email_lookup == email_lookup)
-    )
+    user = await find_credentials(session, email_lookup)
 
     if user is None:
         return None
@@ -265,6 +246,21 @@ async def request_password_reset(
     await session.commit()
 
     return token
+
+async def send_password_reset_instructions(
+    session: AsyncSession,
+    email: str,
+    *,
+    send_email: Callable[..., Awaitable[None]],
+) -> None:
+    """Persiste o token antes do envio e não revela conta ou falha de entrega."""
+    token = await request_password_reset(session, email)
+    if token is not None:
+        try:
+            await send_email(recipient=email, token=token)
+        except (OSError, RuntimeError, ValueError):
+            logger.error("Falha no envio do e-mail de recuperação de senha.")
+
 
 async def reset_password(
     session: AsyncSession,
@@ -296,14 +292,7 @@ async def reset_password(
     if reset_token.used or reset_token.expires_at <= now:
         raise UnauthorizedException("Token inválido ou expirado.")
 
-    # Busca a usuária associada ao token.
-    user = await session.get(User, reset_token.user_id)
-
-    if user is None:
-        raise UnauthorizedException("Token inválido ou expirado.")
-
-    # Atualiza a senha utilizando o mesmo mecanismo do cadastro.
-    user.password_hash = hash_password(new_password)
+    await set_password(session, reset_token.user_id, hash_password(new_password))
 
     # Invalida o token utilizado.
     reset_token.used = True
@@ -311,9 +300,21 @@ async def reset_password(
     # Invalida também qualquer outro token de recuperação da usuária.
     await session.execute(
         delete(PasswordResetToken).where(
-            PasswordResetToken.user_id == user.id,
+            PasswordResetToken.user_id == reset_token.user_id,
             PasswordResetToken.id != reset_token.id,
         )
     )
 
+    await session.commit()
+
+
+async def change_password(
+    session: AsyncSession,
+    user_id: UUID,
+    current_password: str,
+    new_password: str,
+) -> None:
+    """Altera a senha da usuária autenticada após confirmar a senha atual."""
+
+    await change_account_password(session, user_id, current_password, new_password)
     await session.commit()

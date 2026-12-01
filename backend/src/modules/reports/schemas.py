@@ -4,7 +4,6 @@ import re
 from datetime import UTC, date, datetime, time
 from typing import Annotated, Literal
 
-from geoalchemy2.shape import to_shape
 from pydantic import (
     UUID4,
     AwareDatetime,
@@ -16,8 +15,8 @@ from pydantic import (
     field_validator,
 )
 
-from src.modules.reports.models import IncidentPeriod, Report, ReportCategory
-from src.modules.reports.service import CreateReportData, ReportDetails
+from src.modules.reports.contracts import IncidentPeriod, ReportCategory
+from src.modules.reports.contracts import CreateReportData, ReportDetails
 
 
 class ReportLocation(BaseModel):
@@ -96,13 +95,12 @@ class ReportRead(ReportCreate):
         return value.astimezone(UTC).isoformat().replace("+00:00", "Z")
 
     @classmethod
-    def from_report(cls, report: Report) -> "ReportRead":
-        point = to_shape(report.location)
+    def from_report(cls, report: ReportDetails) -> "ReportRead":
         return cls(
             id=report.id,
             location=ReportLocation(
-                latitude=point.y,
-                longitude=point.x,
+                latitude=report.latitude,
+                longitude=report.longitude,
                 address_reference=report.address_reference,
             ),
             category=report.category,

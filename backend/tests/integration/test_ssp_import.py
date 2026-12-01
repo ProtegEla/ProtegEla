@@ -40,7 +40,10 @@ async def test_reimport_update_and_invalidation(test_db):
         await session.refresh(record)
         assert record.source_version == 2
         await load(
-            row(VERSAO="3", LOGRADOURO="VEDAÇÃO DA DIVULGAÇÃO DOS DADOS RELATIVOS")
+            row(
+                VERSAO="3", LATITUDE="bad", CIDADE="Santos",
+                LOGRADOURO="VEDAÇÃO DA DIVULGAÇÃO DOS DADOS RELATIVOS",
+            )
         )
         await session.refresh(record)
         assert not record.is_active and record.location is None

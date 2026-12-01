@@ -130,6 +130,68 @@ async def test_comparison_thirty_percent(duration, warning):
 
 
 @pytest.mark.anyio
+@pytest.mark.parametrize("durations", [(120, 110), (110, 110)])
+async def test_equal_exposure_breaks_ties_by_duration_then_geometry(durations):
+    features = alternatives()[:3]
+    for feature, duration in zip(features[1:], durations, strict=True):
+        segment = feature["properties"]["segments"][0]
+        segment["duration"] = duration
+        segment["steps"][0]["duration"] = duration
+    client = AsyncMock(timeout_seconds=8)
+    client.alternatives.return_value = ORSResponse.model_validate(
+        {"features": list(reversed(features)), "metadata": {"attribution": "OSM"}}
+    )
+    evaluator = AsyncMock()
+    evaluator.evaluate.return_value = [
+        RouteRisk(status="evaluated", exposure_score=score) for score in (10, 2, 2)
+    ]
+    request = RouteCalculate(
+        origin={"latitude": -23.55, "longitude": -46.63},
+        destination={"latitude": -23.55, "longitude": -46.628},
+    )
+
+    result = await RouteService(client).calculate(request, evaluator)
+
+    expected = min(
+        features[1:],
+        key=lambda f: (
+            f["properties"]["segments"][0]["duration"],
+            f["geometry"]["coordinates"],
+        ),
+    )
+    lowest = next(
+        route for route in result.routes
+        if route.id == result.comparison.lower_risk_route_id
+    )
+    assert lowest.geometry.coordinates == [
+        tuple(point) for point in expected["geometry"]["coordinates"]
+    ]
+    assert result.comparison.fastest_route_id == result.routes[0].id
+    assert result.comparison.status == "lower_risk_available"
+
+
+@pytest.mark.anyio
+async def test_single_evaluated_route_has_no_lower_risk_alternative():
+    client = AsyncMock(timeout_seconds=8)
+    client.alternatives.return_value = ORSResponse.model_validate(
+        {"features": alternatives()[:1], "metadata": {"attribution": "OSM"}}
+    )
+    evaluator = AsyncMock()
+    evaluator.evaluate.return_value = [RouteRisk(status="evaluated", exposure_score=2)]
+    request = RouteCalculate(
+        origin={"latitude": -23.55, "longitude": -46.63},
+        destination={"latitude": -23.55, "longitude": -46.628},
+    )
+
+    result = await RouteService(client).calculate(request, evaluator)
+
+    assert result.comparison.status == "no_lower_risk_alternative"
+    assert result.comparison.lower_risk_route_id is None
+    assert result.comparison.extra_duration_percent is None
+    assert result.comparison.exceeds_30_percent is None
+
+
+@pytest.mark.anyio
 async def test_risk_evaluator_absent_data_failure_and_success():
     from types import SimpleNamespace
 

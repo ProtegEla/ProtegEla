@@ -1,0 +1,29 @@
+{
+  "tests": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "664",
+    "time": "68.681",
+    "timestamp": "2026-11-30T15:57:03.125275-03:00",
+    "hostname": "gui-asus-vivobook"
+  },
+  "previously_skipped_now_passed": 140,
+  "coverage": {
+    "covered_lines": 2158,
+    "num_statements": 2275,
+    "percent_covered": 94.15159676798768,
+    "percent_covered_display": "94",
+    "missing_lines": 117,
+    "excluded_lines": 0,
+    "percent_statements_covered": 94.85714285714286,
+    "percent_statements_covered_display": "95",
+    "num_branches": 324,
+    "num_partial_branches": 21,
+    "covered_branches": 289,
+    "missing_branches": 35,
+    "percent_branches_covered": 89.19753086419753,
+    "percent_branches_covered_display": "89"
+  }
+}

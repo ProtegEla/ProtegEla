@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.config import settings
 from src.core.database import get_db_session
-from src.modules.risk_zones.service import RoutingRiskService
+from src.modules.risk_zones.public import RoutingRiskService
 from src.modules.routes.clients import OpenRouteServiceClient, OverpassRoadClient
 from src.modules.routes.schemas import RouteCalculate, RouteCalculateResponse
 from src.modules.routes.service import RouteRiskEvaluator, RouteService

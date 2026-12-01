@@ -107,6 +107,14 @@ async def test_registration_login_and_report_interactions(async_client, test_db)
         },
     )
     assert abused.status_code == 200
+    assert (await async_client.get(url)).status_code == 200
+    for index in range(2):
+        _, token = await register_and_login(async_client, f"abuse{index}@example.com")
+        response = await async_client.post(
+            f"{url}/report-abuse", json={},
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert response.status_code == 200
     assert (await async_client.get(url)).status_code == 404
     assert (
         await async_client.post(

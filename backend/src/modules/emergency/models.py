@@ -5,4 +5,3 @@ Responsabilidades futuras (a serem mapeadas pelo responsável do módulo):
 - Tabela useful_numbers (180, 190, delegacias da mulher).
 - Tabela panic_logs (registro de auditoria de disparos de emergência).
 """
-from src.core.database import Base

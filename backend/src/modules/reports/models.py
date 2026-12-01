@@ -28,21 +28,8 @@ from sqlalchemy import (
 from sqlalchemy import Enum as SQLAlchemyEnum
 from sqlalchemy.orm import Mapped, mapped_column
 
+from src.modules.reports.contracts import ReportCategory as ReportCategory, IncidentPeriod as IncidentPeriod
 from src.core.database import Base
-
-
-class ReportCategory(str, Enum):
-    ASSEDIO = "Assédio"
-    VIOLENCIA = "Violência"
-    FURTO = "Furto"
-    MA_ILUMINACAO = "Má iluminação"
-
-
-class IncidentPeriod(str, Enum):
-    MADRUGADA = "madrugada"
-    MANHA = "manha"
-    TARDE = "tarde"
-    NOITE = "noite"
 
 
 class ReportInteractionKind(str, Enum):
@@ -65,10 +52,10 @@ class Report(Base):
     )
 
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
-    author_id: Mapped[UUID] = mapped_column(
+    author_id: Mapped[UUID | None] = mapped_column(
         Uuid,
         ForeignKey("users.id", name="fk_reports_author_id"),
-        nullable=False,
+        nullable=True,
         index=True,
     )
     # Controle de abuso (RN06); null apenas para registros anteriores à migração.

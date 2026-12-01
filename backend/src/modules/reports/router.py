@@ -5,8 +5,9 @@ from fastapi import APIRouter, Depends, Header, Path, Response, status
 from pydantic import UUID4
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.application.reports import delete_report as delete_report_use_case
 from src.core.database import get_db_session
-from src.modules.auth.dependencies import get_current_author
+from src.api.dependencies import get_current_author
 from src.modules.reports.schemas import (
     AbuseData,
     ConfirmationData,
@@ -19,7 +20,7 @@ from src.modules.reports.schemas import (
     ReportDetailResponse,
     ReportRead,
 )
-from src.modules.reports.service import ReportService
+from src.modules.reports.service import ReportService, report_snapshot
 
 router = APIRouter(prefix="/reports", tags=["Reports"])
 
@@ -50,7 +51,7 @@ async def create_report(
     report = await service.create(
         payload.to_service_data(), author_id=author_id, device_id=device_id
     )
-    return ReportCreated(data=ReportRead.from_report(report))
+    return ReportCreated(data=ReportRead.from_report(report_snapshot(report)))
 
 
 @router.get("/status", status_code=status.HTTP_200_OK)
@@ -129,7 +130,7 @@ async def edit_report(
     report = await service.edit(
         report_id, payload.to_service_data(), author_id=author_id
     )
-    return ReportCreated(data=ReportRead.from_report(report))
+    return ReportCreated(data=ReportRead.from_report(report_snapshot(report)))
 
 
 @router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -138,5 +139,5 @@ async def delete_report(
     author_id: Annotated[UUID, Depends(get_current_author)],
     service: Annotated[ReportService, Depends(get_report_service)],
 ) -> Response:
-    await service.delete(report_id, author_id=author_id)
+    await delete_report_use_case(service, report_id, author_id=author_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

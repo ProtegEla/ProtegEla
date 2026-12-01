@@ -14,7 +14,10 @@ from geoalchemy2.shape import from_shape
 from shapely.geometry import Point
 from shapely.geometry.base import BaseGeometry
 from sqlalchemy import func, select, text
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
+from src.modules.risk_zones.contracts import ZoneIncident as ZoneIncident, RiskZone as RiskZone
+from src.core.pagination import validate_pagination
 from src.modules.risk_zones.models import SSPSafetyRecord
 
 HEADERS = {
@@ -41,6 +44,23 @@ def normalized(value: str) -> str:
     )
 
 
+RUBRICA_TO_CATEGORY: dict[str, str] = {
+    "FURTO (ART. 155)": "Furto",
+    "ROUBO (ART. 157)": "Roubo",
+    "LESAO CORPORAL (ART. 129)": "Violência",
+    "HOMICIDIO (ART. 121)": "Violência",
+    "FEMINICIDIO": "Violência",
+    "EXTORSAO MEDIANTE SEQUESTRO (ART. 159)": "Violência",
+    "ESTUPRO - ART. 213": "Assédio",
+    "ESTUPRO DE VULNERAVEL (ART.217-A)": "Assédio",
+    "IMPORTUNACAO SEXUAL (ART. 215-A)": "Assédio",
+}
+
+
+def resolve_ssp_category(rubrica: str) -> str | None:
+    return RUBRICA_TO_CATEGORY.get(normalized(rubrica))
+
+
 @dataclass(frozen=True)
 class Candidate:
     version: int
@@ -48,12 +68,10 @@ class Candidate:
     longitude: float | None = None
     incident_date: date | None = None
     rejection: str | None = None
+    category: str = "Furto"
 
 
-def parse_csv(
-    content: bytes, boundary: BaseGeometry
-) -> tuple[dict[str, Candidate], Counter]:
-    """CSV UTF-8, datas ISO e coordenadas decimais WGS84 já normalizadas."""
+def _validate_boundary(boundary: BaseGeometry) -> None:
     if (
         boundary.geom_type not in {"Polygon", "MultiPolygon"}
         or boundary.is_empty
@@ -65,6 +83,10 @@ def parse_csv(
     west, south, east, north = boundary.bounds
     if not (-180 <= west < east <= 180 and -90 <= south < north <= 90):
         raise ValueError("Limite municipal fora de WGS84.")
+
+
+def _read_csv_groups(content: bytes) -> tuple[dict[str, list[dict]], Counter]:
+    """Lê e agrupa boletins, cancelando a carga se a identidade não for confiável."""
     reader = csv.DictReader(io.StringIO(content.decode("utf-8-sig")))
     if (
         not reader.fieldnames
@@ -84,46 +106,67 @@ def parse_csv(
             raise ValueError("Identificação ou versão inválida; carga cancelada.")
         key = hashlib.sha256("\x1f".join(identity).encode()).hexdigest()
         groups.setdefault(key, []).append(row)
+    return groups, counts
+
+
+def _parse_location(
+    row: dict, boundary: BaseGeometry
+) -> tuple[float | None, float | None, date | None, str | None]:
+    """Preserva precedência de rejeições e remove os dados da localização rejeitada."""
+    reason = None
+    lat = lon = day = None
+    try:
+        lat, lon = float(row["LATITUDE"]), float(row["LONGITUDE"])
+        day = date.fromisoformat(row["DATA_OCORRENCIA_BO"])
+        if day.isoformat() != row["DATA_OCORRENCIA_BO"]:
+            raise ValueError("Data fora do formato ISO.")
+        if (
+            not math.isfinite(lat)
+            or not math.isfinite(lon)
+            or not (-90 <= lat <= 90 and -180 <= lon <= 180)
+            or lat == 0
+            or lon == 0
+        ):
+            reason = "invalid_location"
+        elif not boundary.covers(Point(lon, lat)):
+            reason = "outside_boundary"
+    except (ValueError, TypeError):
+        reason = "invalid_date_or_location"
+    if normalized(row["CIDADE"]) != "SAO PAULO":
+        reason = "outside_city"
+    if "VEDACAO DA DIVULGACAO" in normalized(row["LOGRADOURO"]):
+        reason = "protected_location"
+    if reason:
+        return None, None, None, reason
+    return lat, lon, day, None
+
+
+def _latest_candidate(rows: list[dict], boundary: BaseGeometry) -> Candidate:
+    version = max(int(row["VERSAO"]) for row in rows)
+    latest = [row for row in rows if int(row["VERSAO"]) == version]
+    values = {_parse_location(row, boundary) for row in latest}
+    matched_categories = [
+        cat for row in latest if (cat := resolve_ssp_category(row["RUBRICA"])) is not None
+    ]
+    if len(values) != 1:
+        candidate = Candidate(version, rejection="conflicting_latest_version")
+    elif not matched_categories:
+        candidate = Candidate(version, rejection="unsupported_nature")
+    else:
+        lat, lon, day, reason = values.pop()
+        candidate = Candidate(version, lat, lon, day, reason, category=matched_categories[0])
+    return candidate
+
+
+def parse_csv(
+    content: bytes, boundary: BaseGeometry
+) -> tuple[dict[str, Candidate], Counter]:
+    """CSV UTF-8, datas ISO e coordenadas decimais WGS84 já normalizadas."""
+    _validate_boundary(boundary)
+    groups, counts = _read_csv_groups(content)
     candidates = {}
     for key, rows in groups.items():
-        version = max(int(r["VERSAO"]) for r in rows)
-        latest = [r for r in rows if int(r["VERSAO"]) == version]
-        values = set()
-        for row in latest:
-            reason = None
-            lat = lon = day = None
-            try:
-                lat, lon = float(row["LATITUDE"]), float(row["LONGITUDE"])
-                day = date.fromisoformat(row["DATA_OCORRENCIA_BO"])
-                if day.isoformat() != row["DATA_OCORRENCIA_BO"]:
-                    raise ValueError("Data fora do formato ISO.")
-                if (
-                    not math.isfinite(lat)
-                    or not math.isfinite(lon)
-                    or not (-90 <= lat <= 90 and -180 <= lon <= 180)
-                    or lat == 0
-                    or lon == 0
-                ):
-                    reason = "invalid_location"
-                elif not boundary.covers(Point(lon, lat)):
-                    reason = "outside_boundary"
-            except (ValueError, TypeError):
-                reason = "invalid_date_or_location"
-            if normalized(row["CIDADE"]) != "SAO PAULO":
-                reason = "outside_city"
-            if "VEDACAO DA DIVULGACAO" in normalized(row["LOGRADOURO"]):
-                reason = "protected_location"
-            if reason:
-                values.add((None, None, None, reason))
-            else:
-                values.add((lat, lon, day, None))
-        if len(values) != 1:
-            candidate = Candidate(version, rejection="conflicting_latest_version")
-        elif not any(normalized(r["RUBRICA"]) == "FURTO (ART. 155)" for r in latest):
-            candidate = Candidate(version, rejection="unsupported_nature")
-        else:
-            lat, lon, day, reason = values.pop()
-            candidate = Candidate(version, lat, lon, day, reason)
+        candidate = _latest_candidate(rows, boundary)
         candidates[key] = candidate
         counts[candidate.rejection or "accepted"] += 1
     return candidates, counts
@@ -145,35 +188,70 @@ async def import_ssp(
         raise ValueError("URL SSP ou período inválido.")
     candidates, counts = parse_csv(content, boundary)
     digest = hashlib.sha256(content).hexdigest()
+    period = source_period.strip()
+    batch_size = 2000
+    items = list(candidates.items())
+
     try:
         # Serializa cargas concorrentes; não há consulta externa na transação.
         await session.execute(text("SELECT pg_advisory_xact_lock(73320603)"))
-        for key, item in candidates.items():
-            record = await session.scalar(
-                select(SSPSafetyRecord)
-                .where(SSPSafetyRecord.source_key == key)
-                .execution_options(populate_existing=True)
+
+        for offset in range(0, len(items), batch_size):
+            chunk = items[offset : offset + batch_size]
+            keys = [k for k, _ in chunk]
+
+            existing_rows = await session.execute(
+                select(SSPSafetyRecord.source_key, SSPSafetyRecord.source_version).where(
+                    SSPSafetyRecord.source_key.in_(keys)
+                )
             )
-            if record and record.source_version > item.version:
-                counts["ignored_older"] += 1
-                continue
-            if record is None:
-                record = SSPSafetyRecord(id=uuid4(), source_key=key)
-                session.add(record)
-            record.source_version = item.version
-            record.location = (
-                from_shape(Point(item.longitude, item.latitude), srid=4326)
-                if item.rejection is None
-                else None
-            )
-            record.incident_date = (
-                item.incident_date if item.rejection is None else None
-            )
-            record.is_active = item.rejection is None
-            record.source_url = source_url
-            record.source_period = source_period.strip()
-            record.file_sha256 = digest
-            record.imported_at = func.clock_timestamp()
+            existing_versions = dict(existing_rows.all())
+
+            upsert_values: list[dict] = []
+            for key, item in chunk:
+                prev_version = existing_versions.get(key)
+                if prev_version is not None and prev_version > item.version:
+                    counts["ignored_older"] += 1
+                    continue
+
+                is_valid = item.rejection is None
+                upsert_values.append(
+                    {
+                        "id": uuid4(),
+                        "source_key": key,
+                        "source_version": item.version,
+                        "category": item.category,
+                        "location": (
+                            from_shape(Point(item.longitude, item.latitude), srid=4326)
+                            if is_valid
+                            else None
+                        ),
+                        "incident_date": item.incident_date if is_valid else None,
+                        "is_active": is_valid,
+                        "source_url": source_url,
+                        "source_period": period,
+                        "file_sha256": digest,
+                    }
+                )
+
+            if upsert_values:
+                stmt = pg_insert(SSPSafetyRecord).values(upsert_values)
+                stmt = stmt.on_conflict_do_update(
+                    index_elements=["source_key"],
+                    set_={
+                        "source_version": stmt.excluded.source_version,
+                        "category": stmt.excluded.category,
+                        "location": stmt.excluded.location,
+                        "incident_date": stmt.excluded.incident_date,
+                        "is_active": stmt.excluded.is_active,
+                        "source_url": stmt.excluded.source_url,
+                        "source_period": stmt.excluded.source_period,
+                        "file_sha256": stmt.excluded.file_sha256,
+                        "imported_at": func.clock_timestamp(),
+                    },
+                )
+                await session.execute(stmt)
+
         await session.commit()
     except Exception:
         await session.rollback()
@@ -211,24 +289,66 @@ FROM incidents i ORDER BY i.key
 )
 
 
-@dataclass(frozen=True, kw_only=True)
-class ZoneIncident:
-    id: UUID
-    source: str
-    category: str
-    description: str | None
-    incident_date: date
-    location: dict
+_GROUP_BBOX_QUERY = text(
+    """
+WITH viewport AS MATERIALIZED (
+    SELECT ST_MakeEnvelope(:west, :south, :east, :north, 4326)::geography AS geog
+),
+incidents AS MATERIALIZED (
+    SELECT 'app:' || id::text AS key, id, 'app'::text AS source,
+           category::text AS category, description, incident_date, location
+    FROM reports, viewport
+    WHERE NOT is_hidden AND ST_DWithin(location::geography, viewport.geog, 100.0)
+    UNION ALL
+    SELECT 'ssp:' || id::text, id, 'ssp', category, NULL::text,
+           incident_date, location
+    FROM ssp_safety_records, viewport
+    WHERE is_active AND ST_DWithin(location::geography, viewport.geog, 100.0)
+)
+SELECT i.key, i.id, i.source, i.category, i.description, i.incident_date,
+       ST_AsGeoJSON(i.location, 15)::json AS location,
+       ST_AsGeoJSON(ST_Buffer(i.location::geography, 10)::geometry, 15)::json AS buffer,
+       ARRAY(
+           SELECT n.key FROM incidents n
+           WHERE n.key <> i.key
+           AND ST_DWithin(n.location::geography, i.location::geography, 20.0000001)
+       ) AS neighbors
+FROM incidents i ORDER BY i.key
+"""
+)
 
 
-@dataclass(frozen=True, kw_only=True)
-class RiskZone:
-    id: UUID
-    geometry: dict
-    marker_location: dict
-    categories: tuple[str, ...]
-    sources: tuple[str, ...]
-    incidents: tuple[ZoneIncident, ...]
+
+
+_GROUP_BBOX_QUERY = text(
+    """
+WITH viewport AS MATERIALIZED (
+    SELECT ST_MakeEnvelope(:west, :south, :east, :north, 4326)::geography AS geog
+),
+incidents AS MATERIALIZED (
+    SELECT 'app:' || id::text AS key, id, 'app'::text AS source,
+           category::text AS category, description, incident_date, location
+    FROM reports, viewport
+    WHERE NOT is_hidden AND ST_DWithin(location::geography, viewport.geog, 100.0)
+    UNION ALL
+    SELECT 'ssp:' || id::text, id, 'ssp', category, NULL::text,
+           incident_date, location
+    FROM ssp_safety_records, viewport
+    WHERE is_active AND ST_DWithin(location::geography, viewport.geog, 100.0)
+)
+SELECT i.key, i.id, i.source, i.category, i.description, i.incident_date,
+       ST_AsGeoJSON(i.location, 15)::json AS location,
+       ST_AsGeoJSON(ST_Buffer(i.location::geography, 10)::geometry, 15)::json AS buffer,
+       ARRAY(
+           SELECT n.key FROM incidents n
+           WHERE n.key <> i.key
+           AND ST_DWithin(n.location::geography, i.location::geography, 20.0000001)
+       ) AS neighbors
+FROM incidents i ORDER BY i.key
+"""
+)
+
+
 
 
 def group_incidents(rows) -> list[RiskZone]:
@@ -302,11 +422,20 @@ class RiskZoneService:
     def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def group(self) -> list[RiskZone]:
-        """Agrupa todos os membros visíveis antes de qualquer recorte de mapa."""
-        result = await self.session.execute(
-            _GROUP_QUERY.execution_options(autoflush=False)
-        )
+    async def group(
+        self, bounds: tuple[float, float, float, float] | None = None
+    ) -> list[RiskZone]:
+        """Agrupa membros visíveis; quando bounds é informado, filtra via índice GiST antes do agrupamento."""
+        if bounds is not None:
+            west, south, east, north = bounds
+            result = await self.session.execute(
+                _GROUP_BBOX_QUERY.execution_options(autoflush=False),
+                {"west": west, "south": south, "east": east, "north": north},
+            )
+        else:
+            result = await self.session.execute(
+                _GROUP_QUERY.execution_options(autoflush=False)
+            )
         return group_incidents(result.mappings().all())
 
     async def list(self, bbox: str) -> list[RiskZone]:
@@ -317,7 +446,7 @@ class RiskZoneService:
         viewport = box(*bounds)
         zones = [
             zone
-            for zone in await self.group()
+            for zone in await self.group(bounds)
             if shape(zone.geometry).intersects(viewport)
         ]
         if len(zones) > 500:
@@ -327,18 +456,17 @@ class RiskZoneService:
         return zones
 
     async def incidents(
-        self, zone_id: UUID, *, page: int = 1, page_size: int = 20
+        self,
+        zone_id: UUID,
+        *,
+        page: int = 1,
+        page_size: int = 20,
+        bounds: tuple[float, float, float, float] | None = None,
     ) -> tuple[tuple[ZoneIncident, ...], int]:
-        from src.core.exceptions import BusinessRuleException, EntityNotFoundException
+        from src.core.exceptions import EntityNotFoundException
 
-        if (
-            type(page) is not int
-            or type(page_size) is not int
-            or page < 1
-            or not 1 <= page_size <= 100
-        ):
-            raise BusinessRuleException("Paginação inválida.", code="VALIDATION_ERROR")
-        for zone in await self.group():
+        validate_pagination(page, page_size)
+        for zone in await self.group(bounds):
             if zone.id == zone_id:
                 start = (page - 1) * page_size
                 return zone.incidents[start : start + page_size], len(zone.incidents)
@@ -429,16 +557,17 @@ class RoutingRiskService:
     def __init__(self, session):
         self.session = session
 
-    async def snapshot(self):
+    async def snapshot(self, bounds: tuple[float, float, float, float] | None = None):
         from datetime import datetime
         from zoneinfo import ZoneInfo
 
         today = datetime.now(ZoneInfo("America/Sao_Paulo")).date()
+        base_query = _GROUP_BBOX_QUERY.text if bounds is not None else _GROUP_QUERY.text
         # Um único statement garante a mesma visão de relatos, moderação e votos.
         query = text(
             """
             WITH grouped AS ("""
-            + _GROUP_QUERY.text
+            + base_query
             + """ )
             SELECT g.*, votes.confirmations,
                 greatest((r.created_at AT TIME ZONE 'America/Sao_Paulo')::date,
@@ -459,9 +588,15 @@ class RoutingRiskService:
             ORDER BY g.key LIMIT 10001
         """
         )
-        result = await self.session.execute(
-            query, {"cutoff": calendar_months_before(today, 6), "today": today}
-        )
+        params: dict[str, object] = {
+            "cutoff": calendar_months_before(today, 6),
+            "today": today,
+        }
+        if bounds is not None:
+            west, south, east, north = bounds
+            params.update({"west": west, "south": south, "east": east, "north": north})
+
+        result = await self.session.execute(query, params)
         rows = result.mappings().all()
         if len(rows) > 10000:
             raise ValueError("Limite de incidentes para avaliação excedido.")

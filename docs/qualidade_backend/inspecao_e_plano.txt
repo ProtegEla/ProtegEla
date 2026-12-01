@@ -1,0 +1,252 @@
+INSPEÇÃO DO BACKEND E PLANO DE REFATORAÇÃO — ETAPA 3
+Data: 30/11/2026
+Referência: commit d58f3dcd919928791796d0bdd711219dfdf8c20d
+Situação: proposta para aprovação; nenhuma refatoração aplicada.
+
+1. ESCOPO E MÉTODO
+
+Inspeção estática dos serviços, routers e dependências dos 12 módulos,
+com aprofundamento nos candidatos apontados pela linha de base. Consulta aos
+testes de cálculo/risco de rotas, parser SSP, relatos, autenticação e locais
+de apoio, além dos schemas e do núcleo de configuração, segurança e erros.
+Referências: docs/architecture.md, docs/api_contracts.md,
+docs/security_and_privacy.md e docs/doc_inicial.md.
+
+As linhas abaixo referem-se ao código anterior à refatoração. Os achados são
+de manutenção; não representam uma auditoria de segurança ou desempenho.
+Não foram executados novos testes nesta etapa: foram consultadas as evidências
+da etapa 2 (407 aprovados, 140 ignorados, nenhum erro/falha).
+
+2. O QUE JÁ ESTÁ BEM SEPARADO
+
+- Routers delegam persistência aos serviços; a leitura não encontrou consultas
+  SQL diretas nos handlers. A composição de dependências no router é adequada.
+- Clientes HTTP isolam integração com ORS/Overpass; OverpassAdapter converte
+  o formato externo para o modelo interno. Esse Adapter já atende ao problema.
+- RouteRiskEvaluator recebe colaboradores pelo construtor e é substituído
+  nos testes. A injeção já permite variar a avaliação sem criar hierarquias.
+- CreateReportData e projeções públicas separam entrada de negócio, ORM e
+  apresentação. Identidade é recebida separadamente do conteúdo informado.
+- Relatos, comentários e histórico possuem regras explícitas de autorização,
+  locks e transações. A repetição de rollback com rethrow não é, sozinha,
+  justificativa para uma abstração genérica de transações.
+- emergency e safety_guides são pequenos e têm responsabilidades claras.
+  notifications contém estrutura inicial: não implementar RF13 nesta tarefa.
+
+3. ACHADOS E INTERVENÇÕES PROPOSTAS
+
+A1 — routes: método com várias responsabilidades
+Evidência: backend/src/modules/routes/service.py:41, calculate.
+104 linhas físicas, complexidade 18. Valida distância, limita consultas,
+consulta provedor, compõe trechos, elimina duplicatas, avalia risco, compara
+e seleciona até três trajetos.
+Proposta: Extract Method/Function para composição e comparação, mantendo
+calculate como orquestrador. Começar com funções privadas no próprio arquivo.
+Não criar RouteBuilder, Strategy ou classe de seleção sem necessidade adicional.
+Benefício esperado: testar decisões separadamente e localizar mudanças.
+Risco: médio, pois offsets, desempates e escolha por exposição são contratuais.
+Proteções: preservar chamadas sequenciais sob um timeout total; 50 km diretos,
+100 km caminhados, até 81 combinações; nenhum trecho desconectado artificial;
+deduplicação por geometria; desempates por duração/geometria; avaliação de todas
+as candidatas antes do recorte; manutenção da opção rápida e da menor exposição.
+Não alterar precisão do cálculo de 30%, UUIDs temporários ou atribuição.
+
+A2 — risk_zones: parser SSP e módulo com razões distintas para mudar
+Evidência: service.py:53, parse_csv (77 linhas, complexidade 18);
+service.py:132, import_ssp; :234, group_incidents; :426, RoutingRiskService.
+O arquivo tem 530 linhas e reúne importação, agrupamento e avaliação espacial.
+Proposta inicial: extrair validação do limite municipal, agrupamento de linhas
+por boletim e avaliação da versão mais recente. Funções nomeadas, sem cadeia
+de validadores ou classes artificiais. Em um lote posterior, mover parsing puro
+para ssp_parser.py se a divisão continuar coesa após as extrações.
+Benefício: separar formato externo das regras de avaliação do mapa/rotas (SRP).
+Risco: médio no parsing, alto se SQL/concorrência forem alterados; manter esses
+últimos fora dos lotes iniciais.
+Proteções: precedência exata dos motivos de rejeição, seleção da maior versão,
+tratamento de conflitos, contadores, cancelamento integral para identidade
+inválida e vedação de publicação de localização protegida. Preservar imports
+internos usados pelo comando import_ssp e pelos testes, sem wrappers inúteis.
+
+A3 — reports: validação concentrada e preparação duplicada
+Evidência: service.py:151, edit; :263, create; :317, _validate (complexidade 11).
+create e edit normalizam descrição/referência e convertem os mesmos campos.
+Proposta: extrair validação de coordenadas e de horário/período; depois extrair
+uma preparação explícita dos campos compartilhados por create/edit.
+Manter dados próprios da criação (author_id, device_id, created_at) separados.
+Evitar setattr genérico, herança de validadores e transferência da regra
+exclusivamente para Pydantic: o serviço também é chamado diretamente.
+Benefício: uma regra de normalização e unidades menores (SRP/Extract Method).
+Risco: médio; preservar ordem de erros, field/issue, limites após trim,
+anonimato, data em São Paulo, enums, SRID/ordem lon-lat e exceções atuais.
+Não extrair locks, commits ou rollback para helpers que mudem sua sequência.
+
+A4 — responsabilidade compartilhada de paginação mal localizada
+Evidência: comments/service.py:88, users/service.py:48,
+history/service.py:104 e risk_zones/service.py:340 repetem a mesma validação.
+PageMeta é declarado em comments/schemas.py:51, mas importado por users,
+history e risk_zones, inclusive seus routers.
+Proposta: um helper de validação e PageMeta em core/pagination.py, sem introduzir
+um repositório genérico ou reescrever consultas. Atualizar todos os imports.
+Benefício: reduzir repetição conceitual e dependência acidental de comments.
+Risco: médio pelo alcance; preservar rejeição de bool e números não inteiros,
+mensagens, limites 1..100, payloads e nomes dos schemas públicos do OpenAPI.
+
+A5 — auth: orquestração de recuperação no router e validação repetida
+Evidência: router.py:123 decide enviar e-mail e absorve falhas do envio;
+ForgotPasswordRequest (:29) e RegisterRequest (:58) repetem normalização
+e validação de e-mail. Schemas HTTP estão no próprio router, o que é permitido,
+mas amplia um arquivo que já inclui o fluxo de recuperação.
+Proposta: mover schemas para auth/schemas.py e reutilizar uma função de
+normalização/validação; em lote separado, levar o caso de uso completo de
+recuperação para service.py, recebendo o remetente como colaborador testável.
+Benefício: router restrito ao transporte; mudanças no fluxo ficam no serviço.
+Risco: médio/alto por envolver autenticação. Preservar resposta indistinguível
+para e-mail conhecido/desconhecido e falha de envio; não registrar token/e-mail;
+preservar transação, prazo de 15 min e uso único. Não alterar login, JWT, refresh
+ou política de senha neste lote. Não propor Repository/Unit of Work globais.
+
+A6 — código legado em support_locations
+Evidência: clients.py:102, OpenRouteServiceDirectionsClient, só é instanciado
+pelos testes; a aplicação calcula Haversine no service e não chama esse cliente.
+Classes de resposta ORS correspondentes servem exclusivamente a esse caminho.
+Proposta: remover cliente legado e seus modelos/testes exclusivos em lote
+próprio, após confirmar referências no repositório. Preservar testes de
+Overpass, Adapter e Haversine que exercitam o comportamento atual.
+service.py:84 mantém alias usado por testes; escolher o nome canônico
+find_nearby_police_stations, atualizar router/testes e remover alias redundante.
+Benefício: reduzir caminhos sem uso e alinhar nome ao retorno de todas as
+delegacias no raio. Não se trata de adicionar consulta ORS ou limitar a cinco.
+Risco: baixo/médio; possível consumidor fora do repositório não foi verificado.
+As fórmulas Haversine de routes e support_locations usam raios e arredondamento
+diferentes; não unificá-las automaticamente, pois isso altera resultados.
+
+A7 — limpeza pontual dos seis alertas de análise estática
+Remover os cinco imports não usados em emergency/models.py,
+notifications/models.py, routes/models.py, support_locations/models.py e
+support_locations/clients.py. Remover uma das duas importações de Base em
+users/models.py. Manter arquivos de estrutura e a herança dos modelos reais.
+Benefício: eliminar ruído sem reformatar arquivos ou implementar módulos vazios.
+
+A8 — observação sobre o fallback de risco
+Evidência: routes/service.py:195 captura uma tupla contendo Exception;
+isso já engloba SQLAlchemyError, ExternalServiceException, TimeoutError e
+ValueError. Simplificar para except Exception preserva o conjunto capturado.
+Não restringir a captura neste trabalho: indisponibilidade deve conservar
+trajetos com risco unavailable, nunca interpretado como ausência de risco.
+Os testes já verificam falha de banco e de provedor. Diagnósticos adicionais
+exigiriam desenho para não registrar coordenadas ou informações sensíveis.
+
+4. SOLID E PADRÕES: APLICAÇÃO CONCRETA
+
+SRP: prioridade para separar composição/comparação de trajetos e parsing SSP.
+OCP: não há requisito atual de múltiplos algoritmos configuráveis que justifique
+um catálogo de estratégias. Funções extraídas e injeção existente bastam.
+LSP: a inspeção não demonstrou violação concreta de substituição em hierarquias;
+não criar subclasses para produzir uma melhoria artificial nessa dimensão.
+ISP: não foi encontrada interface ampla obrigando implementações vazias.
+Protocol pode explicitar o contrato mínimo de um colaborador se ajudar o lote;
+não é requisito introduzi-lo em todo cliente HTTP.
+DIP: preservar a composição por injeção, reduzir o acoplamento de paginação
+a comments e permitir substituição do envio de e-mail nos testes.
+Adapter: manter OverpassAdapter e os clientes que normalizam provedores.
+Strategy: avaliação de risco já é substituível por colaboração; formalização
+adicional depende de benefício demonstrado, sem hierarquia nova por padrão.
+Extract Class: candidato secundário é separar o avaliador de risco em arquivo
+próprio, mas a classe já existe. Não há motivo para criar outra agora.
+Inline Method: não foi encontrado wrapper cuja remoção melhore claramente a
+leitura; confirm/report_abuse expressam casos de uso distintos e devem ficar.
+Rename: corrigir o nome da consulta de delegacias e nomear funções extraídas.
+
+5. ORDEM DOS LOTES — UMA CONFIRMAÇÃO ENTRE CADA UM
+
+4.1 routes: composição de candidatas
+Arquivos previstos: routes/service.py, tests/unit/test_route_calculation.py
+e, se necessário, tests/integration/test_route_endpoints.py.
+Primeiro ampliar caracterização onde faltar: reuso da resposta ORS sem mutação
+acumulada dos offsets, limite exato/acima de 100 km, duplicata com duração
+diferente. Depois extrair composição mantendo a política de orquestração.
+É o primeiro lote recomendado: método complexo com testes fortes, sem depender
+de reescrever consultas ou configurar banco para testar o núcleo da mudança.
+
+4.2 routes: comparação e seleção de alternativas
+Arquivos: routes/service.py e tests/unit/test_routing_risk.py, com regressão
+de endpoints. Separar comparação/seleção e simplificar a captura redundante.
+Cobrir desempates, empate de exposição, avaliação parcial, retenção da menor
+exposição fora das três mais rápidas e limites estritos de 30%.
+
+4.3 reports: validação e preparação compartilhada
+Arquivos: reports/service.py e testes unitários/integração de relatos.
+Caracterizar equivalência create/edit, normalização, ordem dos erros e ausência
+de persistência em entrada inválida. Não alterar transações ou schema SQL.
+
+4.4 risk_zones: extração das etapas do parser SSP
+Arquivos: risk_zones/service.py, tests/unit/test_ssp_parser.py e, se necessário,
+novo ssp_parser.py e ajustes de imports internos.
+Ampliar casos: cabeçalhos duplicados, linhas incompletas/excedentes, limite
+municipal inválido, conflitos e múltiplas causas simultâneas de rejeição.
+Não mudar _GROUP_QUERY, snapshot, exposures ou serialização das importações.
+
+4.5 paginação: componente realmente compartilhado
+Arquivos: novo core/pagination.py; serviços/schemas/routers consumidores;
+testes de paginação e endpoints afetados. Sem alterar SQL de paginação.
+Validar também que nomes e formatos do OpenAPI permanecem equivalentes.
+
+4.6 auth: schemas e normalização de e-mail
+Arquivos: auth/router.py, novo auth/schemas.py e testes relacionados.
+Extrair sem alterar regras, mensagens, nomes dos schemas e contratos HTTP.
+
+4.7 auth: caso de uso de recuperação
+Arquivos: auth/router.py, auth/service.py e testes de recuperação de senha.
+Testar envio, conta desconhecida, falhas previstas do remetente e não exposição
+de credenciais; validar no banco antes de fechar alterações transacionais.
+
+4.8 support_locations: remoção do caminho legado e rename
+Arquivos: clients.py, service.py, router.py e testes específicos do módulo.
+Preservar fallback entre servidores, ordenação, arredondamento e envelope HTTP.
+A redução de testes/cobertura após remoção será explicada, não tratada
+automaticamente como melhoria de qualidade.
+
+4.9 limpeza pontual dos imports indicados pelo Ruff
+Somente os seis arquivos apontados em A7; executar regressão de imports/API.
+Essa limpeza não substitui as mudanças estruturais dos lotes anteriores.
+
+Cada lote é uma proposta independente. A confirmação do primeiro não autoriza
+executar automaticamente os demais. Reavaliar a necessidade de cada extração
+após o lote anterior; evitar criar abstrações apenas para cumprir a lista.
+
+6. CRITÉRIOS DE ACEITAÇÃO E COMPARAÇÃO
+
+- Testes de caracterização/regras e endpoints pertinentes passam; nenhuma
+  falha nova na suíte disponível. Registrar explicitamente casos ignorados.
+- Testes verificam comportamento observável, não apenas existência de helpers.
+- Preservar HTTP, envelopes, mensagens e ordem de validação; contratos alterados
+  exigiriam atualização de docs/api_contracts.md e aprovação específica de escopo.
+- Nenhuma mudança de tabela/coluna prevista; portanto sem migrações novas.
+- Não introduzir dependências, alterar README principal ou implementar RFs novos.
+- Buscar complexidade <=10 nas funções refatoradas sem apenas deslocar toda
+  a complexidade para um helper igualmente extenso. Rever tamanhos e clareza
+  junto da métrica. Não exigir redução do total de linhas ou número de classes.
+- Não reduzir cobertura dos comportamentos preservados; percentuais globais
+  podem variar com extração, novos testes e remoção de código sem uso.
+- Registrar diff e testes por lote. Medições completas antes/depois permanecem
+  na etapa 5, com ferramentas, versões e disponibilidade do banco equivalentes.
+
+7. LIMITAÇÕES E DEPENDÊNCIAS DE VALIDAÇÃO
+
+A inspeção é estática e não confirma comportamento de PostgreSQL/PostGIS ou
+provedores reais. Os 140 testes de banco ignorados continuam pendentes.
+Mudanças que toquem SQL, locks, concorrência ou transações precisam de validação
+com banco isolado antes de serem declaradas concluídas. Priorizar extrações
+que preservem esses trechos enquanto o ambiente de banco não estiver disponível.
+Dados externos, quotas e precisão geográfica não foram reavaliados.
+greenlet foi instalado temporariamente com autorização na etapa 2; a correção
+da declaração de dependências é um item de ambiente separado, não incluído
+automaticamente na refatoração.
+
+8. ARQUIVOS DESTA ETAPA
+
+Criado: docs/qualidade_backend/inspecao_e_plano.txt (este documento).
+Nenhum arquivo existente foi modificado ou excluído.
+Linha de base e docs/diagrama_de_classes.drawio preservados.
+
+Próxima decisão: aprovar o lote 4.1 (composição de candidatas em routes).

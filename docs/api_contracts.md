@@ -92,6 +92,7 @@ As duas rotas aceitam JSON e são públicas.
 | --- | --- | --- |
 | `POST /api/v1/auth/forgot-password` | `{"email":"usuaria@example.com"}` | `200` para uma solicitação válida e `422` para corpo inválido. |
 | `POST /api/v1/auth/reset-password` | `{"token":"<token recebido por e-mail>","new_password":"NovaSenha@123"}` | `200` após redefinir a senha, `401` para token inválido, expirado ou já usado e `422` para corpo inválido ou senha fora da política RN08. |
+| `POST /api/v1/auth/change-password` | `{"current_password":"Senha@123","new_password":"NovaSenha@123"}` | **Autenticada (JWT).** `200` (`{"message":"Senha alterada com sucesso."}`), `401` para senha atual incorreta e `422` para nova senha fora da política RN08. |
 
 O `200` de `forgot-password` retorna `{"message":"Se o e-mail estiver cadastrado, você receberá um link para redefinir sua senha."}`, inclusive para e-mails desconhecidos e em caso de falha no envio. Para confirmar a entrega, confira a caixa de entrada do destinatário.
 
@@ -177,7 +178,7 @@ Toda falha (códigos HTTP 4xx e 5xx) deve obrigatoriamente retornar uma estrutur
 | **auth** | `POST` | `/api/v1/auth/reset-password` | Redefinição de senha com token (RF16) | Implementado no backend |
 | **users** | `GET` | `/api/v1/users/me` | Dados do perfil da usuária logada | Proposta em discussão |
 | **users** | `PUT` | `/api/v1/users/me` | Atualização de perfil e preferências (RF17) | Proposta em discussão |
-| **users** | `DELETE` | `/api/v1/users/me` | Exclusão definitiva de conta e dados (LGPD) | Proposta em discussão |
+| **users** | `DELETE` | `/api/v1/users/me` | Exclusão definitiva de conta e dados (LGPD) — exige `{"password": "..."}` | Implementado no backend |
 | **reports** | `GET` | `/api/v1/reports` | Listagem de incidentes com filtro por bounding box | Proposta em discussão |
 | **reports** | `GET` | `/api/v1/reports/{id}` | Detalhes públicos de um relato visível (RF07) | Implementado |
 | **reports** | `POST` | `/api/v1/reports` | Registro de incidente (RF09) | Implementado com consulta de conta |
@@ -532,13 +533,14 @@ As decisões abaixo foram aprovadas para esta issue; não representam operaçõe
 
 #### 7.3.3. Ocultação pela RN06
 
-Aplicar literalmente a condição: ocultar quando o total de denúncias distintas for **maior que 30%** do total de confirmações distintas. Para evitar divisão por zero e imprecisão de ponto flutuante, a condição pode ser avaliada como `10 * denuncias > 3 * confirmacoes`, usando os totais registrados do relato.
+Na integração da `v.0.1`, ocultar quando houver **pelo menos 3 denúncias distintas** e o total delas for **maior que 30%** do total de confirmações distintas. A condição é `denuncias >= 3 and 10 * denuncias > 3 * confirmacoes`, usando os totais registrados do relato.
 
 | Confirmações | Denúncias | Resultado |
 | :--- | :--- | :--- |
 | 0 | 0 | Não ocultar por essa regra. |
-| 0 | 1 | Ocultar. |
-| 3 | 1 | Ocultar: uma denúncia supera 30% de três confirmações. |
+| 0 | 1 | Não ocultar: ainda não há 3 denúncias. |
+| 3 | 1 | Não ocultar: ainda não há 3 denúncias. |
+| 0 | 3 | Ocultar. |
 | 10 | 3 | Não ocultar: exatamente 30% não supera o limiar. |
 | 10 | 4 | Ocultar. |
 
@@ -665,7 +667,7 @@ A consulta de zonas agrupadas e o fluxo administrativo de revisão/restauração
 | `username` | Obrigatório, 3 a 50 caracteres. |
 | `email` | Obrigatório, formato `algo@dominio.ext`, máx. 254 caracteres. Normalizado para minúsculas. Deve ser único. |
 | `password` | Obrigatório, máx. 128 caracteres. Deve atender à RN08 (mín. 8 caracteres, maiúscula, minúscula, número e símbolo). |
-| `emergency_contacts` | Obrigatório, de 1 a 3 contatos, com **exatamente 1** `is_primary: true` (1 principal e até 2 secundários). |
+| `emergency_contacts` | Opcional, padrão `[]`, até 3 contatos. Se houver contatos, exige **exatamente 1** `is_primary: true`; sem contato principal, o botão de emergência usa o fallback 190. |
 | `emergency_contacts[].name` | Obrigatório, 1 a 100 caracteres. |
 | `emergency_contacts[].phone` | Obrigatório, DDD + número (10 a 15 dígitos, `+` opcional). Espaços, parênteses e hífens são removidos. |
 | `emergency_contacts[].is_primary` | Opcional, padrão `false`. |
@@ -1097,3 +1099,15 @@ não repetir automaticamente após timeout. Sucesso privado usa `no-store`.
 
 Validação: 132 testes passaram, incluindo PostgreSQL/PostGIS real, concorrência,
 expiração, isolamento entre contas e upgrade/downgrade/check do Alembic.
+
+
+---
+
+## 18. Contatos de emergência da usuária autenticada
+
+| Rota | Métodos | Descrição |
+| --- | --- | --- |
+| `/api/v1/users/me/emergency-contacts` | `GET`, `PUT` | Lista ou substitui os contatos de emergência (até 3) da usuária autenticada (JWT obrigatório). |
+
+- `GET`: retorna `{"contacts": [{"id": "<uuid>", "name": "...", "phone": "...", "is_primary": true}]}` com nomes e telefones descriptografados a partir da tabela `emergency_contacts`.
+- `PUT`: recebe `{"contacts": [{"name": "...", "phone": "...", "is_primary": true}]}` (0 a 3 contatos; se houver contatos, exige exatamente 1 principal e telefones com 10–15 dígitos). Substitui a lista da usuária no banco e retorna o mesmo formato do `GET`.

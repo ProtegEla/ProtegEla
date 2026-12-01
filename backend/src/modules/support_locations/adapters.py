@@ -2,7 +2,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from src.modules.support_locations.schemas import SupportLocation
+from src.modules.support_locations.contracts import SupportLocation
 
 
 class OverpassAdapter:
