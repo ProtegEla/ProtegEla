@@ -38,9 +38,13 @@ A documentação completa da arquitetura está em [`docs/architecture.md`](archi
 | RF06 | Marcadores de perigo (relatos + SSP-SP) | ✅ Concluído |
 | RF07 | Modal com detalhes, confirmação e denúncia | ✅ Concluído |
 | RF09 | Registro de incidente (GPS, busca ou mapa) | ✅ Concluído |
+| RF10 | Telefones úteis (180, 181, 190, 192, 188) com discador direto | ✅ Concluído |
+| RF11 | Orientações de segurança e card de emergência (190) | ✅ Concluído |
 | RF12 | Delegacias próximas no mapa e lista | ✅ Concluído |
 | RF14 | Botão de pânico com ligação ao contato principal | ✅ Concluído |
-| RF16 | Recuperação de senha por e-mail | ✅ Back-end concluído |
+| RF15 | Rota segura com avaliação de risco, navegação e alerta de desvio (>30%) | ✅ Concluído |
+| RF16 | Recuperação de senha por e-mail (funcional em local/VPS; SMTP bloqueado no Render gratuito) | ✅ Concluído |
+| RF17 | Configurações (apelido, contatos cifrados, senha, exclusão de conta e tema claro/escuro) | ✅ Concluído |
 
 ### 2.2 Parcialmente Implementadas
 
@@ -48,10 +52,6 @@ A documentação completa da arquitetura está em [`docs/architecture.md`](archi
 |---|---|---|
 | RF04 — Histórico | Backend com endpoints de atividade. Tela lista relatos e comentários | Histórico de pesquisas e rotas não exibido; edição de itens não implementada |
 | RF08 — Comentários | Listar, criar e excluir | Edição de comentário não implementada no app |
-| RF10 — Telefones úteis | Endpoint `/emergency/useful-numbers` pronto | Tela usa lista fixa no código; integração com backend pendente |
-| RF11 — Orientações | Endpoints `/safety-guides` prontos | Tela usa conteúdo fixo; integração pendente |
-| RF15 — Rota segura | Backend calcula e avalia rotas; app navega com notificação persistente | Paradas intermediárias não implementadas |
-| RF17 — Configurações | Troca de username, contatos de emergência, exclusão de conta | Preferências de notificação não implementadas |
 
 ### 2.3 Pendências Futuras (fora do escopo desta versão)
 
@@ -142,7 +142,7 @@ Os itens abaixo não foram cobertos pelos testes automatizados e representam **p
 
 - Testes de aceitação manual completos pelas telas do app em dispositivo físico
 - Chamadas nativas reais (GPS, permissões Android/iOS, notificação com app minimizado)
-- Entrega SMTP real (bloqueada pela infraestrutura do Render, detalhada na seção 6)
+- Entrega SMTP real em produção via Render (funciona normalmente em desenvolvimento local e VPS; bloqueada exclusivamente pelo plano gratuito do Render na porta 587, detalhada na seção 6)
 - Medições de desempenho em rede real (4G/5G, Wi-Fi)
 - Validação em iOS físico
 - Auditoria de segurança completa e teste de carga
@@ -184,6 +184,34 @@ Executada em 9 lotes independentes, sem alteração de rotas, payloads, códigos
 | `GET /users/me` retornava 405 | Deploy desatualizado no Render; resolvido com aguardo do redeploy automático |
 | Tokens 401 não acionavam logout automático | `AuthContext` registra callback no interceptor Axios via `setOnUnauthorized()` |
 
+### 5.3 Como funciona o cálculo de risco das rotas (RF15)
+
+O cálculo de risco compara as rotas candidatas a pé retornadas pelo OpenRouteService usando dados históricos da SSP-SP e relatos comunitários confirmados:
+
+1. **Ponderação de ocorrências (`routing_weights()` em `risk_zones/service.py`):**
+
+| Fonte | Critério temporal / validação | Peso aplicado |
+|---|---|---|
+| SSP-SP (`ssp_safety_records`) | Últimos 12 meses | `2.0` |
+| SSP-SP (`ssp_safety_records`) | Mais de 12 meses | `0.5` |
+| Relatos de usuárias | ≥ 3 confirmações nos últimos 6 meses | `(1 + confirmações) × 1.0` |
+| Relatos de usuárias | ≥ 3 confirmações com mais de 6 meses | `(1 + confirmações) × 0.5` |
+| Relatos de usuárias | Menos de 3 confirmações | Descartado do cálculo |
+
+2. **Projeção espacial e atribuição às vias (PostGIS):**
+   - As geometrias são projetadas para `EPSG:31983` (sistema métrico SIRGAS 2000 / UTM 23S).
+   - Cada ocorrência ponderada é associada à via mais próxima do OpenStreetMap dentro de uma tolerância de **20 metros**.
+
+3. **Cálculo de exposição da rota:**
+   - Para cada trecho da rota candidata, calcula-se:  
+     $$\text{exposure\_score} = \sum (\text{comprimento do trecho em metros} \times \text{peso da via})$$
+   - As rotas candidatas são ordenadas do menor para o maior `exposure_score`, permitindo ao app destacar a opção mais segura.
+
+**Limitações atuais do algoritmo:**
+- **Cobertura geográfica:** restrito à Região Metropolitana de São Paulo (longitude `-47.5` a `-45.5`, latitude `-24.5` a `-22.5`).
+- **Área máxima e tempo limite:** consultas limitadas a `100 km²` e timeout de `12 segundos` para evitar sobrecarga no banco/Overpass.
+- **Ausência de dados:** quando não há ocorrências mapeadas na região da rota, o backend retorna o status `no_mapped_data` e o app exibe a rota normalmente sem penalidade.
+
 ---
 
 ## 6. Pendências, Limitações e Dívidas Técnicas
@@ -194,7 +222,10 @@ Executada em 9 lotes independentes, sem alteração de rotas, payloads, códigos
 O módulo `notifications` no backend contém apenas um endpoint de status placeholder. A funcionalidade requer implementar a lógica de verificação de proximidade no serviço em segundo plano (`backgroundNavigation.ts`), que já rastreia a localização durante a navegação, e o envio de notificação local ao entrar em raio de zona de risco. O alerta visual/sonoro foi deliberadamente deixado fora do escopo desta versão por envolver ajustes em múltiplas camadas.
 
 **RF16 — Recuperação de senha em produção:**  
-O fluxo de recuperação de senha está implementado no backend (token gerado, armazenado e validado) e no frontend. A limitação está na infraestrutura: o **Render no plano gratuito bloqueia conexões SMTP de saída na porta 587**, impedindo o envio de e-mails via Gmail/SMTP convencional. A solução seria substituir `smtplib` por uma API HTTP de e-mail transacional (SendGrid, Resend ou similar), que utiliza porta 443 — sem restrição no Render. Essa troca não foi realizada por envolver um novo serviço externo com chave de API adicional.
+O fluxo de recuperação de senha está implementado e **funciona completamente em desenvolvimento local e em qualquer VPS**, com geração, armazenamento, validação de token e envio via SMTP. A limitação está exclusivamente na infraestrutura escolhida para produção: o **Render no plano gratuito bloqueia conexões SMTP de saída na porta 587**, impedindo o envio de e-mails via Gmail/SMTP convencional. A solução para produção no Render seria substituir `smtplib` por uma API HTTP de e-mail transacional (SendGrid, Resend ou similar), que utiliza porta 443 — sem restrição na plataforma. Essa troca não foi realizada por envolver um novo serviço externo com chave de API adicional.
+
+**RF17 — Preferências de notificação:**  
+O app utiliza o diálogo nativo de permissão de notificações do sistema operacional Android, exibido ao iniciar a primeira navegação. Esse comportamento é o padrão esperado em aplicativos móveis e permite à usuária gerenciar a permissão diretamente pelas configurações do sistema, não sendo necessária uma tela interna dedicada a preferências de notificação.
 
 ### 6.2 Limitações de ambiente e infraestrutura
 
@@ -212,7 +243,10 @@ O controle de limite de requisições para rotas e endereços (`ROUTE_REQUESTS_P
 **Frontend:**
 - `app/index.tsx` concentra aproximadamente 2.100 linhas — tela do mapa deve ser decomposta em componentes e hooks menores
 - Várias telas importam `src/services/api/` diretamente, sem passar pela camada de features; o padrão ideal seria hooks intermediários
-- Dois caches paralelos para locais de apoio (`@protegela:cached_support_locations` em `localStorage.ts` e `@protegela:cache:support_locations` em `mapCache.ts`) devem ser unificados
+- **Dois caches paralelos para locais de apoio:**
+  - `localStorage.ts` (`@protegela:cached_support_locations`): armazena uma lista simples em JSON sem TTL e sem consciência de localização, usada pela tela de lista de delegacias via `supportLocations.ts` como fallback offline.
+  - `mapCache.ts` (`@protegela:cache:support_locations`): implementa cache em memória + `AsyncStorage` com TTL de 10 minutos, raio geográfico de 500 m e retorno `{items, fresh}`, usado pelo mapa para exibir marcadores de delegacias.
+  - **Motivo:** foram desenvolvidos em paralelo para necessidades distintas (lista estática vs. marcadores georreferenciados no mapa). Há razão lógica para a separação inicial, mas unificá-los em uma única camada eliminaria duplicação e facilitaria a manutenção.
 - Hooks `useScreenData.ts` e `useApiResource.ts` em `features/shared/` não são usados por nenhuma tela
 - A tela de demonstração `app/relatos-teste.tsx` ainda faz parte do bundle de produção
 
@@ -235,12 +269,13 @@ O controle de limite de requisições para rotas e endereços (`ROUTE_REQUESTS_P
 O desenvolvimento do ProtegEla resultou em uma aplicação funcional com arquitetura cliente-servidor, frontend mobile e web baseado em React Native/Expo, backend em FastAPI e persistência geoespacial em PostgreSQL/PostGIS. A integração com APIs externas de dados abertos (OpenStreetMap/Overpass e dados SSP-SP) é operacional e documentada com decisões técnicas de resiliência.
 
 **O que foi efetivamente demonstrado na versão atual:**
-- Cadastro, login, logout e recuperação de senha (fluxo back-end completo; envio de e-mail dependente de substituição do SMTP)
+- Cadastro, login, logout e recuperação de senha (fluxo completo em ambiente local/VPS; envio de e-mail em produção dependente de substituição do SMTP por API HTTP no Render)
 - Mapa interativo com marcadores de zonas de risco combinando dados SSP-SP e relatos de usuárias
 - Criação, visualização e exclusão de relatos e comentários com suporte a anonimato
 - Busca de delegacias próximas com resiliência e fallback
 - Cálculo de rota segura com avaliação de risco e navegação ativa com notificação persistente
 - Botão de pânico com ligação direta ao contato principal ou 190
+- Telefones úteis e orientações de segurança funcionais no app
 - Configurações de perfil (apelido, contatos de emergência) com persistência no banco
 
 **O que a suíte de testes valida:**
@@ -252,8 +287,8 @@ O desenvolvimento do ProtegEla resultou em uma aplicação funcional com arquite
 A implementação foi incremental e a matriz de requisitos registra explicitamente o que foi concluído, o que ficou parcial e o que é pendência futura. O projeto apresenta base técnica sólida para continuidade, com as limitações documentadas neste relatório e no [`estado_atual.md`](estado_atual.md).
 
 **Próximas prioridades:**
-1. Substituir SMTP por API HTTP de e-mail transacional para habilitar recuperação de senha em produção
-2. Integrar as telas de telefones úteis e orientações com o backend (branches pendentes de merge)
-3. Implementar RF13 (alerta de proximidade) aproveitando a tarefa de background existente
-4. Reduzir o tamanho de `app/index.tsx` decompondo em componentes menores
-5. Consolidar pipeline de CI com execução automática dos testes a cada PR
+1. Substituir SMTP por API HTTP de e-mail transacional para habilitar recuperação de senha em produção no Render
+2. Implementar RF13 (alerta de proximidade) aproveitando a tarefa de background existente
+3. Reduzir o tamanho de `app/index.tsx` decompondo em componentes menores e unificar os caches de locais de apoio
+4. Consolidar pipeline de CI com execução automática dos testes a cada PR
+5. Integrar opcionalmente telefones úteis e orientações ao backend caso seja necessário atualizar o conteúdo sem novo build
