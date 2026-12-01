@@ -8,7 +8,7 @@ Este documento formaliza as decisões arquiteturais, a separação de responsabi
 
 ## 1. Visão Geral da Arquitetura
 
-O sistema adota o padrão **Cliente-Servidor**, estruturado em um **Monorepo** para facilitar o compartilhamento de tipos, documentação e contratos, mantendo o **Back-end como um Monólito Modular**.
+O sistema adota o padrão **Cliente-Servidor**, estruturado em um **Monorepo** para facilitar o compartilhamento de tipos, documentação e contratos, mantendo o **Back-end como um Monólito Modular** em que cada módulo é organizado em **camadas** (apresentação, negócio e dados — ver seção 2).
 
 ```mermaid
 graph TD
@@ -65,6 +65,16 @@ graph TD
 ## 2. Organização do Back-end (FastAPI Monolítico Modular)
 
 O back-end é estruturado dentro de `backend/src/` com base em **Módulos Verticais Diretos**. O ponto de entrada é `src/main.py`, que registra o roteador agregador `src/api/v1/api_router.py` sob o prefixo `/api/v1`.
+
+Cada módulo segue uma **arquitetura em camadas**, em que cada camada só depende da camada abaixo:
+
+| Camada | Arquivos | Responsabilidade |
+| :--- | :--- | :--- |
+| **Apresentação** | `router.py` + `schemas.py` | Recebe a requisição HTTP, valida os dados (Pydantic) e devolve a resposta. |
+| **Negócio** | `service.py` (+ `clients.py`) | Regras de negócio, cálculos, consultas ao banco via sessão do SQLAlchemy e chamadas a APIs externas. |
+| **Dados** | `models.py` | Definição das tabelas (ORM SQLAlchemy) no PostgreSQL/PostGIS, usadas pelo `service.py`. |
+
+O núcleo compartilhado (`src/core/`, seção 2.4) é usado por todas as camadas.
 
 ### 2.1. Estrutura Padrão por Módulo (`backend/src/modules/<modulo>/`)
 
